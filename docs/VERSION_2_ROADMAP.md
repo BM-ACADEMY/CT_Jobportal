@@ -49,6 +49,10 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 - Mobile app in Version 3 (installable website first, then a Play Store wrapper of the same site). Steps in `docs/EMAIL_AND_APP_PLAN.md`. [NOT STARTED] Version 3.
 - Sales staff role with a WhatsApp inbox permission. Built (branch `later-items`): Admin > Staff now has a Sales role that can use the WhatsApp inbox only. [DONE] Merged.
 
+## V2-17 Internships free
+
+Owner decision 9 Nov 2026: free for students and verified companies (up to 3 live); home page focus on "Find your internship. Free."; earn later through add-ons, not new plans or prices. [DONE] In main: 3 free live internships for verified companies, free-for-students rules, the home band component and the Internships page. [NOT STARTED] T1 to T5: free count shown to companies, clear 4th-internship message, band moved up on the logged-out home and added to the student home, live check. Spec and tasks: `docs/V2-17_INTERNSHIPS_FREE.md`.
+
 ## V2-16 College verification kept simple
 
 Owner decision 9 Nov 2026: a TPO or Principal registers with their role; no heavy proof documents. [DONE] In main: an admin can verify a college without a file by adding a note. [NOT STARTED] T1 to T5: role choice at sign-up, role shown to admins, proof marked optional, reminder mail fixed (its button opens the student approvals page), live check. Spec and tasks: `docs/V2-16_COLLEGE_VERIFICATION.md`.

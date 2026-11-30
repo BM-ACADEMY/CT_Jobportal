@@ -49,6 +49,14 @@ Owner decision 12 Nov: no approval of every job. Block, report reason and flags 
 - [ ] T4 Post Job form keeps the block reason on screen (1 h).
 - [ ] T5 Live check after deploy, Sneha (45 min).
 
+## V2-17 Internships free (spec 30 Nov, `docs/V2-17_INTERNSHIPS_FREE.md`)
+Owner decision 9 Nov: free for students and verified companies (up to 3 live); home page leads with "Find your internship. Free."; earn later through add-ons, no new plans or prices. The 3 free slots are already in main.
+- [ ] T1 Server: free internship count for the company, clear 4th-internship message (1.5 h).
+- [ ] T2 Post Job form shows "x of 3 free used" or "verify to post free" (1 h).
+- [ ] T3 Logged-out home: internship band second, link under search (1 h).
+- [ ] T4 Logged-in student home shows the internship band (45 min).
+- [ ] T5 Live check after deploy, Sneha (45 min).
+
 ## V2-16 College verification kept simple (spec 30 Nov, `docs/V2-16_COLLEGE_VERIFICATION.md`)
 Owner decision 9 Nov: TPO or Principal registers with their role, no heavy proof documents. Admin can already verify with a note and no file.
 - [ ] T1 Server sign-up saves the role (TPO or Principal) (1 h).
