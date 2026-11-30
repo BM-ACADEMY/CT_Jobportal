@@ -49,6 +49,14 @@ Owner decision 12 Nov: no approval of every job. Block, report reason and flags 
 - [ ] T4 Post Job form keeps the block reason on screen (1 h).
 - [ ] T5 Live check after deploy, Sneha (45 min).
 
+## V2-16 College verification kept simple (spec 30 Nov, `docs/V2-16_COLLEGE_VERIFICATION.md`)
+Owner decision 9 Nov: TPO or Principal registers with their role, no heavy proof documents. Admin can already verify with a note and no file.
+- [ ] T1 Server sign-up saves the role (TPO or Principal) (1 h).
+- [ ] T2 Register form: "Your role" choice for colleges (1 h).
+- [ ] T3 Admin pages show the role; wording "call to confirm" (1.5 h).
+- [ ] T4 College Settings and reminder mail: proof optional, mail opens the right page (45 min).
+- [ ] T5 Live check after deploy, Sneha (45 min).
+
 ## Next: Version 2.1 Grow
 - [ ] Job seeker welcome email series.
 - [ ] Home page latest and sponsored jobs, and logo strips.
