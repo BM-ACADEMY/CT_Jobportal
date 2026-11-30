@@ -49,6 +49,14 @@ Owner decision 12 Nov: no approval of every job. Block, report reason and flags 
 - [ ] T4 Post Job form keeps the block reason on screen (1 h).
 - [ ] T5 Live check after deploy, Sneha (45 min).
 
+## V2-01 Needs-action inbox, 7 Dec release (spec 30 Nov, `docs/V2-01_NEEDS_ACTION_INBOX.md`)
+Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, owners, reminders and daily summary are already in main. Build Wed 2 to Fri 4 Dec.
+- [ ] T1 Add pending job fairs and new government notices to the inbox (1.5 h).
+- [ ] T2 College rows open that college, not the list (30 min).
+- [ ] T3 Sidebar count next to Needs action (1 h).
+- [ ] T4 Dashboard box uses the inbox numbers (1 h).
+- [ ] T5 Live check incl. autopilot #3, #4, #5, #8, Sneha (2 h).
+
 ## V2-17 Internships free (spec 30 Nov, `docs/V2-17_INTERNSHIPS_FREE.md`)
 Owner decision 9 Nov: free for students and verified companies (up to 3 live); home page leads with "Find your internship. Free."; earn later through add-ons, no new plans or prices. The 3 free slots are already in main.
 - [ ] T1 Server: free internship count for the company, clear 4th-internship message (1.5 h).
