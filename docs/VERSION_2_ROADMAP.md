@@ -49,6 +49,10 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 - Mobile app in Version 3 (installable website first, then a Play Store wrapper of the same site). Steps in `docs/EMAIL_AND_APP_PLAN.md`. [NOT STARTED] Version 3.
 - Sales staff role with a WhatsApp inbox permission. Built (branch `later-items`): Admin > Staff now has a Sales role that can use the WhatsApp inbox only. [DONE] Merged.
 
+## V2-19 Bad content
+
+Owner decision 12 Nov 2026: no approval of every job. [DONE] In main: vulgar or adult wording blocks a job post with the reason shown to the recruiter, job seekers can report with the reason "Vulgar, abusive or adult content", and both flags put the job in Admin > Manage jobs "Needs review". [NOT STARTED] Gaps T1 to T5 (admin cannot read report reasons, wrong message on job fairs, block reason fades too fast on phones, live check). Spec and tasks: `docs/V2-19_BAD_CONTENT.md`.
+
 ## WhatsApp job alerts (built and merged, switched off)
 
 Branch `v2-complete`. Opted-in job seekers get at most one message a week (Tuesday or Friday 11:00 India time) with up to 3 matching jobs. To switch on:

@@ -41,6 +41,14 @@ Last updated: Mon 23 Nov 2026. This is the master plan. Kamar sets the order; Sn
 - [x] Home page now says Find Your Dream Job Across India.
 - [x] Admin > Applications page.
 
+## V2-19 Bad content (spec 30 Nov, `docs/V2-19_BAD_CONTENT.md`)
+Owner decision 12 Nov: no approval of every job. Block, report reason and flags are already in main; these are the gaps.
+- [ ] T1 Server: admin can fetch a job's report reasons (1 h).
+- [ ] T2 Manage jobs: show the report reasons (1.5 h).
+- [ ] T3 Job fair sent with vulgar wording gets the right reason (45 min).
+- [ ] T4 Post Job form keeps the block reason on screen (1 h).
+- [ ] T5 Live check after deploy, Sneha (45 min).
+
 ## Next: Version 2.1 Grow
 - [ ] Job seeker welcome email series.
 - [ ] Home page latest and sponsored jobs, and logo strips.
