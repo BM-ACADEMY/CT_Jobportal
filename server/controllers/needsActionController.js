@@ -2,12 +2,16 @@ const User = require('../models/User');
 const Role = require('../models/Role');
 const AdminAssignment = require('../models/AdminAssignment');
 const AdminRoutingRule = require('../models/AdminRoutingRule');
+const AdminRequest = require('../models/AdminRequest');
 const { loadNeedsAction } = require('../utils/needsActionLoader');
+const { KINDS, isRuleKey, keyFor, canOwn, ownableKeys, loadOwners } = require('../utils/needsActionOwners');
 
-const KINDS = ['college', 'ticket', 'message', 'review', 'request', 'feedback', 'drive', 'idea', 'job', 'whatsapp'];
 const HEX = /^[0-9a-fA-F]{24}$/;
+const CANNOT_OWN = (name) => `${name || 'This person'} cannot open this type of item with their staff permissions. Pick someone else, or add the permission under Admin > Staff.`;
+
 // @route GET /api/admin/needs-action
 // Everything waiting for an admin in one list, with its owner and how long it has waited. Super admin only.
+// Each owner comes with `can`: the types (and request kinds) they may own, so the page lists only the right people.
 const getNeedsAction = async (req, res) => {
   try {
     const result = await loadNeedsAction(new Date());
@@ -16,12 +20,15 @@ const getNeedsAction = async (req, res) => {
     let owners = [];
     try {
       const subadmin = await Role.findOne({ name: 'subadmin' }).select('_id');
-      const staff = subadmin ? await User.find({ role: subadmin._id, isDeleted: { $ne: true } }).select('name').lean() : [];
-      owners = staff.map((s) => ({ id: String(s._id), name: s.name }));
+      const staff = subadmin ? await User.find({ role: subadmin._id, isDeleted: { $ne: true } }).select('name staff').lean() : [];
+      owners = staff.map((s) => {
+        const owner = { id: String(s._id), name: s.name, admin: false, permissions: s.staff?.permissions || [] };
+        return { id: owner.id, name: owner.name, can: ownableKeys(owner) };
+      });
     } catch (e) {
       console.error('Needs-action owners failed:', e.message);
     }
-    owners.unshift({ id: String(req.user.id), name: 'Me' });
+    owners.unshift({ id: String(req.user.id), name: 'Me', can: ownableKeys({ admin: true }) });
     res.json({ ...result, owners, rules });
   } catch (err) {
     console.error('Needs-action error:', err.message);
@@ -42,6 +49,9 @@ const assignItem = async (req, res) => {
     if (!HEX.test(String(ownerId))) return res.status(400).json({ msg: 'Invalid owner' });
     const name = String(ownerName || '').trim().slice(0, 80);
     if (!name) return res.status(400).json({ msg: 'Owner name is required' });
+    const sub = kind === 'request' ? (await AdminRequest.findById(id).select('type').lean())?.type : '';
+    const owners = await loadOwners([ownerId]);
+    if (!canOwn(owners.get(String(ownerId)), keyFor(kind, sub))) return res.status(400).json({ msg: CANNOT_OWN(name) });
     const doc = await AdminAssignment.findOneAndUpdate(
       { kind, refId: id },
       { $set: { ownerId: String(ownerId), ownerName: name, assignedBy: String(req.user.id) } },
@@ -58,7 +68,7 @@ const assignItem = async (req, res) => {
 const setRule = async (req, res) => {
   try {
     const { kind, ownerId, ownerName } = req.body || {};
-    if (!KINDS.includes(kind)) return res.status(400).json({ msg: 'Unknown item type' });
+    if (!isRuleKey(kind)) return res.status(400).json({ msg: 'Unknown item type' });
     if (ownerId === null || ownerId === undefined || ownerId === '') {
       await AdminRoutingRule.deleteOne({ kind });
       return res.json({ msg: 'Rule removed' });
@@ -66,6 +76,8 @@ const setRule = async (req, res) => {
     if (!HEX.test(String(ownerId))) return res.status(400).json({ msg: 'Invalid owner' });
     const name = String(ownerName || '').trim().slice(0, 80);
     if (!name) return res.status(400).json({ msg: 'Owner name is required' });
+    const owners = await loadOwners([ownerId]);
+    if (!canOwn(owners.get(String(ownerId)), kind)) return res.status(400).json({ msg: CANNOT_OWN(name) });
     await AdminRoutingRule.findOneAndUpdate({ kind }, { $set: { ownerId: String(ownerId), ownerName: name } }, { upsert: true, setDefaultsOnInsert: true });
     res.json({ msg: 'Rule saved' });
   } catch (err) {
@@ -74,4 +86,18 @@ const setRule = async (req, res) => {
   }
 };
 
-module.exports = { getNeedsAction, assignItem, setRule };
+// @route GET /api/admin/needs-action/mine   Admin or staff
+// The waiting items this person owns, oldest and most overdue first, for the staff home page.
+const getMyItems = async (req, res) => {
+  try {
+    const { items } = await loadNeedsAction(new Date());
+    const mine = items.filter((i) => i.owner && String(i.owner.id) === String(req.user.id))
+      .map(({ kind, id, label, link, title, ageHours, level }) => ({ kind, id, label, link, title, ageHours, level }));
+    res.json({ items: mine });
+  } catch (err) {
+    console.error('My items error:', err.message);
+    res.status(500).json({ msg: 'Server error' });
+  }
+};
+
+module.exports = { getNeedsAction, getMyItems, assignItem, setRule };

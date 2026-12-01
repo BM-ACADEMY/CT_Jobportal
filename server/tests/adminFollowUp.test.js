@@ -12,6 +12,26 @@ test('auto-assign gives unowned items to the person set for that type, and leave
   assert.deepEqual(out, [{ kind: 'college', id: 'c1', ownerId: 'u1', ownerName: 'Priya' }]);
 });
 
+test('V2-02: request kind rule first, then the general rule, and only to people who may own it', () => {
+  const req = (id, sub) => ({ ...item('request', id, 'ok'), sub });
+  const owners = new Map([
+    ['adm', { admin: true }],
+    ['cou', { admin: false, permissions: ['requests_view'] }]
+  ]);
+  const out = planAutoAssign(
+    [req('r1', 'counselling'), req('r2', 'company_proof'), req('r3', 'help_request'), item('college', 'c1', 'ok')],
+    [
+      { kind: 'request:counselling', ownerId: 'cou', ownerName: 'Meena' },
+      { kind: 'request', ownerId: 'cou', ownerName: 'Meena' },
+      { kind: 'request:help_request', ownerId: 'adm', ownerName: 'Kamar' },
+      { kind: 'college', ownerId: 'gone', ownerName: 'Old staff' }
+    ],
+    owners
+  );
+  assert.deepEqual(out.map((a) => [a.id, a.ownerName]), [['r1', 'Meena'], ['r3', 'Kamar']],
+    'company proof is not given to the counsellor; removed staff get nothing');
+});
+
 test('late items remind their owner once; overdue items go to the super admin once', () => {
   const items = [
     item('college', 'c1', 'late', { id: 'u1', name: 'P' }, 30),

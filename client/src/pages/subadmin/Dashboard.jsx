@@ -1,10 +1,45 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Headphones, Users, ClipboardList, GraduationCap, ArrowRight, ShieldCheck } from 'lucide-react';
+import axios from 'axios';
+import { Headphones, Users, ClipboardList, GraduationCap, ArrowRight, ShieldCheck, ListChecks } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { STAFF_PERMISSIONS, STAFF_ROLES } from '../../config/staffPermissions';
 
 const ICONS = { '/admin/tickets': Headphones, '/admin/users': Users, '/admin/requests': ClipboardList, '/admin/colleges': GraduationCap };
+const API = import.meta.env.VITE_API_BASE_URL;
+const LEVEL = { overdue: 'bg-red-50 text-red-700', late: 'bg-amber-50 text-amber-700', ok: 'bg-slate-100 text-slate-500' };
+const ageText = (h) => (h < 1 ? 'just now' : h < 24 ? `${h}h` : `${Math.floor(h / 24)}d${h % 24 ? ` ${h % 24}h` : ''}`);
+
+// The Needs-action items given to this person (by hand or by auto-assign), oldest and most overdue first.
+const MyItems = () => {
+  const [items, setItems] = useState(null);
+  useEffect(() => {
+    axios.get(`${API}/admin/needs-action/mine`).then((r) => setItems(r.data?.items || [])).catch(() => setItems([]));
+  }, []);
+  return (
+    <section>
+      <h2 className="text-base font-bold text-slate-900 m-0 mb-3 flex items-center gap-2"><ListChecks size={18} className="text-emerald-600" /> My items</h2>
+      {items === null ? (
+        <p className="text-sm text-slate-400 m-0">Loading...</p>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-slate-500 m-0">Nothing waiting for you right now.</p>
+      ) : (
+        <div className="border border-slate-200 bg-white divide-y divide-slate-100">
+          {items.map((i) => (
+            <Link key={`${i.kind}-${i.id}`} to={i.link} className="flex items-center gap-3 p-4 no-underline hover:bg-slate-50">
+              <div className="min-w-0 flex-1">
+                <span className="text-[10px] font-bold uppercase text-indigo-600">{i.label}</span>
+                <p className="text-sm font-bold text-slate-900 m-0 truncate capitalize">{i.title}</p>
+              </div>
+              <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${LEVEL[i.level] || LEVEL.ok}`}>{ageText(i.ageHours)}</span>
+              <ArrowRight size={14} className="text-slate-400 shrink-0" />
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};
 
 // Home page for platform staff (role subadmin). Lists only the areas the Super Admin has granted.
 // Replaces the earlier mock "Operational Dashboard", which showed invented queue items.
@@ -24,6 +59,8 @@ const StaffHome = () => {
         <h1 className="text-3xl font-black text-slate-900 tracking-tight m-0">Hello{user?.name ? `, ${user.name.split(' ')[0]}` : ''}.</h1>
         <p className="text-slate-500 mt-2 m-0">These are the areas you can work in. Anything else on the platform is outside your account's permissions.</p>
       </div>
+
+      {areas.length > 0 && <MyItems />}
 
       {areas.length === 0 ? (
         <div className="border border-dashed border-slate-200 p-8 text-center">

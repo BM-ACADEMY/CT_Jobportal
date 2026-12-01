@@ -18,6 +18,7 @@ const sendEmail = require('../utils/sendEmail');
 const { emailWrapper } = require('../utils/emailTemplates');
 const { pickCollegesToAsk, keyFor: collegeAskKey, ROLE_ASK } = require('../utils/collegeReminder');
 const { planAutoAssign, planReminders, escalationBody, digestBody, paymentAlertBody } = require('../utils/adminFollowUp');
+const { loadOwners } = require('../utils/needsActionOwners');
 
 const enabled = () => process.env.ADMIN_FOLLOWUP_ENABLED !== 'false';
 const LINK = '/admin/needs-action';
@@ -33,7 +34,8 @@ const runAutoAssignAndReminders = async () => {
     let { items } = await loadNeedsAction(new Date());
 
     const rules = await AdminRoutingRule.find({}).lean();
-    const assignments = planAutoAssign(items, rules);
+    const owners = await loadOwners(rules.map((r) => r.ownerId));
+    const assignments = planAutoAssign(items, rules, owners);
     for (const a of assignments) {
       await AdminAssignment.updateOne(
         { kind: a.kind, refId: a.id },

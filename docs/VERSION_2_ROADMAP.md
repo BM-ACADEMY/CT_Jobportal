@@ -55,7 +55,7 @@ Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] I
 
 ## V2-02 Auto-assign to team members (7 Dec release)
 
-[DONE] In main: one-person-per-type rules, auto-assign every 15 minutes, 24 h and 48 h reminders, new-request alert to the owner; live check #2 passed. [NOT STARTED] T1 to T6: owners limited to people with the right permission, rules per request kind, rules box for every type, removed staff lose their items, "My items" on the staff home, live check. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-02_AUTO_ASSIGN.md`.
+[DONE] In main: one-person-per-type rules, auto-assign every 15 minutes, 24 h and 48 h reminders, new-request alert to the owner; live check #2 passed. [DONE] T1 to T5 built 1 Dec (not yet deployed). [NOT STARTED] T6 live check. Built: owners limited to people with the right permission, rules per request kind, rules box for every type, removed staff lose their items, "My items" on the staff home. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-02_AUTO_ASSIGN.md`.
 
 ## V2-17 Internships free
 

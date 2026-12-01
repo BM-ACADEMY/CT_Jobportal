@@ -7,7 +7,18 @@ const stubModel = (name, exports = {}) => {
   require.cache[file] = { id: file, filename: file, loaded: true, exports };
 };
 const calls = [];
-['User', 'Role', 'College', 'Ticket', 'ContactMessage', 'Review', 'AdminRequest', 'Job', 'AdminRoutingRule', 'Feedback', 'WalkInDrive', 'AdvisorIdea', 'WhatsAppMessage'].forEach((n) => stubModel(n));
+const OWNER = 'b'.repeat(24);   // an admin
+const SALES = 'c'.repeat(24);   // staff with the WhatsApp permission only
+const COUNSELLOR = 'd'.repeat(24);
+const chain = (rows) => { const q = { select: () => q, populate: () => q, lean: async () => rows }; return q; };
+let requestType = 'counselling';
+['Role', 'College', 'Ticket', 'ContactMessage', 'Review', 'Job', 'AdminRoutingRule', 'Feedback', 'WalkInDrive', 'AdvisorIdea', 'WhatsAppMessage'].forEach((n) => stubModel(n));
+stubModel('Admin', { find: (q) => chain(q._id.$in.includes(OWNER) ? [{ _id: OWNER, name: 'Kamar' }] : []) });
+stubModel('User', { find: (q) => chain([
+  { _id: SALES, name: 'Sam', role: { name: 'subadmin' }, staff: { permissions: ['whatsapp_inbox'] } },
+  { _id: COUNSELLOR, name: 'Meena', role: { name: 'subadmin' }, staff: { permissions: ['requests_view'] } }
+].filter((u) => q._id.$in.includes(u._id))) });
+stubModel('AdminRequest', { findById: () => chain({ type: requestType }) });
 stubModel('AdminAssignment', {
   deleteOne: async (q) => { calls.push({ op: 'delete', q }); },
   findOneAndUpdate: async (q, u) => { calls.push({ op: 'upsert', q, u }); return { kind: q.kind, refId: q.refId, ownerId: u.$set.ownerId, ownerName: u.$set.ownerName }; }
@@ -20,7 +31,6 @@ const run = async (body) => {
   return res;
 };
 const ID = 'a'.repeat(24);
-const OWNER = 'b'.repeat(24);
 
 test('saves an owner for an item and records who assigned it', async () => {
   calls.length = 0;
@@ -44,4 +54,19 @@ test('unknown type, bad ids, or a missing name are rejected before any database 
   assert.equal((await run({ kind: 'college', id: ID, ownerId: 'zz', ownerName: 'X' })).code, 400);
   assert.equal((await run({ kind: 'college', id: ID, ownerId: OWNER, ownerName: '  ' })).code, 400);
   assert.equal(calls.length, 0);
+});
+
+test('V2-02: staff can only own what their permissions let them open', async () => {
+  calls.length = 0;
+  const review = await run({ kind: 'review', id: ID, ownerId: SALES, ownerName: 'Sam' });
+  assert.equal(review.code, 400, 'Sales cannot own a review');
+  assert.match(review.body.msg, /cannot open this type/);
+  assert.equal((await run({ kind: 'whatsapp', id: ID, ownerId: SALES, ownerName: 'Sam' })).code, 200, 'Sales can own WhatsApp');
+  requestType = 'counselling';
+  assert.equal((await run({ kind: 'request', id: ID, ownerId: COUNSELLOR, ownerName: 'Meena' })).code, 200, 'counsellor owns a counselling request');
+  requestType = 'company_proof';
+  assert.equal((await run({ kind: 'request', id: ID, ownerId: COUNSELLOR, ownerName: 'Meena' })).code, 400, 'but not company proof');
+  assert.equal((await run({ kind: 'request', id: ID, ownerId: OWNER, ownerName: 'Kamar' })).code, 200, 'an admin owns anything');
+  assert.equal((await run({ kind: 'college', id: ID, ownerId: 'e'.repeat(24), ownerName: 'Gone' })).code, 400, 'removed staff own nothing');
+  assert.equal(calls.length, 3);
 });

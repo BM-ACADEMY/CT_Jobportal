@@ -1,6 +1,6 @@
 # V2-02 Admin: auto-assign requests and tasks to team members
 
-Status: spec and tasks (1 Dec 2026). Version 2 admin autopilot. Release 7 Dec (set 28 Nov): build and test Wed 2 to Fri 4 Dec. Builds on V2-01 (the needs-action inbox, `docs/V2-01_NEEDS_ACTION_INBOX.md`).
+Status: T1 to T5 built and tested 1 Dec 2026 (tests pass; not yet deployed). T6 live check left (Sneha). Version 2 admin autopilot. Release 7 Dec (set 28 Nov): build and test Wed 2 to Fri 4 Dec. Builds on V2-01 (the needs-action inbox, `docs/V2-01_NEEDS_ACTION_INBOX.md`).
 
 ## What we want
 

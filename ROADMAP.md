@@ -59,11 +59,11 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 
 ## V2-02 Auto-assign to team members, 7 Dec release (spec 1 Dec, `docs/V2-02_AUTO_ASSIGN.md`)
 One-person-per-type rules and the 15-minute auto-assign are already in main. Build Wed 2 to Fri 4 Dec, after V2-01 T1.
-- [ ] T1 Only people with the right permission can own a type (1.5 h).
-- [ ] T2 Rules per request kind (counselling, company proof, ...) (2 h).
-- [ ] T3 Rules box covers every type and request kind (1 h).
-- [ ] T4 Removed staff: their items go back to No owner (1 h).
-- [ ] T5 "My items" list on the staff home (1.5 h).
+- [x] T1 Only people with the right permission can own a type (1.5 h).
+- [x] T2 Rules per request kind (counselling, company proof, ...) (2 h).
+- [x] T3 Rules box covers every type and request kind (1 h).
+- [x] T4 Removed staff: their items go back to No owner (1 h).
+- [x] T5 "My items" list on the staff home (1.5 h). Built 1 Dec; T6 live check left.
 - [ ] T6 Live check, Sneha (1.5 h).
 
 ## V2-17 Internships free (spec 30 Nov, `docs/V2-17_INTERNSHIPS_FREE.md`)

@@ -13,11 +13,25 @@ const alertRequestOwner = async (request, opts) => {
   return alertForRequest(request, opts);
 };
 
-const alertByRule = async ({ io, title, message, link = '/admin/requests', metadata } = {}) => {
+// The rule for this request kind ('request:counselling') if set, else the general 'request' rule, but only when
+// that person may own this kind of request (V2-02: staff only handle counselling-type requests; removed staff own nothing).
+const pickRule = async (AdminRoutingRule, type, loadOwnersFn) => {
+  const { keyFor, canOwn, loadOwners } = require('./needsActionOwners');
+  const key = keyFor('request', type);
+  const found = [];
+  if (key !== 'request') found.push(await AdminRoutingRule.findOne({ kind: key }).lean());
+  found.push(await AdminRoutingRule.findOne({ kind: 'request' }).lean());
+  const rules = found.filter((r) => r && r.ownerId);
+  if (!rules.length) return null;
+  const owners = await (loadOwnersFn || loadOwners)(rules.map((r) => r.ownerId));
+  return rules.find((r) => canOwn(owners.get(String(r.ownerId)), key)) || null;
+};
+
+const alertByRule = async ({ io, title, message, link = '/admin/requests', metadata, requestType } = {}) => {
   try {
     const AdminRoutingRule = require('../models/AdminRoutingRule');
     const { notifyUser } = require('./inAppNotifications');
-    const rule = await AdminRoutingRule.findOne({ kind: 'request' }).select('ownerId').lean();
+    const rule = await pickRule(AdminRoutingRule, requestType || metadata?.requestType);
     if (!rule?.ownerId) return false;
     await notifyUser({ io, recipientId: rule.ownerId, title, message, type: 'service_request', link, metadata });
     return true;
@@ -37,7 +51,7 @@ const alertForRequest = async (request, { io, title, message, deps = {} } = {}) 
 
     let owner = await AdminAssignment.findOne({ kind: 'request', refId: request._id }).lean();
     if (!owner) {
-      const rule = await AdminRoutingRule.findOne({ kind: 'request' }).lean();
+      const rule = await pickRule(AdminRoutingRule, request.type, deps.loadOwners);
       if (rule) {
         await AdminAssignment.updateOne(
           { kind: 'request', refId: request._id },

@@ -42,7 +42,8 @@ test('owner alert: assigned owner, rule owner, else Super Admin; never throws', 
   const sent = [];
   const notify = { notifyUser: async (n) => sent.push(['user', n.recipientId]), notifyRoles: async (n) => sent.push(['roles', n.roles]) };
   const assigned = [];
-  const mk = (assignment, rule) => ({ AdminAssignment: { findOne: () => ({ lean: async () => assignment }), updateOne: async (...a) => { assigned.push(a); } }, AdminRoutingRule: { findOne: () => ({ lean: async () => rule }) }, notify });
+  const asAdmins = async (ids) => new Map(ids.map((id) => [String(id), { admin: true }]));
+  const mk = (assignment, rule) => ({ AdminAssignment: { findOne: () => ({ lean: async () => assignment }), updateOne: async (...a) => { assigned.push(a); } }, AdminRoutingRule: { findOne: () => ({ lean: async () => rule }) }, loadOwners: asAdmins, notify });
   assert.equal((await alertRequestOwner({ _id: 'r1' }, { deps: mk({ ownerId: 'o1' }, null) })).alerted, 'owner');
   assert.equal((await alertRequestOwner({ _id: 'r1' }, { deps: mk(null, { ownerId: 'o2', ownerName: 'Meena' }) })).alerted, 'owner');
   assert.equal(assigned.length, 1);

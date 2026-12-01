@@ -48,6 +48,8 @@ router.get('/roles', requireAdminOr('users_view'), getRoles);
 router.get('/whatsapp', requireAdminOr('whatsapp_inbox'), require('../controllers/whatsappInboxController').getInbox);
 router.post('/whatsapp/reply', requireAdminOr('whatsapp_inbox'), require('../controllers/whatsappInboxController').replyToThread);
 router.put('/whatsapp/:phone/done', requireAdminOr('whatsapp_inbox'), require('../controllers/whatsappInboxController').markDone);
+// Staff and admins: the Needs-action items they own (staff home page).
+router.get('/needs-action/mine', authorizeRoles('admin', 'subadmin'), require('../controllers/needsActionController').getMyItems);
 
 router.use(authorizeRoles('admin'));
 

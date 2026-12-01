@@ -95,7 +95,7 @@ const requestUpgradeCall = async (req, res) => {
     });
     notifyRoles({ io: req.io, roles: ['admin'], title: 'College asked for a call about more students', message: `${college.name} is interested in ${INTERESTS[interest]}.`, type: 'service_request', link: '/admin/requests' })
       .catch((err) => console.error('Upgrade call alert failed:', err.message));
-    alertRequestOwner({ io: req.io, title: 'College asked for a call about more students', message: `${college.name} is interested in ${INTERESTS[interest]}. Please call within 24 hours.` });
+    alertRequestOwner({ io: req.io, title: 'College asked for a call about more students', message: `${college.name} is interested in ${INTERESTS[interest]}. Please call within 24 hours.`, requestType: 'college_upgrade' });
     res.status(201).json({ msg: 'Thank you. Our team will call you within 24 hours.' });
   } catch (e) { console.error('Upgrade call:', e.message); res.status(500).json({ msg: 'Could not send the request' }); }
 };

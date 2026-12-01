@@ -20,10 +20,20 @@ const LEVEL_STYLE = {
   ok: 'bg-slate-100 text-slate-500 border-slate-200',
 };
 
-const RULE_LABELS = {
+const TYPE_RULES = {
   college: 'College verifications', ticket: 'Support tickets', message: 'Contact messages',
-  review: 'Reviews', request: 'Requests', whatsapp: 'WhatsApp messages', job: 'Jobs to review',
+  review: 'Reviews', feedback: 'Feedback', drive: 'Walk-in drives', idea: 'Advisor ideas',
+  whatsapp: 'WhatsApp messages', job: 'Jobs to review',
 };
+// One rule per request kind; "Other requests" catches any kind without its own rule.
+const REQUEST_RULES = {
+  'request:counselling': 'Counselling', 'request:mock_interview': 'Mock interviews', 'request:ai_resume_review': 'Resume reviews',
+  'request:help_request': 'Help requests', 'request:company_proof': 'Company proof', 'request:student_pack': 'Student packs',
+  'request:college_call': 'New college calls', 'request:college_upgrade': 'College upgrade calls', 'request:website_request': 'Website requests',
+  request: 'Other requests',
+};
+const RULE_LABELS = { ...TYPE_RULES, ...REQUEST_RULES };
+const itemKey = (item) => (item.kind === 'request' && item.sub ? `request:${item.sub}` : item.kind);
 
 const NeedsAction = () => {
   const [data, setData] = useState({ items: [], summary: { total: 0, overdue: 0, late: 0, unassigned: 0 }, owners: [], rules: [] });
@@ -71,6 +81,27 @@ const NeedsAction = () => {
 
   const shown = data.items.filter((i) => (filter === 'all' ? true : filter === 'unassigned' ? !i.owner : i.level === filter));
   const { summary } = data;
+  // Only people whose staff permissions let them open this type (the server sends `can` for each person).
+  const ownersFor = (key) => data.owners.filter((o) => !o.can || o.can.includes(key));
+
+  const ruleRow = (kind, label) => {
+    const rule = data.rules?.find((r) => r.kind === kind);
+    const list = ownersFor(kind);
+    return (
+      <label key={kind} className="flex items-center justify-between gap-3 text-xs font-bold text-slate-600">
+        {label}
+        <select
+          value={rule?.ownerId || ''}
+          onChange={(e) => setRule(kind, e.target.value)}
+          className="h-9 w-40 shrink-0 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 px-2 bg-white"
+        >
+          <option value="">Nobody (I assign)</option>
+          {rule && !list.some((o) => o.id === rule.ownerId) && <option value={rule.ownerId}>{rule.ownerName} (cannot do this)</option>}
+          {list.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+        </select>
+      </label>
+    );
+  };
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -101,20 +132,11 @@ const NeedsAction = () => {
           Auto-assign: who gets each new item
         </summary>
         <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {Object.entries(RULE_LABELS).map(([kind, label]) => (
-            <label key={kind} className="flex items-center justify-between gap-3 text-xs font-bold text-slate-600">
-              {label}
-              <select
-                value={data.rules?.find((r) => r.kind === kind)?.ownerId || ''}
-                onChange={(e) => setRule(kind, e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 px-2 bg-white"
-              >
-                <option value="">Nobody (I assign)</option>
-                {data.owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-              </select>
-            </label>
-          ))}
+          {Object.entries(TYPE_RULES).map(([kind, label]) => ruleRow(kind, label))}
+          <p className="sm:col-span-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">Requests, by kind</p>
+          {Object.entries(REQUEST_RULES).map(([kind, label]) => ruleRow(kind, label))}
           <p className="sm:col-span-2 text-[11px] text-slate-400 font-medium">
+            Each list shows only people who can open that type (set under Admin &gt; Staff). Staff can take counselling, mock interviews and resume reviews; other requests stay with admins.
             The system checks every 15 minutes. Owners are reminded after 24 hours. After 48 hours you get an email. A daily summary arrives at 9 am.
           </p>
         </div>
@@ -147,8 +169,8 @@ const NeedsAction = () => {
                   aria-label="Owner"
                 >
                   <option value="">No owner</option>
-                  {item.owner && !data.owners.some((o) => o.id === item.owner.id) && <option value={item.owner.id}>{item.owner.name}</option>}
-                  {data.owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                  {item.owner && !ownersFor(itemKey(item)).some((o) => o.id === item.owner.id) && <option value={item.owner.id}>{item.owner.name}</option>}
+                  {ownersFor(itemKey(item)).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                 </select>
                 <Link to={item.link} className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border border-slate-200 text-xs font-bold text-emerald-700 hover:bg-emerald-50">
                   Open <ChevronRight size={13} />

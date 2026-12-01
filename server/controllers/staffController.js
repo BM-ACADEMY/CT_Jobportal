@@ -95,7 +95,15 @@ const removeStaff = async (req, res) => {
     user.role = await roleId('jobseeker');
     user.staff = { role: null, permissions: [], grantedBy: null, grantedAt: null };
     await user.save();
-    res.json({ msg: `${user.name || user.email} is no longer staff. Their account is a job seeker account again.` });
+    // Their auto-assign rules go, and their open Needs-action items go back to "No owner" (the 15-minute job reassigns them).
+    const ownerId = String(user._id);
+    const [rules, items] = await Promise.all([
+      require('../models/AdminRoutingRule').deleteMany({ ownerId }),
+      require('../models/AdminAssignment').deleteMany({ ownerId })
+    ]);
+    const moved = items?.deletedCount ? ` ${items.deletedCount} item${items.deletedCount === 1 ? '' : 's'} went back to No owner.` : '';
+    const ruleNote = rules?.deletedCount ? ` Check Needs action > Auto-assign: ${rules.deletedCount} rule${rules.deletedCount === 1 ? '' : 's'} had them.` : '';
+    res.json({ msg: `${user.name || user.email} is no longer staff. Their account is a job seeker account again.${moved}${ruleNote}` });
   } catch (err) {
     console.error('Remove staff error:', err.message);
     res.status(500).json({ msg: 'Server error' });

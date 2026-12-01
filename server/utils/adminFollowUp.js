@@ -1,12 +1,23 @@
 // Decisions for the admin follow-up jobs. Pure functions (no database, no clock), so they can be tested.
 const esc = (v = '') => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+const { keyFor, canOwn } = require('./needsActionOwners');
+
 // Items that have no owner yet, for a type that has a routing rule -> who should own each.
-const planAutoAssign = (items = [], rules = []) => {
-  const byKind = new Map((rules || []).map((r) => [r.kind, r]));
-  return (items || [])
-    .filter((i) => !i.owner && byKind.has(i.kind))
-    .map((i) => ({ kind: i.kind, id: i.id, ownerId: byKind.get(i.kind).ownerId, ownerName: byKind.get(i.kind).ownerName }));
+// A request uses the rule for its kind ('request:counselling') first, then the general 'request' rule.
+// With `owners` (Map from loadOwners), a rule is skipped when its person may not own the item
+// (removed staff, or staff without the permission); the item then stays unowned and is escalated as usual.
+const planAutoAssign = (items = [], rules = [], owners = null) => {
+  const byKey = new Map((rules || []).map((r) => [r.kind, r]));
+  const out = [];
+  (items || []).forEach((i) => {
+    if (i.owner) return;
+    const key = keyFor(i.kind, i.sub);
+    const rule = [byKey.get(key), byKey.get(i.kind)].filter(Boolean)
+      .find((r) => !owners || canOwn(owners.get(String(r.ownerId)), key));
+    if (rule) out.push({ kind: i.kind, id: i.id, ownerId: rule.ownerId, ownerName: rule.ownerName });
+  });
+  return out;
 };
 
 // Late (24h+) items with an owner remind the owner; overdue (48h+) items go to the super admin.

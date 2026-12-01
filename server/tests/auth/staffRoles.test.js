@@ -29,10 +29,14 @@ const UserStub = {
   find: () => chain(fakeDb.users.filter(u => u.role?.name === 'subadmin')),
 };
 const RoleStub = { findOne: ({ name }) => ({ select: async () => ({ _id: `${name}RoleId` }) }), find: () => ({ select: async () => [] }) };
+const cleared = [];   // V2-02: removing staff clears their auto-assign rules and owned items
+const ownedStub = (name) => ({ deleteMany: async (q) => { cleared.push([name, q]); return { deletedCount: 2 }; } });
 const realLoad = Module._load;
 Module._load = function (request, parent, ...rest) {
   if (/models\/User$/.test(request)) return UserStub;
   if (/models\/Role$/.test(request)) return RoleStub;
+  if (/models\/AdminRoutingRule$/.test(request)) return ownedStub('rule');
+  if (/models\/AdminAssignment$/.test(request)) return ownedStub('assignment');
   if (request === 'dotenv') return { config: () => ({}) };
   if (/controllers\/staffController$/.test(request)) return realLoad.call(this, request, parent, ...rest);
   if (/controllers\//.test(request) || /middleware\/upload$/.test(request) || /middlewares\/aiDailyCap$/.test(request) || /middlewares\/rateLimit$/.test(request) || /webhookRawBody$/.test(request)) {
@@ -219,6 +223,9 @@ describe('staff management (Super Admin only)', () => {
     assert.equal((await call(staffController.updateStaff, { params: { id: 'u1' }, body: { permissions: ['nope'] } })).statusCode, 400);
     res = await call(staffController.removeStaff, { params: { id: 'u1' } });
     assert.equal(res.statusCode, 200); assert.equal(fakeDb.users[0].role, 'jobseekerRoleId'); assert.deepEqual(fakeDb.users[0].staff.permissions, []);
+    assert.deepEqual(cleared.map(([n]) => n).sort(), ['assignment', 'rule'], 'their rules and owned items are cleared');
+    assert.ok(cleared.every(([, q]) => q.ownerId === String(fakeDb.users[0]._id)));
+    assert.match(res.body.msg, /2 items went back to No owner/);
     fakeDb.users = [person()];
     assert.equal((await call(staffController.removeStaff, { params: { id: 'u1' } })).statusCode, 404, 'a non-staff account cannot be "removed"');
   });
