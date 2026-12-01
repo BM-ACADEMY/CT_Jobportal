@@ -53,6 +53,10 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 
 Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] In main: the inbox with 10 sources, owners, rules, 24 h and 48 h levels, auto-assign, reminders and the 9:00 summary. [NOT STARTED] T1 to T5: add pending job fairs and government notices, open the item itself, sidebar count, dashboard numbers from the inbox, live check (with autopilot #3, #4, #5, #8). Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-01_NEEDS_ACTION_INBOX.md`.
 
+## V2-02 Auto-assign to team members (7 Dec release)
+
+[DONE] In main: one-person-per-type rules, auto-assign every 15 minutes, 24 h and 48 h reminders, new-request alert to the owner; live check #2 passed. [NOT STARTED] T1 to T6: owners limited to people with the right permission, rules per request kind, rules box for every type, removed staff lose their items, "My items" on the staff home, live check. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-02_AUTO_ASSIGN.md`.
+
 ## V2-17 Internships free
 
 Owner decision 9 Nov 2026: free for students and verified companies (up to 3 live); home page focus on "Find your internship. Free."; earn later through add-ons, not new plans or prices. [DONE] In main: 3 free live internships for verified companies, free-for-students rules, the home band component and the Internships page. [NOT STARTED] T1 to T5: free count shown to companies, clear 4th-internship message, band moved up on the logged-out home and added to the student home, live check. Spec and tasks: `docs/V2-17_INTERNSHIPS_FREE.md`.
