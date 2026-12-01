@@ -53,6 +53,10 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 
 Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] In main: the inbox with 10 sources, owners, rules, 24 h and 48 h levels, auto-assign, reminders and the 9:00 summary. [NOT STARTED] T1 to T5: add pending job fairs and government notices, open the item itself, sidebar count, dashboard numbers from the inbox, live check (with autopilot #3, #4, #5, #8). Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-01_NEEDS_ACTION_INBOX.md`.
 
+## V2-04 Feedback button (7 Dec release)
+
+[DONE] In main: "Give feedback" button inside dashboards, feedback API (10 per hour), feedback in Needs action and Admin > Feedback; live check #6 passed. [NOT STARTED] T1 to T4: button on public pages for signed-in users, alert on 1- and 2-star feedback, reply to the user from Admin > Feedback, live check. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-04_FEEDBACK_BUTTON.md`.
+
 ## V2-03 Needs-action notifications (7 Dec release)
 
 [DONE] In main: new-request alert to the owner, owner reminder at 24 h, admin escalation at 48 h, 9:00 summary, failed-payment alerts, all by bell and email (push built but off). [NOT STARTED] T1 to T5: "assigned to you" notice, notices open the item's own page (staff currently get a link they cannot open), owner told when overdue, phone push switched on (Sneha, Kamar's OK), live check. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-03_NEEDS_ACTION_NOTIFICATIONS.md`.

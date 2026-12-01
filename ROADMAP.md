@@ -57,6 +57,13 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 - [ ] T4 Dashboard box uses the inbox numbers (1 h).
 - [ ] T5 Live check incl. autopilot #3, #4, #5, #8, Sneha (2 h).
 
+## V2-04 Feedback button, 7 Dec release (spec 1 Dec, `docs/V2-04_FEEDBACK_BUTTON.md`)
+The button (inside dashboards), the feedback API, Needs action and Admin > Feedback are already in main. Build Wed 2 to Fri 4 Dec.
+- [ ] T1 Button on public pages for signed-in users (45 min).
+- [ ] T2 1- and 2-star feedback alerts the owner or admins (1 h).
+- [ ] T3 Reply to the user from Admin > Feedback (1.5 h).
+- [ ] T4 Live check, Sneha (45 min).
+
 ## V2-03 Needs-action notifications, 7 Dec release (spec 1 Dec, `docs/V2-03_NEEDS_ACTION_NOTIFICATIONS.md`)
 Reminders at 24 h, admin escalation at 48 h, 9:00 summary and failed-payment alerts are already in main. Build Wed 2 to Fri 4 Dec.
 - [ ] T1 "Assigned to you" notice by bell and push (1.5 h).
