@@ -53,6 +53,10 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 
 Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] In main: the inbox with 10 sources, owners, rules, 24 h and 48 h levels, auto-assign, reminders and the 9:00 summary. [NOT STARTED] T1 to T5: add pending job fairs and government notices, open the item itself, sidebar count, dashboard numbers from the inbox, live check (with autopilot #3, #4, #5, #8). Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-01_NEEDS_ACTION_INBOX.md`.
 
+## V2-03 Needs-action notifications (7 Dec release)
+
+[DONE] In main: new-request alert to the owner, owner reminder at 24 h, admin escalation at 48 h, 9:00 summary, failed-payment alerts, all by bell and email (push built but off). [NOT STARTED] T1 to T5: "assigned to you" notice, notices open the item's own page (staff currently get a link they cannot open), owner told when overdue, phone push switched on (Sneha, Kamar's OK), live check. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-03_NEEDS_ACTION_NOTIFICATIONS.md`.
+
 ## V2-02 Auto-assign to team members (7 Dec release)
 
 [DONE] In main: one-person-per-type rules, auto-assign every 15 minutes, 24 h and 48 h reminders, new-request alert to the owner; live check #2 passed. [DONE] T1 to T5 built 1 Dec (not yet deployed). [NOT STARTED] T6 live check. Built: owners limited to people with the right permission, rules per request kind, rules box for every type, removed staff lose their items, "My items" on the staff home. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-02_AUTO_ASSIGN.md`.

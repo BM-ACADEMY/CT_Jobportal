@@ -57,6 +57,14 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 - [ ] T4 Dashboard box uses the inbox numbers (1 h).
 - [ ] T5 Live check incl. autopilot #3, #4, #5, #8, Sneha (2 h).
 
+## V2-03 Needs-action notifications, 7 Dec release (spec 1 Dec, `docs/V2-03_NEEDS_ACTION_NOTIFICATIONS.md`)
+Reminders at 24 h, admin escalation at 48 h, 9:00 summary and failed-payment alerts are already in main. Build Wed 2 to Fri 4 Dec.
+- [ ] T1 "Assigned to you" notice by bell and push (1.5 h).
+- [ ] T2 Notices open the item's own page, so staff can use them (30 min).
+- [ ] T3 Owner told when their item goes overdue (45 min).
+- [ ] T4 Switch on phone push, Sneha with Kamar's OK (45 min).
+- [ ] T5 Live check, Sneha (1.5 h).
+
 ## V2-02 Auto-assign to team members, 7 Dec release (spec 1 Dec, `docs/V2-02_AUTO_ASSIGN.md`)
 One-person-per-type rules and the 15-minute auto-assign are already in main. Build Wed 2 to Fri 4 Dec, after V2-01 T1.
 - [x] T1 Only people with the right permission can own a type (1.5 h).
