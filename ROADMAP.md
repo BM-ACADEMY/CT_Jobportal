@@ -57,6 +57,13 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 - [ ] T4 Dashboard box uses the inbox numbers (1 h).
 - [ ] T5 Live check incl. autopilot #3, #4, #5, #8, Sneha (2 h).
 
+## V2-10 Jobs page filters (spec 2 Dec, `docs/V2-10_JOBS_FILTERS.md`)
+Place chips, quick filters, the phone drawer and most filters are already in main.
+- [ ] T1 One name per town (Pondy, Pondicherry, Puducherry) in chips and search (1.5 h).
+- [ ] T2 All filters kept in the link, so it can be shared and Back works (1.5 h).
+- [ ] T3 Phone drawer: Clear all and Show jobs always visible (1 h).
+- [ ] T4 Live check, Sneha (45 min).
+
 ## V2-04 Feedback button, 7 Dec release (spec 1 Dec, `docs/V2-04_FEEDBACK_BUTTON.md`)
 The button (inside dashboards), the feedback API, Needs action and Admin > Feedback are already in main. Build Wed 2 to Fri 4 Dec.
 - [ ] T1 Button on public pages for signed-in users (45 min).
