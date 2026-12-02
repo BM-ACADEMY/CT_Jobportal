@@ -57,6 +57,15 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 - [ ] T4 Dashboard box uses the inbox numbers (1 h).
 - [ ] T5 Live check incl. autopilot #3, #4, #5, #8, Sneha (2 h).
 
+## V2-11 Sponsored jobs, 7 Dec release (spec 2 Dec, `docs/V2-11_SPONSORED_JOBS.md`)
+Rs 199 / 399 / 699 for 7 / 15 / 30 days, max 5 at once, Priority pins 3, no free days in plans, no free slots for CoreTalents. Money work: reviewed before deploy. Add-on purchase, max 5 and pin 3 are already in main.
+- [ ] T1 Set the three prices in Admin > Pay-per, Sneha after Kamar confirms GST (30 min).
+- [ ] T2 Admin "Sponsor" only 7 / 15 / 30 days and needs the amount: no free sponsoring (1 h).
+- [ ] T3 Show free slots before paying; buy button off when all 5 are taken (1.5 h).
+- [ ] T4 Tests that lock the owner rules (30 min).
+- [ ] T5 Money review, Kamar or Sneha (30 min).
+- [ ] T6 Live check in Razorpay test mode, Sneha (1 h).
+
 ## V2-10 Jobs page filters, 7 Dec release (spec 2 Dec, `docs/V2-10_JOBS_FILTERS.md`)
 Owner decisions 9 and 12 Nov. Place chips, quick filters, the phone drawer and most filters are already in main. Build Wed 2 to Fri 4 Dec.
 - [ ] T1 One name per town (Pondy, Pondicherry, Puducherry) in chips and search (1.5 h).

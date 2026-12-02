@@ -53,6 +53,10 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 
 Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] In main: the inbox with 10 sources, owners, rules, 24 h and 48 h levels, auto-assign, reminders and the 9:00 summary. [NOT STARTED] T1 to T5: add pending job fairs and government notices, open the item itself, sidebar count, dashboard numbers from the inbox, live check (with autopilot #3, #4, #5, #8). Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-01_NEEDS_ACTION_INBOX.md`.
 
+## V2-11 Sponsored jobs (7 Dec release)
+
+Owner rules: Rs 199 / 399 / 699 for 7 / 15 / 30 days, max 5 at once, Priority plan pins at most 3 on page one, no free sponsored days in plans, CoreTalents gets no free slots. Money work: a person reviews before deploy. [DONE] In main: add-on keys and purchase, "Sponsor this job" in My Jobs, max 5, Priority pins 3, verified companies only, flagged jobs blocked. [NOT STARTED] T1 to T6: prices set in Admin > Pay-per (GST to confirm), admin "Sponsor" without free days, free slots shown before paying, tests for the owner rules, money review, live check. [BLOCKED: Kamar to confirm whether the prices include GST] Spec and tasks: `docs/V2-11_SPONSORED_JOBS.md`.
+
 ## V2-10 Jobs page filters (7 Dec release)
 
 Owner decisions 9 and 12 Nov 2026. [DONE] In main: search and place boxes, place chips with counts, category, type, contract, part-time, pay, experience, freshers, education, work mode, posted, walk-in, quick filters, Clear all, "closest fix" hint, phone drawer, remembered filters. [NOT STARTED] T1 to T4: one name per town (Pondy, Pondicherry, Puducherry), all filters in the link, phone drawer buttons always visible, live check. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-10_JOBS_FILTERS.md`.
