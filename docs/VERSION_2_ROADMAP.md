@@ -53,9 +53,9 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 
 Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] In main: the inbox with 10 sources, owners, rules, 24 h and 48 h levels, auto-assign, reminders and the 9:00 summary. [NOT STARTED] T1 to T5: add pending job fairs and government notices, open the item itself, sidebar count, dashboard numbers from the inbox, live check (with autopilot #3, #4, #5, #8). Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-01_NEEDS_ACTION_INBOX.md`.
 
-## V2-10 Jobs page filters
+## V2-10 Jobs page filters (7 Dec release)
 
-[DONE] In main: search and place boxes, place chips with counts, category, type, contract, part-time, pay, experience, freshers, education, work mode, posted, walk-in, quick filters, Clear all, "closest fix" hint, phone drawer, remembered filters. [NOT STARTED] T1 to T4: one name per town (Pondy, Pondicherry, Puducherry), all filters in the link, phone drawer buttons always visible, live check. Spec and tasks: `docs/V2-10_JOBS_FILTERS.md`.
+Owner decisions 9 and 12 Nov 2026. [DONE] In main: search and place boxes, place chips with counts, category, type, contract, part-time, pay, experience, freshers, education, work mode, posted, walk-in, quick filters, Clear all, "closest fix" hint, phone drawer, remembered filters. [NOT STARTED] T1 to T4: one name per town (Pondy, Pondicherry, Puducherry), all filters in the link, phone drawer buttons always visible, live check. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-10_JOBS_FILTERS.md`.
 
 ## V2-04 Feedback button (7 Dec release)
 

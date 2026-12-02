@@ -1,6 +1,6 @@
 # V2-10 Jobs page: stronger filters, easier to use, filter by place
 
-Status: spec and tasks (2 Dec 2026). Roadmap "Order of work" item 4 (place chips, no-degree, part-time and contract filters) is already done; this item finishes the job.
+Status: spec and tasks (2 Dec 2026). Owner decisions 9 and 12 Nov 2026. Release 7 Dec (set 28 Nov): build and test Wed 2 to Fri 4 Dec. Roadmap "Order of work" item 4 (place chips, no-degree, part-time and contract filters) is already done; this item finishes the job.
 
 ## What we want
 
@@ -38,6 +38,13 @@ Status: spec and tasks (2 Dec 2026). Roadmap "Order of work" item 4 (place chips
 | T4 | Live check (Sneha), phone and laptop: chips for Puducherry; "Pondy" search; share a filtered link; drawer buttons; "closest fix" hint still works. Add rows to `docs/FULL_TEST_SHEET.md`. | test sheet | 45 min | All rows pass on the live site |
 
 Order: any. T2 and T3 both edit `Jobs.jsx`; do them one after the other to avoid clashes.
+
+## Schedule to the 7 Dec release
+
+- Wed 2 Dec: T1, T2.
+- Thu 3 Dec: T3; deploy.
+- Fri 4 Dec: T4 live check; fixes the same day.
+- Mon 7 Dec: release.
 
 ## Not in this item
 
