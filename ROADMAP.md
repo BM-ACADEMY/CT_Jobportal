@@ -113,6 +113,16 @@ Owner decision 9 Nov: TPO or Principal registers with their role, no heavy proof
 - [ ] T4 College Settings and reminder mail: proof optional, mail opens the right page (45 min).
 - [ ] T5 Live check after deploy, Sneha (45 min).
 
+## V2-24 Cancel recurring-plan mandate (spec 3 Dec, `docs/V2-24_CANCEL_RECURRING_MANDATE.md`)
+Must work before college and company recurring plans (`RECURRING_PLANS_ENABLED=true`) open. Money work: reviewed before deploy. Immediate `POST /api/payments/cancel-plan` mandate stop (`cancelRecurring.js`) is already in main; these are the gaps.
+- [ ] T1 Fix `cancelRecurring.js` (`collegeProfile.college`) and reset `College`/`Company` plan fields on cancel (1.5 h).
+- [ ] T2 Auto-Renewal OFF stops the Razorpay mandate at cycle end (1.5 h).
+- [ ] T3 Add Cancel button and safe Auto-Renewal toggle on `company/Subscription.jsx` (1.5 h).
+- [ ] T4 Stop old mandates on refund, plan switch, and Free downgrade (1.5 h).
+- [ ] T5 Handle `subscription.cancelled` and `subscription.completed` in webhook (1 h).
+- [ ] T6 Money review, Kamar or Sneha (30 min).
+- [ ] T7 Live check in Razorpay test mode before opening recurring plans, Sneha (1.5 h).
+
 ## Next: Version 2.1 Grow
 - [ ] Job seeker welcome email series.
 - [ ] Home page latest and sponsored jobs, and logo strips.

@@ -85,6 +85,10 @@ Owner decision 9 Nov 2026: a TPO or Principal registers with their role; no heav
 
 Owner decision 12 Nov 2026: no approval of every job. [DONE] In main: vulgar or adult wording blocks a job post with the reason shown to the recruiter, job seekers can report with the reason "Vulgar, abusive or adult content", and both flags put the job in Admin > Manage jobs "Needs review". [NOT STARTED] Gaps T1 to T5 (admin cannot read report reasons, wrong message on job fairs, block reason fades too fast on phones, live check). Spec and tasks: `docs/V2-19_BAD_CONTENT.md`.
 
+## V2-24 Cancel recurring-plan mandate (before college and company plans open)
+
+Must work before `RECURRING_PLANS_ENABLED=true` opens college and company plans. Money work: a person reviews before deploy. [DONE] In main: `cancelRecurring.js` (`cancelRecurringMandates`), `POST /api/payments/cancel-plan` calling Razorpay first, unit tests (`cancelRecurring.test.js`), and the `RECURRING_PLANS_ENABLED` closed gate. [NOT STARTED] T1 to T7: `College`/`Company` plan reset and `collegeProfile` lookup on cancel, Auto-Renewal OFF stopping the Razorpay mandate at cycle end, Cancel button on `company/Subscription.jsx`, stopping old mandates on refunds/upgrades/Free switches, `subscription.cancelled`/`.completed` webhooks, money review, Razorpay test-mode live check. Spec and tasks: `docs/V2-24_CANCEL_RECURRING_MANDATE.md`.
+
 ## WhatsApp job alerts (built and merged, switched off)
 
 Branch `v2-complete`. Opted-in job seekers get at most one message a week (Tuesday or Friday 11:00 India time) with up to 3 matching jobs. To switch on:
