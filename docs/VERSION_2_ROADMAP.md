@@ -57,6 +57,10 @@ Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] I
 
 Owner rules: Rs 199 / 399 / 699 for 7 / 15 / 30 days, max 5 at once, Priority plan pins at most 3 on page one, no free sponsored days in plans, CoreTalents gets no free slots. Money work: a person reviews before deploy. [DONE] In main: add-on keys and purchase, "Sponsor this job" in My Jobs, max 5, Priority pins 3, verified companies only, flagged jobs blocked. [NOT STARTED] T1 to T6: prices set in Admin > Pay-per (GST to confirm), admin "Sponsor" without free days, free slots shown before paying, tests for the owner rules, money review, live check. [BLOCKED: Kamar to confirm whether the prices include GST] Spec and tasks: `docs/V2-11_SPONSORED_JOBS.md`.
 
+## V2-08 Government jobs section on autopilot
+
+Owner decision 9 Nov 2026: the site watches official announcements, Kamar is told, only an admin posts. [DONE] In main: 22 official pages, daily 8:00 scan with baseline, Admin > Government jobs, "Post as job" into the web-jobs form, admin-only. [NOT STARTED] T1 to T7: tell Kamar about new notices, mark a notice posted only after the job is saved, less noise (results and admit cards) with a page-changed guard, retry and failing-page alert, fix the 8 bad links (needs the BD team), Government label and filter for job seekers, live check. Inbox entry stays with V2-01 T1. Spec and tasks: `docs/V2-08_GOVERNMENT_JOBS_AUTOPILOT.md`.
+
 ## V2-10 Jobs page filters (7 Dec release)
 
 Owner decisions 9 and 12 Nov 2026. [DONE] In main: search and place boxes, place chips with counts, category, type, contract, part-time, pay, experience, freshers, education, work mode, posted, walk-in, quick filters, Clear all, "closest fix" hint, phone drawer, remembered filters. [NOT STARTED] T1 to T4: one name per town (Pondy, Pondicherry, Puducherry), all filters in the link, phone drawer buttons always visible, live check. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-10_JOBS_FILTERS.md`.

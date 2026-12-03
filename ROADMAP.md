@@ -66,6 +66,16 @@ Rs 199 / 399 / 699 for 7 / 15 / 30 days, max 5 at once, Priority pins 3, no free
 - [ ] T5 Money review, Kamar or Sneha (30 min).
 - [ ] T6 Live check in Razorpay test mode, Sneha (1 h).
 
+## V2-08 Government jobs section on autopilot (spec 3 Dec, `docs/V2-08_GOVERNMENT_JOBS_AUTOPILOT.md`)
+Owner decision 9 Nov. The watcher, admin page and admin-only posting are in main; these are the gaps. Inbox entry is V2-01 T1.
+- [ ] T1 Tell Kamar after the 8:00 scan when there are new notices (1.5 h).
+- [ ] T2 "Post as job" marks the notice posted only after the job is saved (1 h).
+- [ ] T3 Less noise: no result or admit-card links; page-changed guard (1.5 h).
+- [ ] T4 Retry slow pages, count failed days, alert after 3 days (1.5 h).
+- [ ] T5 Replace the 8 failing links once the BD team confirms them (45 min).
+- [ ] T6 Government label and filter for job seekers (2 h).
+- [ ] T7 Live check, Sneha (1 h).
+
 ## V2-10 Jobs page filters, 7 Dec release (spec 2 Dec, `docs/V2-10_JOBS_FILTERS.md`)
 Owner decisions 9 and 12 Nov. Place chips, quick filters, the phone drawer and most filters are already in main. Build Wed 2 to Fri 4 Dec.
 - [ ] T1 One name per town (Pondy, Pondicherry, Puducherry) in chips and search (1.5 h).
