@@ -73,6 +73,10 @@ Owner decisions 9 and 12 Nov 2026. [DONE] In main: search and place boxes, place
 
 [DONE] In main: one-person-per-type rules, auto-assign every 15 minutes, 24 h and 48 h reminders, new-request alert to the owner; live check #2 passed. [DONE] T1 to T5 built 1 Dec (not yet deployed). [NOT STARTED] T6 live check. Built: owners limited to people with the right permission, rules per request kind, rules box for every type, removed staff lose their items, "My items" on the staff home. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-02_AUTO_ASSIGN.md`.
 
+## V2-15 College plan: Campus Starter and +250 student add-on
+
+Owner decision 10 Nov 2026: Campus Starter ₹4,999 and a +250 student pack at ₹4,999 (max 2 packs), both plus 18% GST; custom requests go to the team. Money work: a person reviews before deploy. [DONE] In main: Starter plan (seed), pack rules, pack request and hand-recorded payment, quotes, "customised plan" request. [NOT STARTED] T1 to T6: block Starter for colleges on a bigger plan, Starter-only seed script, richer custom request (note and student count, right admin label), run-the-code tests, money review, live check after V2-24. Starter cannot be bought online until `RECURRING_PLANS_ENABLED=true` (needs V2-24). Spec and tasks: `docs/V2-15_COLLEGE_CAMPUS_STARTER.md`.
+
 ## V2-17 Internships free
 
 Owner decision 9 Nov 2026: free for students and verified companies (up to 3 live); home page focus on "Find your internship. Free."; earn later through add-ons, not new plans or prices. [DONE] In main: 3 free live internships for verified companies, free-for-students rules, the home band component and the Internships page. [NOT STARTED] T1 to T5: free count shown to companies, clear 4th-internship message, band moved up on the logged-out home and added to the student home, live check. Spec and tasks: `docs/V2-17_INTERNSHIPS_FREE.md`.

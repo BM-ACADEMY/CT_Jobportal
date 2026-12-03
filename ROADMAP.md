@@ -97,6 +97,15 @@ One-person-per-type rules and the 15-minute auto-assign are already in main. Bui
 - [x] T5 "My items" list on the staff home (1.5 h). Built 1 Dec; T6 live check left.
 - [ ] T6 Live check, Sneha (1.5 h).
 
+## V2-15 College plan: Campus Starter and +250 student add-on (spec 3 Dec, `docs/V2-15_COLLEGE_CAMPUS_STARTER.md`)
+Owner decision 10 Nov. Money work: reviewed before deploy. Starter, packs and the custom request are already in main; these are the gaps. Starter online sale waits for V2-24.
+- [ ] T1 Block Starter for colleges on Lite, Pro or Elite (1.5 h).
+- [ ] T2 Starter-only seed script, other plans untouched (1 h).
+- [ ] T3 Custom request: note and student count, correct admin label (2 h).
+- [ ] T4 Run-the-code tests for Starter capacity, tier, GST and 2-pack limit (1.5 h).
+- [ ] T5 Money review, Kamar or Sneha (30 min).
+- [ ] T6 Live check in Razorpay test mode after V2-24, Sneha (1.5 h).
+
 ## V2-17 Internships free (spec 30 Nov, `docs/V2-17_INTERNSHIPS_FREE.md`)
 Owner decision 9 Nov: free for students and verified companies (up to 3 live); home page leads with "Find your internship. Free."; earn later through add-ons, no new plans or prices. The 3 free slots are already in main.
 - [ ] T1 Server: free internship count for the company, clear 4th-internship message (1.5 h).
