@@ -53,6 +53,10 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 
 Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] In main: the inbox with 10 sources, owners, rules, 24 h and 48 h levels, auto-assign, reminders and the 9:00 summary. [NOT STARTED] T1 to T5: add pending job fairs and government notices, open the item itself, sidebar count, dashboard numbers from the inbox, live check (with autopilot #3, #4, #5, #8). Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-01_NEEDS_ACTION_INBOX.md`.
 
+## V2-07 Admin user view: plan, days left, feature use, who to contact
+
+Owner decision 12 Nov 2026. [DONE] In main: the Plan and usage card on each user page (plan, days left, usage, free AI tools, tests, payments, "Worth a call" hint) and the consent-based BM Academy and CoreTalents lead lists. [NOT STARTED] T1 to T5: plan chip, days left and an "ending in 7 days" filter in the user list (Super Admin only), a premium call list, a consent label on the card's BM Academy hint, run-the-code tests, live check. Read-only; nothing is sent. Spec and tasks: `docs/V2-07_ADMIN_USER_VIEW.md`.
+
 ## V2-11 Sponsored jobs (7 Dec release)
 
 Owner rules: Rs 199 / 399 / 699 for 7 / 15 / 30 days, max 5 at once, Priority plan pins at most 3 on page one, no free sponsored days in plans, CoreTalents gets no free slots. Money work: a person reviews before deploy. [DONE] In main: add-on keys and purchase, "Sponsor this job" in My Jobs, max 5, Priority pins 3, verified companies only, flagged jobs blocked. [NOT STARTED] T1 to T6: prices set in Admin > Pay-per (GST to confirm), admin "Sponsor" without free days, free slots shown before paying, tests for the owner rules, money review, live check. [BLOCKED: Kamar to confirm whether the prices include GST] Spec and tasks: `docs/V2-11_SPONSORED_JOBS.md`.

@@ -57,6 +57,14 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 - [ ] T4 Dashboard box uses the inbox numbers (1 h).
 - [ ] T5 Live check incl. autopilot #3, #4, #5, #8, Sneha (2 h).
 
+## V2-07 Admin user view: plan, days left, feature use, who to contact (spec 3 Dec, `docs/V2-07_ADMIN_USER_VIEW.md`)
+Owner decision 12 Nov. The per-user card and the lead lists are in main; these are the gaps. Read-only.
+- [ ] T1 Plan chip, days left and an ending-soon filter in the user list, Super Admin only (2 h).
+- [ ] T2 Premium call list with reasons, skipping marketing opt-outs (2 h).
+- [ ] T3 Consent label on the card's BM Academy hint (45 min).
+- [ ] T4 Run-the-code tests for the filter, staff privacy and the premium list (1.5 h).
+- [ ] T5 Live check, Sneha (45 min).
+
 ## V2-11 Sponsored jobs, 7 Dec release (spec 2 Dec, `docs/V2-11_SPONSORED_JOBS.md`)
 Rs 199 / 399 / 699 for 7 / 15 / 30 days, max 5 at once, Priority pins 3, no free days in plans, no free slots for CoreTalents. Money work: reviewed before deploy. Add-on purchase, max 5 and pin 3 are already in main.
 - [ ] T1 Set the three prices in Admin > Pay-per, Sneha after Kamar confirms GST (30 min).
