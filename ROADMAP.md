@@ -97,6 +97,15 @@ One-person-per-type rules and the 15-minute auto-assign are already in main. Bui
 - [x] T5 "My items" list on the staff home (1.5 h). Built 1 Dec; T6 live check left.
 - [ ] T6 Live check, Sneha (1.5 h).
 
+## V2-13 Job fairs by companies; admin creates a drive for a client (spec 3 Dec, `docs/V2-13_JOB_FAIRS_BY_COMPANIES.md`)
+Owner request 13 Nov. Sending a fair in, admin review, walk-in drives and "create a drive for a client" are already in main; these are the gaps.
+- [ ] T1 Tell the sender when a fair is published or rejected, with a reason (2 h).
+- [ ] T2 Alert Super Admins when a fair arrives (45 min). Inbox entry is V2-01 T1.
+- [ ] T3 Show sender and Verified tag in admin fair and drive lists (1.5 h).
+- [ ] T4 "Which one?" hint on Send a Job Fair and Walk-in Drives (45 min).
+- [ ] T5 Run-the-code tests for fair submit, publish and admin-created drive (1.5 h).
+- [ ] T6 Live check, Sneha (1 h).
+
 ## V2-17 Internships free (spec 30 Nov, `docs/V2-17_INTERNSHIPS_FREE.md`)
 Owner decision 9 Nov: free for students and verified companies (up to 3 live); home page leads with "Find your internship. Free."; earn later through add-ons, no new plans or prices. The 3 free slots are already in main.
 - [ ] T1 Server: free internship count for the company, clear 4th-internship message (1.5 h).

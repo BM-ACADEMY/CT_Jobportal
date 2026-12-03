@@ -73,6 +73,10 @@ Owner decisions 9 and 12 Nov 2026. [DONE] In main: search and place boxes, place
 
 [DONE] In main: one-person-per-type rules, auto-assign every 15 minutes, 24 h and 48 h reminders, new-request alert to the owner; live check #2 passed. [DONE] T1 to T5 built 1 Dec (not yet deployed). [NOT STARTED] T6 live check. Built: owners limited to people with the right permission, rules per request kind, rules box for every type, removed staff lose their items, "My items" on the staff home. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-02_AUTO_ASSIGN.md`.
 
+## V2-13 Job fairs by companies; admin creates a drive for a client
+
+Owner request 13 Nov 2026. [DONE] In main: companies and recruiters send a fair in for admin review (`pending`), walk-in drives with plans and approval, and **admin creates a drive for a client** (goes live at once, owned by the client's account, payment note for paid plans). [NOT STARTED] T1 to T6: tell the sender when a fair is published or rejected (with reason), alert admins when a fair arrives, show who sent it with a Verified tag, "which one?" hint on both pages, run-the-code tests, live check. Pending fairs in the inbox stay with V2-01 T1. Spec and tasks: `docs/V2-13_JOB_FAIRS_BY_COMPANIES.md`.
+
 ## V2-17 Internships free
 
 Owner decision 9 Nov 2026: free for students and verified companies (up to 3 live); home page focus on "Find your internship. Free."; earn later through add-ons, not new plans or prices. [DONE] In main: 3 free live internships for verified companies, free-for-students rules, the home band component and the Internships page. [NOT STARTED] T1 to T5: free count shown to companies, clear 4th-internship message, band moved up on the logged-out home and added to the student home, live check. Spec and tasks: `docs/V2-17_INTERNSHIPS_FREE.md`.
