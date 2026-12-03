@@ -41,6 +41,16 @@ Last updated: Mon 23 Nov 2026. This is the master plan. Kamar sets the order; Sn
 - [x] Home page now says Find Your Dream Job Across India.
 - [x] Admin > Applications page.
 
+## V2-12 Drives product: walk-in drive for any organiser, priced per drive (spec 3 Dec, `docs/V2-12_DRIVES_PRODUCT.md`)
+Owner decision 7 Nov; prices locked 9 Nov. The product is in main; these are the gaps. Money work for T4 and T5.
+- [ ] T1 Organiser name shown to job seekers; free drive per business (1.5 h).
+- [ ] T2 Cancel a drive and tell the registered job seekers (2 h).
+- [ ] T3 Post a venue update and tell registrants (1.5 h).
+- [ ] T4 Refund note when a paid drive is rejected or cancelled (2 h).
+- [ ] T5 One-page quote PDF with GST for the organiser (1.5 h).
+- [ ] T6 Money review, Kamar or Sneha (30 min).
+- [ ] T7 Live check, Sneha (1 h).
+
 ## V2-19 Bad content (spec 30 Nov, `docs/V2-19_BAD_CONTENT.md`)
 Owner decision 12 Nov: no approval of every job. Block, report reason and flags are already in main; these are the gaps.
 - [ ] T1 Server: admin can fetch a job's report reasons (1 h).

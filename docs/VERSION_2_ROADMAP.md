@@ -81,6 +81,10 @@ Owner decision 9 Nov 2026: free for students and verified companies (up to 3 liv
 
 Owner decision 9 Nov 2026: a TPO or Principal registers with their role; no heavy proof documents. [DONE] In main: an admin can verify a college without a file by adding a note. [NOT STARTED] T1 to T5: role choice at sign-up, role shown to admins, proof marked optional, reminder mail fixed (its button opens the student approvals page), live check. Spec and tasks: `docs/V2-16_COLLEGE_VERIFICATION.md`.
 
+## V2-12 Drives product: walk-in drive for any organiser, priced per drive
+
+Owner decision 7 Nov 2026; prices locked 9 Nov (Free, Plus ₹999, Pro ₹2,999 plus GST, per drive). Money work: a person reviews T4 and T5 before deploy. [DONE] In main: plans and add-ons with GST quote, create and approve flow, mark paid by hand, public pages, passes, check-in, invites, reports, reminders, tests. [NOT STARTED] T1 to T7: organiser name and free drive per business, cancel a drive, post a venue update, refund note when a paid drive is rejected or cancelled, one-page quote PDF, money review, live check. Spec and tasks: `docs/V2-12_DRIVES_PRODUCT.md`.
+
 ## V2-19 Bad content
 
 Owner decision 12 Nov 2026: no approval of every job. [DONE] In main: vulgar or adult wording blocks a job post with the reason shown to the recruiter, job seekers can report with the reason "Vulgar, abusive or adult content", and both flags put the job in Admin > Manage jobs "Needs review". [NOT STARTED] Gaps T1 to T5 (admin cannot read report reasons, wrong message on job fairs, block reason fades too fast on phones, live check). Spec and tasks: `docs/V2-19_BAD_CONTENT.md`.
