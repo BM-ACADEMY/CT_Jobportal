@@ -89,6 +89,10 @@ Owner decision 12 Nov 2026: no approval of every job. [DONE] In main: vulgar or 
 
 Must work before `RECURRING_PLANS_ENABLED=true` opens college and company plans. Money work: a person reviews before deploy. [DONE] In main: `cancelRecurring.js` (`cancelRecurringMandates`), `POST /api/payments/cancel-plan` calling Razorpay first, unit tests (`cancelRecurring.test.js`), and the `RECURRING_PLANS_ENABLED` closed gate. [NOT STARTED] T1 to T7: `College`/`Company` plan reset and `collegeProfile` lookup on cancel, Auto-Renewal OFF stopping the Razorpay mandate at cycle end, Cancel button on `company/Subscription.jsx`, stopping old mandates on refunds/upgrades/Free switches, `subscription.cancelled`/`.completed` webhooks, money review, Razorpay test-mode live check. Spec and tasks: `docs/V2-24_CANCEL_RECURRING_MANDATE.md`.
 
+## V2-18 Companies: verify once; free-email companies get 1 live job for 14 days
+
+Owner decision 12 Nov 2026: verify each company once, not every job; Gmail-type companies get one live job at a time, shown 14 days; company-email companies get the full free listing. [DONE] In main: free-email tier rule (`companyTier.js`), company-email auto-verify, proof upload and admin approval, one-job check on post and publish, 14-day public rule, banner and sign-up text. [NOT STARTED] T1 to T5: clone-and-publish skips the limit, limit counts logins not companies, 14 days start before the job is visible, no "shown until" date on the job, live check. Spec and tasks: `docs/V2-18_COMPANIES_VERIFY_ONCE.md`.
+
 ## WhatsApp job alerts (built and merged, switched off)
 
 Branch `v2-complete`. Opted-in job seekers get at most one message a week (Tuesday or Friday 11:00 India time) with up to 3 matching jobs. To switch on:

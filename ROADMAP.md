@@ -123,6 +123,14 @@ Must work before college and company recurring plans (`RECURRING_PLANS_ENABLED=t
 - [ ] T6 Money review, Kamar or Sneha (30 min).
 - [ ] T7 Live check in Razorpay test mode before opening recurring plans, Sneha (1.5 h).
 
+## V2-18 Companies: verify once; free-email companies get 1 live job for 14 days (spec 3 Dec, `docs/V2-18_COMPANIES_VERIFY_ONCE.md`)
+Owner decision 12 Nov. The tier rule, proof check and 14-day public rule are already in main; these are the gaps.
+- [ ] T1 Cloned jobs must obey the one-job and 14-day rule (1 h).
+- [ ] T2 One live job per company, not per login (1.5 h).
+- [ ] T3 14 days start when the job can be seen, after verification (2 h).
+- [ ] T4 Show "shown until" date and the rule on Post Job and My Jobs (1.5 h).
+- [ ] T5 Live check on the test site, Sneha (1 h).
+
 ## Next: Version 2.1 Grow
 - [ ] Job seeker welcome email series.
 - [ ] Home page latest and sponsored jobs, and logo strips.
