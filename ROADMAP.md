@@ -113,6 +113,15 @@ Owner decision 9 Nov: TPO or Principal registers with their role, no heavy proof
 - [ ] T4 College Settings and reminder mail: proof optional, mail opens the right page (45 min).
 - [ ] T5 Live check after deploy, Sneha (45 min).
 
+## V2-28 Home page and footer copy: stay all-India (spec 3 Dec, `docs/V2-28_ALL_INDIA_HOME_AND_FOOTER.md`)
+Owner decision 17 Nov. Words only; city pages stay local on purpose.
+- [ ] T1 Home page words: hero badge and text, Hire CTA, recruiter band, explainer (1 h).
+- [ ] T2 Footer line (30 min).
+- [ ] T3 Google title, description and `areaServed` for the home page (1 h).
+- [ ] T4 Mixed demo cities in `StepStory.jsx` (45 min).
+- [ ] T5 Guard test so the old wording cannot return (45 min).
+- [ ] T6 Live check on phone and desktop, Sneha (30 min).
+
 ## V2-24 Cancel recurring-plan mandate (spec 3 Dec, `docs/V2-24_CANCEL_RECURRING_MANDATE.md`)
 Must work before college and company recurring plans (`RECURRING_PLANS_ENABLED=true`) open. Money work: reviewed before deploy. Immediate `POST /api/payments/cancel-plan` mandate stop (`cancelRecurring.js`) is already in main; these are the gaps.
 - [ ] T1 Fix `cancelRecurring.js` (`collegeProfile.college`) and reset `College`/`Company` plan fields on cancel (1.5 h).
