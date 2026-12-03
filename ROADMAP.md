@@ -113,6 +113,14 @@ Owner decision 9 Nov: TPO or Principal registers with their role, no heavy proof
 - [ ] T4 College Settings and reminder mail: proof optional, mail opens the right page (45 min).
 - [ ] T5 Live check after deploy, Sneha (45 min).
 
+## V2-14 College reports (spec 3 Dec, `docs/V2-14_COLLEGE_REPORTS.md`)
+Owner decision 11 Nov: standard placement report and NAAC-format report (paid colleges choose either or both); free colleges get a short monthly summary email. Monthly free summary, standard PDF, and on-demand NAAC export are already in main; these are the gaps.
+- [ ] T1 Server `reportFormat` preference (`standard` / `naac` / `both`) and paid gating on report exports (1.5 h).
+- [ ] T2 Scheduled and manual reports generate and email Standard, NAAC, or Both (1.5 h).
+- [ ] T3 Reports & Settings UI: format picker, free-college monthly summary card, phone wrap (1.5 h).
+- [ ] T4 Tests locking free vs. paid and report format rules (1 h).
+- [ ] T5 Live check after deploy, Sneha (1 h).
+
 ## V2-24 Cancel recurring-plan mandate (spec 3 Dec, `docs/V2-24_CANCEL_RECURRING_MANDATE.md`)
 Must work before college and company recurring plans (`RECURRING_PLANS_ENABLED=true`) open. Money work: reviewed before deploy. Immediate `POST /api/payments/cancel-plan` mandate stop (`cancelRecurring.js`) is already in main; these are the gaps.
 - [ ] T1 Fix `cancelRecurring.js` (`collegeProfile.college`) and reset `College`/`Company` plan fields on cancel (1.5 h).

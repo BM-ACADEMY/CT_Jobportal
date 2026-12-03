@@ -81,6 +81,10 @@ Owner decision 9 Nov 2026: free for students and verified companies (up to 3 liv
 
 Owner decision 9 Nov 2026: a TPO or Principal registers with their role; no heavy proof documents. [DONE] In main: an admin can verify a college without a file by adding a note. [NOT STARTED] T1 to T5: role choice at sign-up, role shown to admins, proof marked optional, reminder mail fixed (its button opens the student approvals page), live check. Spec and tasks: `docs/V2-16_COLLEGE_VERIFICATION.md`.
 
+## V2-14 College reports
+
+Owner decision 11 Nov 2026: standard placement report and NAAC-format report (paid colleges choose either report or both); free colleges get a short monthly summary email. [DONE] In main: free-college monthly summary email (`freeCollegeSummary.js`), standard placement PDF + scheduled weekly/monthly delivery (`reportScheduler.js`), and on-demand NAAC 6-sheet XLSX export (`accreditationController.js`). [NOT STARTED] T1 to T5: `reportFormat` choice (`standard`, `naac`, `both`), paid gating on report exports, scheduled/manual delivery of NAAC or both, Reports & Settings UI + phone wrap, tests and live check. Spec and tasks: `docs/V2-14_COLLEGE_REPORTS.md`.
+
 ## V2-19 Bad content
 
 Owner decision 12 Nov 2026: no approval of every job. [DONE] In main: vulgar or adult wording blocks a job post with the reason shown to the recruiter, job seekers can report with the reason "Vulgar, abusive or adult content", and both flags put the job in Admin > Manage jobs "Needs review". [NOT STARTED] Gaps T1 to T5 (admin cannot read report reasons, wrong message on job fairs, block reason fades too fast on phones, live check). Spec and tasks: `docs/V2-19_BAD_CONTENT.md`.
