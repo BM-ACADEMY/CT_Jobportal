@@ -73,6 +73,15 @@ Owner decisions 9 and 12 Nov. Place chips, quick filters, the phone drawer and m
 - [ ] T3 Phone drawer: Clear all and Show jobs always visible (1 h).
 - [ ] T4 Live check, Sneha (45 min).
 
+## V2-05 Admin daily spend and income page (spec 3 Dec, `docs/V2-05_ADMIN_DAILY_SPEND_INCOME.md`)
+Owner ask: one simple page with money in and out per day. The page is in main; these are the gaps. Money work: reviewed before deploy.
+- [ ] T1 Refund date on the Payment record (1 h).
+- [ ] T2 Refunds and money-in by source in the daily summary (2 h).
+- [ ] T3 Tap a day for its parts, today marked, phone layout (2 h).
+- [ ] T4 Month view and CSV download (2 h).
+- [ ] T5 Run-the-code tests for refunds, by-hand money, month total (1.5 h).
+- [ ] T6 Live check, Sneha (45 min).
+
 ## V2-04 Feedback button, 7 Dec release (spec 1 Dec, `docs/V2-04_FEEDBACK_BUTTON.md`)
 The button (inside dashboards), the feedback API, Needs action and Admin > Feedback are already in main. Build Wed 2 to Fri 4 Dec.
 - [ ] T1 Button on public pages for signed-in users (45 min).

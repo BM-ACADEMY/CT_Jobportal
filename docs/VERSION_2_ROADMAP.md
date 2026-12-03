@@ -61,6 +61,10 @@ Owner rules: Rs 199 / 399 / 699 for 7 / 15 / 30 days, max 5 at once, Priority pl
 
 Owner decisions 9 and 12 Nov 2026. [DONE] In main: search and place boxes, place chips with counts, category, type, contract, part-time, pay, experience, freshers, education, work mode, posted, walk-in, quick filters, Clear all, "closest fix" hint, phone drawer, remembered filters. [NOT STARTED] T1 to T4: one name per town (Pondy, Pondicherry, Puducherry), all filters in the link, phone drawer buttons always visible, live check. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-10_JOBS_FILTERS.md`.
 
+## V2-05 Admin daily spend and income page
+
+Owner ask: one simple page with money in and out per day. [DONE] In main: Admin > Spend and income with the day table, GST on its own, fee estimate, 90-day marketing budget, spend entries (void only) and paid-by-hand money. [NEXT] Spec 3 Dec in `docs/V2-05_ADMIN_DAILY_SPEND_INCOME.md`: refunds shown on the day refunded, tap a day for its parts, month view and CSV, phone layout, endpoint tests. Money work: a person reviews before deploy.
+
 ## V2-04 Feedback button (7 Dec release)
 
 [DONE] In main: "Give feedback" button inside dashboards, feedback API (10 per hour), feedback in Needs action and Admin > Feedback; live check #6 passed. [NOT STARTED] T1 to T4: button on public pages for signed-in users, alert on 1- and 2-star feedback, reply to the user from Admin > Feedback, live check. Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-04_FEEDBACK_BUTTON.md`.
