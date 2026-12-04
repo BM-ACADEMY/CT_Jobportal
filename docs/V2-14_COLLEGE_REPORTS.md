@@ -1,6 +1,6 @@
 # V2-14 College reports: standard, NAAC-format, or monthly summary
 
-Status: spec and tasks (3 Dec 2026). Owner decision 11 Nov 2026: **paid colleges get the full placement report and the NAAC-format report — and choose either report or both; free colleges get a short monthly summary email.**
+Status: spec and tasks (3 Dec 2026; checked again against the code on 4 Dec: the gaps below are still open, nothing built yet). Owner decision 11 Nov 2026: **paid colleges get the full placement report and the NAAC-format report — and choose either report or both; free colleges get a short monthly summary email.**
 
 ## What we want
 
@@ -34,6 +34,10 @@ Status: spec and tasks (3 Dec 2026). Owner decision 11 Nov 2026: **paid colleges
 | T3 | Reports & Settings UI: add the 3-way `Report format` picker (`Standard`, `NAAC-format`, `Both`) in `Reports.jsx` and `Settings.jsx` for paid colleges; show both PDF and NAAC download links in the past-reports list; show `campus_free` colleges a clear "Monthly summary email" card with an Upgrade button instead of locked export clutter; add `flex-wrap` to action buttons on phones. | `client/src/pages/college/Reports.jsx`, `client/src/pages/college/Settings.jsx` | 1.5 h | Paid colleges pick Standard / NAAC / Both in 1 tap; free colleges see the monthly summary card; clean on phone width |
 | T4 | Lock the rules in tests: `campus_free` gets the monthly summary (`freeCollegeSummary`), is skipped by `reportScheduler`, and gets 403 on paid exports; paid colleges generate `standard`, `naac`, or `both` as configured and email the right links. | `server/tests/collegeReports.test.js`, `server/tests/freeCollegeSummary.test.js` | 1 h | All tests pass |
 | T5 | Live check (Sneha): test a verified Free college (exports blocked with upgrade prompt, monthly summary preview clean on phone) and a Paid college (switch between Standard, NAAC, and Both; click "Generate Report Now"; check email links and downloads on phone and laptop). Tick rows in `docs/FULL_TEST_SHEET.md`. | `docs/FULL_TEST_SHEET.md` | 1 h | All rows pass |
+
+## Open question for Kamar (before T1)
+
+- **Taking exports away from free colleges.** Today a free college can download the PDF reports and the NAAC export. Gap 3 and T1 would block them (403 with an upgrade message). The 11 Nov decision says free colleges get the monthly summary email; it does not say to remove what they have now. Kamar to confirm: block them (as T1 says), or keep the downloads and only send the paid formats by email to paid colleges. If he says keep, drop the gating part of T1 and the "locked" card in T3 (saves about 45 minutes).
 
 ## Not in this item
 

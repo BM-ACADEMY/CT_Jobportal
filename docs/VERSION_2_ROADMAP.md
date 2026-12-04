@@ -83,7 +83,7 @@ Owner decision 9 Nov 2026: a TPO or Principal registers with their role; no heav
 
 ## V2-14 College reports
 
-Owner decision 11 Nov 2026: standard placement report and NAAC-format report (paid colleges choose either report or both); free colleges get a short monthly summary email. [DONE] In main: free-college monthly summary email (`freeCollegeSummary.js`), standard placement PDF + scheduled weekly/monthly delivery (`reportScheduler.js`), and on-demand NAAC 6-sheet XLSX export (`accreditationController.js`). [NOT STARTED] T1 to T5: `reportFormat` choice (`standard`, `naac`, `both`), paid gating on report exports, scheduled/manual delivery of NAAC or both, Reports & Settings UI + phone wrap, tests and live check. Spec and tasks: `docs/V2-14_COLLEGE_REPORTS.md`.
+Owner decision 11 Nov 2026: standard placement report and NAAC-format report (paid colleges choose either report or both); free colleges get a short monthly summary email. [DONE] In main: free-college monthly summary email (`freeCollegeSummary.js`), standard placement PDF + scheduled weekly/monthly delivery (`reportScheduler.js`), and on-demand NAAC 6-sheet XLSX export (`accreditationController.js`). [NOT STARTED] T1 to T5: `reportFormat` choice (`standard`, `naac`, `both`), paid gating on report exports, scheduled/manual delivery of NAAC or both, Reports & Settings UI + phone wrap, tests and live check. [NOT SURE] Kamar to confirm whether free colleges lose the PDF and NAAC downloads they have today (T1 gating). Spec and tasks: `docs/V2-14_COLLEGE_REPORTS.md`.
 
 ## V2-19 Bad content
 
