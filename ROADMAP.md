@@ -128,6 +128,7 @@ Must work before college and company recurring plans (`RECURRING_PLANS_ENABLED=t
 - [ ] T3 Add Cancel button and safe Auto-Renewal toggle on `company/Subscription.jsx` (1.5 h).
 - [ ] T4 Stop old mandates on refund, plan switch, and Free downgrade (1.5 h).
 - [ ] T5 Handle `subscription.cancelled` and `subscription.completed` in webhook (1 h).
+- [ ] T8 Admin > Users > Delete stops the org's Razorpay mandate first; nothing deleted if Razorpay refuses (1 h, found 4 Dec).
 - [ ] T6 Money review, Kamar or Sneha (30 min).
 - [ ] T7 Live check in Razorpay test mode before opening recurring plans, Sneha (1.5 h).
 
