@@ -282,7 +282,7 @@ const getDashboardStats = async (req, res) => {
 const getUsers = async (req, res) => {
   try {
     const { role, search, page = 1, limit = 20 } = req.query;
-    const filter = {};
+    const filter = { isDeleted: { $ne: true } }; // deleted accounts keep an anonymised row (payments point at it); not listed
 
     if (role) {
       const roleDoc = await Role.findOne({ name: role });
@@ -311,13 +311,15 @@ const getUsers = async (req, res) => {
   }
 };
 
-// @desc    Delete a user
+// @desc    Delete a user and everything that belongs to them (see utils/adminDeleteUser.js)
 // @route   DELETE /api/admin/users/:id
 const deleteUser = async (req, res) => {
   try {
+    if (!/^[0-9a-fA-F]{24}$/.test(String(req.params.id))) return res.status(400).json({ msg: 'Invalid user id' });
+    const deletedUser = await User.findById(req.params.id).select('name email company avatar coverPic profile.resumeUrl profile.documents isDeleted').lean();
+    if (!deletedUser || deletedUser.isDeleted) return res.status(404).json({ msg: 'User not found' });
     // An in-app notification would die with the account, so this one is email-only.
-    const deletedUser = await User.findById(req.params.id).select('name email');
-    if (deletedUser?.email) {
+    if (deletedUser.email) {
       sendEmail({
         email: deletedUser.email,
         subject: 'Your Velaivaaipu account has been removed',
@@ -327,8 +329,10 @@ const deleteUser = async (req, res) => {
         `)
       }).catch(() => {});
     }
-    await User.findByIdAndDelete(req.params.id);
-    res.json({ msg: 'User deleted successfully' });
+    const { counts, keptCompanies } = await require('../utils/adminDeleteUser').purgeUserData(deletedUser);
+    console.log(`Account deleted by admin ${req.user?.id}: ${deletedUser._id}`, JSON.stringify(counts));
+    const kept = keptCompanies.length ? ' Their company was kept because other team members still use it.' : '';
+    res.json({ msg: `User and their data deleted.${kept}`, counts });
   } catch (err) {
     console.error('Delete User Error:', err.message);
     res.status(500).send('Server Error');

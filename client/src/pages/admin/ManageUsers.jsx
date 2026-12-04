@@ -132,14 +132,14 @@ const ManageUsers = () => {
     setDeleting(true);
     try {
       const token = localStorage.getItem('token');
-      await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/admin/users/${id}`, {
+      const res = await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/admin/users/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      toast.success('User deleted successfully');
+      toast.success(res.data?.msg || 'User and their data deleted.');
       setDeleteTarget(null);
       fetchUsers();
     } catch (err) {
-      toast.error('Failed to delete user');
+      toast.error(err.response?.data?.msg || 'Failed to delete user');
     } finally {
       setDeleting(false);
     }
@@ -357,7 +357,7 @@ const ManageUsers = () => {
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
         title="Delete this user?"
-        description="This action cannot be undone."
+        description="This deletes the account and all its data: profile, applications, jobs, their company (if no one else uses it) or college, messages and notifications. Payment records are kept without name or email. Signing up again with the same email starts a new, empty account. This cannot be undone."
         confirmLabel="Delete"
         destructive
         loading={deleting}
