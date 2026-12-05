@@ -15,6 +15,7 @@ const runWeeklyAdvisor = require('./advisorWeekly');
 const runSpikeAlerts = require('./spikeAlerts');
 const { runFreeCollegeSummaries } = require('./freeCollegeSummary');
 const { runMorningBrief } = require('./morningBrief');
+const { guard } = require('../utils/agentGuard');
 const { runAutoAssignAndReminders, runDailyDigest, runPaymentAlerts, runCollegeRoleReminders, runCollegeLimitNudges } = require('./adminFollowUp');
 const { isPrincipalReportEnabled, runMonthlyPrincipalReports } = require('../utils/collegeTools');
 
@@ -58,16 +59,16 @@ const startCronJobs = () => {
   cron.schedule('0 11 * * 2,5', () => runWhatsAppJobAlerts().catch((e) => console.error('WhatsApp alerts failed:', e.message)), { timezone: 'Asia/Kolkata' });
 
   // Morning brief to the Super Admin, 09:15 India time. Off unless MORNING_BRIEF_ENABLED=true.
-  cron.schedule('15 9 * * *', () => runMorningBrief(), { timezone: 'Asia/Kolkata' });
+  cron.schedule('15 9 * * *', () => guard('morning_brief', () => runMorningBrief()), { timezone: 'Asia/Kolkata' });
 
   // Government jobs watcher: once a day at 08:00 India time (off with GOVT_WATCH_ENABLED=false; does nothing until a source page is added).
   cron.schedule('0 8 * * *', () => runGovtWatch().catch((e) => console.error('Govt watch failed:', e.message)), { timezone: 'Asia/Kolkata' });
   // Government jobs agent: sorts new notices and prepares draft jobs, 08:20 India time. Off unless GOVT_AGENT_ENABLED=true.
-  cron.schedule('20 8 * * *', () => runGovtAgent(), { timezone: 'Asia/Kolkata' });
+  cron.schedule('20 8 * * *', () => guard('govt', () => runGovtAgent()), { timezone: 'Asia/Kolkata' });
   // Activation agent: private draft first job for companies that never posted, 10:35 India time. Off unless ACTIVATION_AGENT_ENABLED=true.
-  cron.schedule('35 10 * * *', () => runActivationAgent(), { timezone: 'Asia/Kolkata' });
+  cron.schedule('35 10 * * *', () => guard('activation', () => runActivationAgent()), { timezone: 'Asia/Kolkata' });
   // Subscriber success agent: nudges paying customers who are not using what they bought, and lists who needs a call. 11:00 India time. Off unless SUBSCRIBER_AGENT_ENABLED=true.
-  cron.schedule('0 11 * * *', () => runSubscriberAgent(), { timezone: 'Asia/Kolkata' });
+  cron.schedule('0 11 * * *', () => guard('subscriber', () => runSubscriberAgent()), { timezone: 'Asia/Kolkata' });
 
   // Spike alerts to the Super Admin (sign-ups, OTP requests, job reports per hour). On unless SPIKE_ALERTS_ENABLED=false.
   cron.schedule('*/10 * * * *', () => runSpikeAlerts());
