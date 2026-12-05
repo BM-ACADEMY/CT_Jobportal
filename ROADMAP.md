@@ -27,7 +27,7 @@ Last updated: Mon 23 Nov 2026. This is the master plan. Kamar sets the order; Sn
 - [ ] Ask Babila to post a job on the Core Talent account and confirm the form works.
 
 ### Claude
-- [ ] Company outreach pilot through AllianceOS (approved by Kamar 5 Dec): 20 emails a day, AI drafts approved by Kamar, auto-send off, no purchased lists. Target: IT, software and BPO companies of 10 to 200 staff in Puducherry and Chennai. BD team sends a lead sheet of 40 companies (name, contact email, role hiring, public source link, city) by Tue 8 Dec. Claude writes the 20 drafts for approval; pilot starts Wed 9 Dec.
+- [ ] Company mail outreach: PAUSED by Kamar on 5 Dec. He will plan it later, after the AllianceOS launch. The draft plan (20 emails a day, approved drafts, no purchased lists, IT and BPO companies in Puducherry and Chennai) is not started; no lead sheet is needed from the BD team yet.
 - [ ] Merge PRs #75 (rupee icon) and #76 (morning brief); set `MORNING_BRIEF_ENABLED=true` and, after a test mail, `LIFECYCLE_EMAILS_ENABLED=true`.
 - [ ] Check the live site after the deploy: mobile header, Admin > Applications, Companies page, government watcher pages.
 - [ ] Keep this file and the plan docs up to date as things change.
