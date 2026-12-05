@@ -89,6 +89,7 @@ const resolveProvider = (feature = 'ASSISTANT', env = process.env) => {
  * @returns {Promise<{text:string, tokens:number}>}
  */
 const chatCompletion = async ({ provider, messages, maxTokens = 400, timeoutMs = 20000, fetchImpl }) => {
+  require('./agentGuard').beforeAiCall(); // inside an AI agent run, stops once the monthly AI limit is used
   const doFetch = fetchImpl || fetch;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -109,7 +110,9 @@ const chatCompletion = async ({ provider, messages, maxTokens = 400, timeoutMs =
     const data = await res.json();
     const text = data?.choices?.[0]?.message?.content;
     if (typeof text !== 'string' || !text.trim()) throw new Error(`Unexpected ${provider.provider} response`);
-    return { text: text.trim(), tokens: Number(data?.usage?.total_tokens) || Math.ceil((JSON.stringify(messages).length + text.length) / 4) };
+    const tokens = Number(data?.usage?.total_tokens) || Math.ceil((JSON.stringify(messages).length + text.length) / 4);
+    require('./agentGuard').recordAiUse(tokens);
+    return { text: text.trim(), tokens };
   } finally {
     clearTimeout(timer);
   }

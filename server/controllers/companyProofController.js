@@ -60,6 +60,7 @@ const submitProof = async (req, res) => {
       proofType: checked.proofType, proofValue: checked.proofValue,
       proofFile: file ? `/uploads/${file.filename}` : '',
     });
+    try { require('../utils/agentGuard').guard('verify', () => require('../utils/proofAgent').reviewAndSave(request._id)).catch(() => {}); } catch { /* the agent is optional */ }
     res.status(201).json({ msg: 'Thanks. Our team will check your proof, usually within one working day.', requestId: request._id });
   } catch (err) {
     dropFile(file);
@@ -83,7 +84,7 @@ const listProofs = async (req, res) => {
     try { sign = require('../utils/signedUploads').signUploadPath; } catch { /* links stay unsigned */ }
     res.json(rows.map((r) => ({
       _id: r._id, createdAt: r.createdAt, company: r.company, email: r.bookingEmail,
-      proofType: r.proofType, proofValue: r.proofValue, proofFile: r.proofFile ? sign(r.proofFile) : '',
+      proofType: r.proofType, proofValue: r.proofValue, proofFile: r.proofFile ? sign(r.proofFile) : '', agentReview: r.agentReview || null,
     })));
   } catch (err) {
     console.error('List proofs error:', err.message);
