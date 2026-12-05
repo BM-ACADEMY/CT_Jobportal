@@ -7,6 +7,7 @@ const runLifecycleMails = require('./lifecycleMails');
 const runRecruiterNudge = require('./recruiterNudge');
 const runDriveReminders = require('./driveReminders');
 const { runGovtWatch } = require('./govtWatch');
+const { runSubscriberAgent } = require('./subscriberAgent');
 const { runWhatsAppJobAlerts } = require('./whatsappJobAlerts');
 const runWeeklyAdvisor = require('./advisorWeekly');
 const runSpikeAlerts = require('./spikeAlerts');
@@ -55,6 +56,8 @@ const startCronJobs = () => {
 
   // Government jobs watcher: once a day at 08:00 India time (off with GOVT_WATCH_ENABLED=false; does nothing until a source page is added).
   cron.schedule('0 8 * * *', () => runGovtWatch().catch((e) => console.error('Govt watch failed:', e.message)), { timezone: 'Asia/Kolkata' });
+  // Subscriber success agent: nudges paying customers who are not using what they bought, and lists who needs a call. 11:00 India time. Off unless SUBSCRIBER_AGENT_ENABLED=true.
+  cron.schedule('0 11 * * *', () => runSubscriberAgent(), { timezone: 'Asia/Kolkata' });
 
   // Spike alerts to the Super Admin (sign-ups, OTP requests, job reports per hour). On unless SPIKE_ALERTS_ENABLED=false.
   cron.schedule('*/10 * * * *', () => runSpikeAlerts());
