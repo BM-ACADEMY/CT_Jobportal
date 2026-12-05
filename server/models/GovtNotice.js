@@ -7,6 +7,9 @@ const govtNoticeSchema = new mongoose.Schema({
   title: { type: String, required: true, maxlength: 200 },
   url: { type: String, required: true, maxlength: 600 },
   fingerprint: { type: String, required: true },
+  // Set by the government jobs agent: recruitment | result | schedule | login | old | other. Only a label; nothing is hidden for good.
+  kind: { type: String, default: 'other', index: true },
+  draft: { type: mongoose.Schema.Types.Mixed, default: null },
   status: { type: String, enum: ['new', 'posted', 'ignored', 'baseline'], default: 'new', index: true },
 }, { timestamps: true });
 govtNoticeSchema.index({ source: 1, fingerprint: 1 }, { unique: true });

@@ -14,7 +14,7 @@ const scanOne = async (source, opts) => {
   const status = r.baseline ? 'baseline' : 'new';
   let added = 0;
   for (const n of r.fresh) {
-    try { await GovtNotice.m.create({ source: source._id, title: n.title, url: n.url, fingerprint: n.fingerprint, status }); if (!r.baseline) added += 1; }
+    try { await GovtNotice.m.create({ source: source._id, title: n.title, url: n.url, fingerprint: n.fingerprint, status, kind: require('../utils/govtAgent').classifyTitle(n.title) }); if (!r.baseline) added += 1; }
     catch (e) { if (e.code !== 11000) console.error('Govt notice save:', e.message); }
   }
   return { source: source.name, added, baseline: !!r.baseline };
