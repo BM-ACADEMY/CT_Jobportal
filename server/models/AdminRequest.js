@@ -39,6 +39,8 @@ const adminRequestSchema = new mongoose.Schema({
   proofType: { type: String, enum: ['', 'gst', 'registration', 'website', 'linkedin'], default: '' },
   proofValue: { type: String, default: '', maxlength: 300 },
   proofFile: { type: String, default: '' },
+  // Verification agent's recommendation (utils/proofAgent.js). A suggestion only: an admin still approves or rejects.
+  agentReview: { type: mongoose.Schema.Types.Mixed, default: null },
   // Admin notes
   adminNotes: String,
   // Help button: the page the person was on when they asked for help (the message itself is in `notes`).
