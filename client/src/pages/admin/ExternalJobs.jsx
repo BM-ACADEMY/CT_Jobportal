@@ -14,7 +14,7 @@ const empty = { title: '', employerName: '', applyUrl: '', sourceName: '', locat
 const ExternalJobs = () => {
   const [params] = useSearchParams();
   // Coming from Admin > Government jobs: the notice's title and link are filled in; add a short description in your own words.
-  const [form, setForm] = useState(() => ({ ...empty, title: (params.get('title') || '').slice(0, 200), applyUrl: params.get('url') || '', sourceName: params.get('source') || '' }));
+  const [form, setForm] = useState(() => ({ ...empty, title: (params.get('title') || '').slice(0, 200), applyUrl: params.get('url') || '', sourceName: params.get('source') || '', description: (params.get('desc') || '').slice(0, 600), vacancies: Math.max(1, Number(params.get('vac')) || 1) }));
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
