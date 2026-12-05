@@ -147,13 +147,12 @@ Must work before college and company recurring plans (`RECURRING_PLANS_ENABLED=t
 - [ ] Spike alerts to Kamar; Monday advisor note emailed.
 
 ## Version 3
-- [ ] Android app on Google Play (a wrapper of the installable website). Brought forward by Kamar on 6 Dec 2026. Plan and dates (agreed 6 Dec):
-  - Mon 7 Dec: Sneha deploys the pending PRs. Kamar shares the Play Console account type (Organisation or Personal, and the date it was created).
-  - Tue 8 to Thu 10 Dec: Claude builds the Android wrapper, icons, store text and the assetlinks.json file; test APK sent to Kamar on Thu 10 Dec.
-  - Fri 11 Dec: Kamar tests on his phone; Sneha puts assetlinks.json on velaivaaipu.in. Checks: Razorpay payment, Google and LinkedIn login return, resume upload from camera.
-  - Sat 12 Dec: Kamar or Sneha uploads to the Play Console. If the account is Personal and created after 13 Nov 2023, start the closed test with 15+ testers (12 must stay opted in for 14 days in a row); earliest production request is Sun 27 Dec, live about 30 Dec to 2 Jan.
-  - If the account is an Organisation: no closed test; submit Mon 14 Dec, live about 18 to 21 Dec.
-  - Claude cannot sign in to the Play Console; Kamar or Sneha does the upload and submit.
+- [ ] Android app on Google Play (a wrapper of the installable website). Brought forward by Kamar on 6 Dec 2026.
+  - Done 6 Dec: Android wrapper built and the cloud build passed (PR #82); Play listing text and assetlinks template are in `android/`.
+  - Kamar: tell Claude the Play Console account type (Organisation or Personal) and the date it was created; install the test APK from the GitHub Actions run (artifact `velaivaaipu-android`) and test on a phone: Razorpay payment, Google and LinkedIn login return, resume upload from camera.
+  - Sneha: merge PR #82; create the app in the Play Console; put `assetlinks.json` (template in `android/`) on velaivaaipu.in with the Play signing SHA-256; add the upload-key secrets in GitHub; upload the release bundle to the closed test (Personal account) or production (Organisation).
+  - Dates: Personal account created after 13 Nov 2023 needs 12+ testers opted in for 14 days in a row before the production request, so live about 2.5 weeks after the closed test starts. Organisation account has no closed test; live about 1 week after submit. Exact dates once the account type is known.
+  - Claude cannot sign in to the Play Console.
 - [ ] iPhone: use Add to Home Screen for now. Apple App Store app (needs a Mac, Apple Developer account about $99 a year, and real app features beyond the website) to be decided on Mon 4 Jan 2027 after looking at Android install numbers.
 - [ ] A native app only if the numbers justify it.
 
