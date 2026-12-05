@@ -3,7 +3,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import {
   RefreshCw, Search, CheckCircle, XCircle, AlertTriangle, Shield,
-  User, DollarSign, Calendar
+  User, IndianRupee, Calendar
 } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
