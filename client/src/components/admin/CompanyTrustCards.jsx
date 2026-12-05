@@ -80,6 +80,13 @@ export const ProofQueue = ({ onDone }) => {
               : (r.proofValue || 'see file')}
             {r.proofFile ? <> · <a href={`${apiRoot}${r.proofFile}`} target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline">Open PDF</a></> : null}
           </p>
+          {r.agentReview ? (
+            <div className={`rounded-xl p-3 text-xs space-y-1 ${r.agentReview.verdict === 'genuine' ? 'bg-emerald-50 text-emerald-900' : r.agentReview.verdict === 'risky' ? 'bg-red-50 text-red-900' : 'bg-amber-50 text-amber-900'}`}>
+              <p className="font-bold">Agent suggests: {r.agentReview.label}. You decide.</p>
+              <ul className="list-disc pl-4">{(r.agentReview.reasons || []).map((t, i) => <li key={i}>{t}</li>)}</ul>
+              <button type="button" onClick={() => setNotes((n) => ({ ...n, [r._id]: `Agent: ${r.agentReview.label}. ${(r.agentReview.reasons || []).join(' ')}`.slice(0, 300) }))} className="underline font-bold">Use this as my note</button>
+            </div>
+          ) : null}
           <textarea value={notes[r._id] || ''} onChange={(e) => setNotes((n) => ({ ...n, [r._id]: e.target.value }))} maxLength={300} rows={2} className={area} placeholder="What did you check?" />
           <div className="flex gap-2">
             <button type="button" onClick={() => decide(r._id, 'approve')} className="h-9 px-4 rounded-xl text-sm font-bold bg-emerald-600 text-white">Approve and verify</button>
