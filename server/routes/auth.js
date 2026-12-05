@@ -19,6 +19,7 @@ const { rateLimit, rateLimitBy } = require('../middlewares/rateLimit');
 const { startLinkedinLogin, linkedinCallback } = require('../controllers/linkedinAuth');
 const { isSelfServeRole } = require('../utils/selfServeRoles');
 const passport = require('passport');
+const whatsappLogin = require('../controllers/whatsappLoginController');
 
 // Brute-force / abuse protection on anything that checks or sends a credential or OTP.
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: 'Too many attempts. Please try again in a few minutes.' });
@@ -32,6 +33,9 @@ const perEmailRegister = rateLimitBy({ fields: ['email'], windowMs: 60 * 60 * 10
 router.post('/register', registerLimiter, turnstile(), perEmailRegister, registerUser);
 router.post('/verify-otp', otpLimiter, perEmailOtp, verifyOtp);
 router.post('/login', loginLimiter, turnstile(), loginUser);
+router.get('/whatsapp/status', whatsappLogin.status);
+router.post('/whatsapp/request', otpLimiter, turnstile(), whatsappLogin.request);
+router.post('/whatsapp/verify', loginLimiter, whatsappLogin.verify);
 router.post('/logout', verifyToken, logoutUser);
 router.post('/forgot-password', otpLimiter, perEmailOtp, forgotPassword);
 router.post('/reset-password', otpLimiter, resetPassword);
