@@ -4,7 +4,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import {
   RefreshCw, Search, ShieldCheck, Tag, CreditCard,
-  User, TrendingUp, DollarSign, Calendar
+  User, TrendingUp, IndianRupee, Calendar
 } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

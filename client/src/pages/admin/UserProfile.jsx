@@ -7,7 +7,7 @@ import {
   ArrowLeft, Mail, Phone, MapPin, Briefcase, User as UserIcon,
   FileText, ExternalLink, Globe, GraduationCap, Building2,
   Calendar, Loader2, ShieldCheck, ShieldAlert, Layers, Star,
-  MessageSquare, Clock, DollarSign, Target, BadgeCheck
+  MessageSquare, Clock, IndianRupee, Target, BadgeCheck
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -422,7 +422,7 @@ const UserProfile = () => {
                 )}
                 {p.jobPreferences.expectedSalary && (
                   <div className="space-y-1.5">
-                    <Label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest flex items-center gap-1.5"><DollarSign size={11} /> Expected Salary</Label>
+                    <Label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest flex items-center gap-1.5"><IndianRupee size={11} /> Expected Salary</Label>
                     <p className="text-sm font-bold text-slate-700">{p.jobPreferences.expectedSalary}</p>
                   </div>
                 )}

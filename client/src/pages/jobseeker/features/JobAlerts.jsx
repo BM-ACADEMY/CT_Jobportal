@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Plus, MapPin, Briefcase, DollarSign, CheckCircle2, Clock, Loader2 } from 'lucide-react';
+import { Bell, Plus, MapPin, Briefcase, IndianRupee, CheckCircle2, Clock, Loader2 } from 'lucide-react';
 import { Button, Tag, Typography, Card, Spin } from 'antd';
 import FeatureGate from '@/components/subscription/FeatureGate';
 import { useAuth } from '@/context/AuthContext';
@@ -27,7 +27,7 @@ const AlertRow = ({ job }) => (
           <span className="text-[12px] text-slate-500 flex items-center gap-1.5 font-medium"><MapPin size={12} /> {job.location || 'Remote'}</span>
           <span className="text-[12px] text-slate-500 flex items-center gap-1.5 font-medium"><Briefcase size={12} /> {job.jobType}</span>
           <span className="text-[12px] text-slate-500 flex items-center gap-1.5 font-medium">
-            <DollarSign size={12} /> 
+            <IndianRupee size={12} /> 
             {job.salary?.isRangeHidden ? 'Not disclosed' : `${job.salary?.min || 0} - ${job.salary?.max || 0} ${job.salary?.currency || 'INR'}`}
           </span>
         </div>
