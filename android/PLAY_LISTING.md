@@ -5,7 +5,7 @@ Package: in.velaivaaipu.app
 Category: Business (or Jobs, if shown). Free app. Contains no ads.
 Contact email: hello@velaivaaipu.in  Website: https://velaivaaipu.in
 Address: 78 Lenin St, Kosapalayam, Puducherry 605013
-Privacy policy URL: https://velaivaaipu.in/privacy  (confirm this is the live page)
+Privacy policy URL: https://velaivaaipu.in/privacy-policy
 
 ## Short description (max 80)
 Find jobs, internships and walk-in drives near you. Free skill tests and resume.
