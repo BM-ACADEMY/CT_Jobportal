@@ -15,11 +15,10 @@ android {
             launcherName: 'Velaivaaipu'
         ]
     }
-    signingConfigs {
-        release {
-            def ks = System.getenv('KEYSTORE_PATH')
-            if (ks) {
-                storeFile file(ks)
+    if (System.getenv('KEYSTORE_PATH')) {
+        signingConfigs {
+            release {
+                storeFile file(System.getenv('KEYSTORE_PATH'))
                 storePassword System.getenv('KEYSTORE_PASSWORD')
                 keyAlias System.getenv('KEY_ALIAS')
                 keyPassword System.getenv('KEY_PASSWORD')
