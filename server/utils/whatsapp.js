@@ -16,7 +16,7 @@ const normalizePhone = (raw) => {
 
 // Confirmed via live test against Meta: the approved templates are registered under 'en',
 // not 'en_US' (en_US previously failed with error 132001 "template does not exist in the translation").
-const sendWhatsAppTemplate = async ({ to, template, params = [], languageCode = 'en' }) => {
+const sendWhatsAppTemplate = async ({ to, template, params = [], languageCode = 'en', urlButtonParam = null }) => {
   const phoneNumberId = process.env.WA_PHONE_NUMBER_ID;
   const token = process.env.META_PAGE_ACCESS_TOKEN;
   const toNumber = normalizePhone(to);
@@ -37,9 +37,11 @@ const sendWhatsAppTemplate = async ({ to, template, params = [], languageCode = 
         template: {
           name: template,
           language: { code: languageCode },
-          components: params.length
-            ? [{ type: 'body', parameters: params.map(p => ({ type: 'text', text: String(p ?? '') })) }]
-            : []
+          components: [
+            ...(params.length ? [{ type: 'body', parameters: params.map(p => ({ type: 'text', text: String(p ?? '') })) }] : []),
+            // Meta's Authentication templates carry the code again in a "Copy code" button.
+            ...(urlButtonParam ? [{ type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: String(urlButtonParam) }] }] : [])
+          ]
         }
       })
     });

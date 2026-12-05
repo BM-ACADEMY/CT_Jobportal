@@ -13,8 +13,11 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: function() { return !this.googleId && !this.githubId && !this.linkedinId; },
+    required: function() { return !this.googleId && !this.githubId && !this.linkedinId && !this.whatsappPhone; },
   },
+  // Set when the person signed in with a WhatsApp code (digits with country code, e.g. 919876543210).
+  whatsappPhone: { type: String, unique: true, sparse: true },
+  whatsappVerifiedAt: { type: Date },
   isSocialIncomplete: {
     type: Boolean,
     default: false,

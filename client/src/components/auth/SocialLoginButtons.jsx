@@ -1,4 +1,5 @@
 import React from 'react';
+import WhatsAppLogin from './WhatsAppLogin';
 
 // Social sign-in links. They go to the API, which redirects to the provider and back to
 // /social-auth-success. Only the four public roles are accepted by the server.
@@ -32,6 +33,7 @@ const SocialLoginButtons = ({ role = 'jobseeker' }) => {
         or continue with
         <span className="h-px flex-1 bg-slate-200" />
       </div>
+      {role === 'jobseeker' && <WhatsAppLogin />}
       <a href={`${API_BASE}/auth/linkedin${query}`} className={buttonClass}>
         <LinkedInIcon /> Continue with LinkedIn
       </a>
