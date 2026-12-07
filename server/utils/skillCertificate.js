@@ -39,6 +39,7 @@ const buildSkillCertificate = ({ result, user, skillLabel, industry }) => {
   return {
     code: result.certificateCode,
     name: (user && user.name) || '',
+    skillKey: result.skill || '',
     skill: skillLabel || titleCase(result.skill),
     industry: industry || '',
     level: result.certificate.level || 'medium',

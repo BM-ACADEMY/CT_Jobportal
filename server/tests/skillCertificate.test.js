@@ -46,7 +46,7 @@ test('public certificate shows name, skill, level, band and date; never the exac
     result: { skill: 'field-sales', certificateCode: 'SK-AAAAAAAAAA', certificate: { percentage: 82, level: 'medium', issuedAt: '2026-12-07T10:00:00Z' } },
     user: { name: 'Priya K' }, skillLabel: 'Field Sales', industry: 'Sales, retail and customer service',
   });
-  assert.deepEqual(cert, { code: 'SK-AAAAAAAAAA', name: 'Priya K', skill: 'Field Sales', industry: 'Sales, retail and customer service', level: 'medium', band: 'Merit', issuedOn: '2026-12-07' });
+  assert.deepEqual(cert, { code: 'SK-AAAAAAAAAA', name: 'Priya K', skillKey: 'field-sales', skill: 'Field Sales', industry: 'Sales, retail and customer service', level: 'medium', band: 'Merit', issuedOn: '2026-12-07' });
   assert.equal(JSON.stringify(cert).includes('82'), false);
 });
 

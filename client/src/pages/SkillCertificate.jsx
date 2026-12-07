@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { Loader2, Printer, Download, Copy, Linkedin, MessageCircle } from 'lucide-react';
 import SEOHead from '../components/seo/SEOHead';
+import { TEXT, SKILL_TA } from '../data/certificateText';
 
 const API = import.meta.env.VITE_API_BASE_URL;
 const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
@@ -22,11 +23,12 @@ const THEMES = {
 };
 const themeOf = (c) => THEMES[c?.industry] || { accent: GREEN, icon: 'M5 12l5 5 9-11' };
 const PAPER = '#FFFEFA';
-const SERIF = "Georgia, 'Times New Roman', serif";
+const SERIF = "Georgia, 'Times New Roman', 'Noto Serif Tamil', 'Noto Sans Tamil', 'Nirmala UI', Latha, serif";
 
+const skillIn = (c, lang) => (lang === 'ta' ? SKILL_TA[c.skillKey] || c.skill : c.skill);
 const certName = (c) => `${c.skill} Skill Test (${c.band})`;
-const certUrl = (c) => `${window.location.origin}/skill-certificate/${c.code}`;
-const caption = (c) => `I passed the ${c.skill} skill test on Velaivaaipu (${c.band}). Check my certificate: ${certUrl(c)}\n\nTake a free skill test: ${window.location.origin}/free-assessment`;
+const certUrl = (c, lang) => `${window.location.origin}/skill-certificate/${c.code}${lang === 'ta' ? '?lang=ta' : ''}`;
+const caption = (c, lang) => `I passed the ${c.skill} skill test on Velaivaaipu (${c.band}). Check my certificate: ${certUrl(c, lang)}\n\nTake a free skill test: ${window.location.origin}/free-assessment`;
 
 const linkedInUrl = (c) => {
   const d = c.issuedOn ? new Date(c.issuedOn) : new Date();
@@ -36,7 +38,7 @@ const linkedInUrl = (c) => {
     organizationName: 'Velaivaaipu',
     issueYear: String(d.getFullYear()),
     issueMonth: String(d.getMonth() + 1),
-    certUrl: certUrl(c),
+    certUrl: certUrl(c, 'en'),
     certId: c.code,
   });
   return `https://www.linkedin.com/profile/add?${q.toString()}`;
@@ -45,7 +47,8 @@ const linkedInUrl = (c) => {
 const loadImage = (src) => new Promise((resolve) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => resolve(null); i.src = src; });
 
 // Draws a 1200x627 picture (the size LinkedIn and Instagram posts like) and downloads it.
-const downloadImage = async (c) => {
+const downloadImage = async (c, lang) => {
+  const t = TEXT[lang];
   const th = themeOf(c);
   const logo = await loadImage('/velaivaaipu-mark.png');
   const cv = document.createElement('canvas');
@@ -57,17 +60,17 @@ const downloadImage = async (c) => {
   g.fillStyle = th.accent; g.fillRect(38, 38, 1124, 8);
   g.textAlign = 'center';
   if (logo) g.drawImage(logo, 600 - 38, 62, 76, Math.round(76 * logo.height / logo.width));
-  g.fillStyle = NAVY; g.font = `bold 40px ${SERIF}`; g.fillText('CERTIFICATE OF SKILL ASSESSMENT', 600, 178);
+  g.fillStyle = NAVY; g.font = `bold 40px ${SERIF}`; g.fillText(t.title, 600, 178);
   g.fillStyle = th.accent; g.fillRect(540, 194, 120, 3);
-  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText('This is to certify that', 600, 240);
-  g.fillStyle = '#0f172a'; g.font = `bold 60px ${SERIF}`; g.fillText(c.name || 'Candidate', 600, 314);
+  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText(t.certify, 600, 240);
+  g.fillStyle = '#0f172a'; g.font = `bold 60px ${SERIF}`; g.fillText(c.name || t.candidate, 600, 314);
   g.fillStyle = th.accent; g.fillRect(380, 332, 440, 2);
-  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText('has successfully passed the online skill assessment in', 600, 378);
-  g.fillStyle = NAVY; g.font = `bold 42px ${SERIF}`; g.fillText(c.skill, 600, 436);
-  g.fillStyle = th.accent; g.font = `bold 26px ${SERIF}`; g.fillText(`Performance: ${c.band}`, 600, 480);
+  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText(t.passed, 600, 378);
+  g.fillStyle = NAVY; g.font = `bold 42px ${SERIF}`; g.fillText(skillIn(c, lang), 600, 436);
+  g.fillStyle = th.accent; g.font = `bold 26px ${SERIF}`; g.fillText(`${t.performance}: ${t.bands[c.band] || c.band}`, 600, 480);
   g.fillStyle = '#64748b'; g.font = `18px ${SERIF}`;
-  g.fillText(`Date of issue: ${fmt(c.issuedOn)}     Certificate ID: ${c.code}`, 600, 538);
-  g.fillText(`Verify at ${window.location.host}/skill-certificate/${c.code}`, 600, 564);
+  g.fillText(`${t.issued}: ${fmt(c.issuedOn)}     ${t.id}: ${c.code}`, 600, 538);
+  g.fillText(`${t.verify}: ${window.location.host}/skill-certificate/${c.code}`, 600, 564);
   // themed icon badge (left) and seal (right)
   g.beginPath(); g.arc(138, 500, 46, 0, Math.PI * 2); g.fillStyle = th.accent; g.fill();
   g.save(); g.translate(138 - 24, 500 - 24); g.scale(2, 2);
@@ -97,6 +100,10 @@ const btn = 'inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl 
 // /skill-certificate/:code - public. Anyone with the link can check it (it shows the name, skill, band and date only).
 const SkillCertificate = () => {
   const { code } = useParams();
+  const [params, setParams] = useSearchParams();
+  const lang = params.get('lang') === 'ta' ? 'ta' : 'en';
+  const t = TEXT[lang];
+  const pickLang = (l) => setParams(l === 'ta' ? { lang: 'ta' } : {}, { replace: true });
   const [state, setState] = useState({ loading: true, cert: null });
 
   useEffect(() => {
@@ -123,17 +130,23 @@ const SkillCertificate = () => {
         </div>
       ) : (
         <>
+          <div className="no-print max-w-4xl mx-auto mb-3 flex justify-end gap-1" role="group" aria-label="Language">
+            {[['en', 'English'], ['ta', 'தமிழ்']].map(([l, label]) => (
+              <button key={l} type="button" onClick={() => pickLang(l)} aria-pressed={lang === l}
+                className={`h-8 px-3 rounded-lg text-sm font-bold border cursor-pointer ${lang === l ? 'bg-[#091C3D] text-white border-transparent' : 'bg-white text-slate-700 border-slate-300'}`}>{label}</button>
+            ))}
+          </div>
           <div className="cert-sheet max-w-4xl mx-auto shadow-lg" style={{ background: PAPER, border: `5px solid ${NAVY}`, padding: 8, fontFamily: SERIF }}>
             <div style={{ border: `1.5px solid ${theme.accent}`, borderTop: `8px solid ${theme.accent}` }} className="px-5 py-8 md:px-14 md:py-12 text-center relative">
               <img src="/velaivaaipu-mark.png" alt="Velaivaaipu" className="mx-auto h-10 md:h-12 w-auto" />
-              <h1 className="mt-4 mb-0 text-xl md:text-3xl font-bold tracking-wide" style={{ color: NAVY }}>CERTIFICATE OF SKILL ASSESSMENT</h1>
+              <h1 className="mt-4 mb-0 text-xl md:text-3xl font-bold tracking-wide" style={{ color: NAVY }}>{t.title}</h1>
               <div className="mx-auto mt-2 mb-4 h-0.5 w-24" style={{ background: theme.accent }} />
-              <p className="mt-4 mb-1 italic text-slate-600 text-sm md:text-base">This is to certify that</p>
-              <p className="m-0 text-3xl md:text-5xl font-bold break-words" style={{ color: '#0f172a' }}>{cert.name || 'The candidate'}</p>
+              <p className="mt-4 mb-1 italic text-slate-600 text-sm md:text-base">{t.certify}</p>
+              <p className="m-0 text-3xl md:text-5xl font-bold break-words" style={{ color: '#0f172a' }}>{cert.name || t.candidate}</p>
               <div className="mx-auto mt-2 mb-3 h-0.5 w-3/4 max-w-md" style={{ background: theme.accent }} />
-              <p className="mt-3 mb-1 italic text-slate-600 text-sm md:text-base">has successfully passed the online skill assessment in</p>
-              <p className="m-0 text-2xl md:text-4xl font-bold" style={{ color: NAVY }}>{cert.skill}</p>
-              <p className="mt-3 mb-0 text-base md:text-xl font-bold" style={{ color: theme.accent }}>Performance: {cert.band}</p>
+              <p className="mt-3 mb-1 italic text-slate-600 text-sm md:text-base">{t.passed}</p>
+              <p className="m-0 text-2xl md:text-4xl font-bold" style={{ color: NAVY }}>{skillIn(cert, lang)}</p>
+              <p className="mt-3 mb-0 text-base md:text-xl font-bold" style={{ color: theme.accent }}>{t.performance}: {t.bands[cert.band] || cert.band}</p>
 
               <div className="mt-8 flex items-end justify-between gap-3 text-left text-xs md:text-sm text-slate-600">
                 <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
@@ -141,9 +154,9 @@ const SkillCertificate = () => {
                   <g transform="translate(16 16) scale(1.333)" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={theme.icon} /></g>
                 </svg>
                 <div className="min-w-0 flex-1">
-                  {cert.issuedOn && <p className="m-0">Date of issue: <strong className="text-slate-800">{fmt(cert.issuedOn)}</strong></p>}
-                  <p className="m-0 mt-1">Certificate ID: <span className="font-bold text-slate-800" style={{ fontFamily: 'ui-monospace, monospace' }}>{cert.code}</span></p>
-                  <p className="m-0 mt-1 break-all">Verify at {window.location.host}/skill-certificate/{cert.code}</p>
+                  {cert.issuedOn && <p className="m-0">{t.issued}: <strong className="text-slate-800">{fmt(cert.issuedOn)}</strong></p>}
+                  <p className="m-0 mt-1">{t.id}: <span className="font-bold text-slate-800" style={{ fontFamily: 'ui-monospace, monospace' }}>{cert.code}</span></p>
+                  <p className="m-0 mt-1 break-all">{t.verify}: {window.location.host}/skill-certificate/{cert.code}</p>
                 </div>
                 <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true" className="shrink-0">
                   <circle cx="42" cy="42" r="40" fill={NAVY} />
@@ -152,16 +165,16 @@ const SkillCertificate = () => {
                 </svg>
               </div>
               <p className="mt-6 mb-0 text-[11px] md:text-xs text-slate-500 border-t border-slate-200 pt-3">
-                Issued by Velaivaaipu on the basis of a passed online skill assessment. This is not a degree, diploma or professional qualification, and the assessment was not invigilated.
+                {t.disclaimer}
               </p>
             </div>
           </div>
 
           <div className="no-print max-w-4xl mx-auto mt-5 flex flex-wrap gap-2 justify-center">
             <a href={linkedInUrl(cert)} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#0A66C2] text-white border-transparent`}><Linkedin size={16} /> Add to LinkedIn</a>
-            <a href={`https://wa.me/?text=${encodeURIComponent(caption(cert))}`} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#25D366] text-white border-transparent`}><MessageCircle size={16} /> Share on WhatsApp</a>
-            <button type="button" onClick={() => copy(caption(cert))} className={`${btn} bg-white text-slate-700 border-slate-300`}><Copy size={16} /> Copy post text</button>
-            <button type="button" onClick={() => downloadImage(cert)} className={`${btn} bg-white text-slate-700 border-slate-300`}><Download size={16} /> Download picture</button>
+            <a href={`https://wa.me/?text=${encodeURIComponent(caption(cert, lang))}`} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#25D366] text-white border-transparent`}><MessageCircle size={16} /> Share on WhatsApp</a>
+            <button type="button" onClick={() => copy(caption(cert, lang))} className={`${btn} bg-white text-slate-700 border-slate-300`}><Copy size={16} /> Copy post text</button>
+            <button type="button" onClick={() => downloadImage(cert, lang)} className={`${btn} bg-white text-slate-700 border-slate-300`}><Download size={16} /> Download picture</button>
             <button type="button" onClick={() => window.print()} className={`${btn} bg-white text-slate-700 border-slate-300`}><Printer size={16} /> Print / PDF</button>
           </div>
           <p className="no-print max-w-4xl mx-auto mt-4 text-center text-xs text-slate-500">
