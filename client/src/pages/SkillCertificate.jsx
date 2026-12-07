@@ -242,6 +242,9 @@ const SkillCertificate = () => {
             {user?.avatar && user?.role === 'jobseeker' && (
               <button type="button" onClick={togglePhoto} disabled={photoBusy} className={`${btn} bg-white text-slate-700 border-slate-300`}><Camera size={16} /> {cert.photo ? 'Hide my photo' : 'Show my photo'}</button>
             )}
+            {user && user.role === 'jobseeker' && !user.avatar && (
+              <Link to="/candidate" className={`${btn} bg-amber-50 text-amber-800 border-amber-300 no-underline`}><Camera size={16} /> Add a profile photo for your certificate</Link>
+            )}
             <button type="button" onClick={() => window.print()} className={`${btn} bg-white text-slate-700 border-slate-300`}><Printer size={16} /> Print / PDF</button>
           </div>
           <p className="no-print max-w-4xl mx-auto mt-4 text-center text-xs text-slate-500">
