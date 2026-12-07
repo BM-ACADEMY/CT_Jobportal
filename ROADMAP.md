@@ -57,6 +57,15 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 - [ ] T4 Dashboard box uses the inbox numbers (1 h).
 - [ ] T5 Live check incl. autopilot #3, #4, #5, #8, Sneha (2 h).
 
+## V2-23 Staff and team permissions on the server (spec 7 Dec, `docs/V2-23_SERVER_PERMISSIONS.md`)
+Security work: reviewed before merge. Both handover gaps (subadmin stub, browser-only team checks) are already fixed in main; these are the remaining gaps.
+- [ ] T1 New team permission for walk-in drives and job fairs, enforced on the server (1.5 h).
+- [ ] T2 Free walk-in drives counted per company, not per person (1 h).
+- [ ] T3 Menu hides drives and fairs without the permission (30 min).
+- [ ] T4 Security review, Kamar or Sneha (30 min).
+- [ ] T5 Live check of team, staff and Limited admin gates, Sneha (1 h).
+- [ ] T6 Update the handover notes (15 min).
+
 ## V2-11 Sponsored jobs, 7 Dec release (spec 2 Dec, `docs/V2-11_SPONSORED_JOBS.md`)
 Rs 199 / 399 / 699 for 7 / 15 / 30 days, max 5 at once, Priority pins 3, no free days in plans, no free slots for CoreTalents. Money work: reviewed before deploy. Add-on purchase, max 5 and pin 3 are already in main.
 - [ ] T1 Set the three prices in Admin > Pay-per, Sneha after Kamar confirms GST (30 min).
