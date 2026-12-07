@@ -4,7 +4,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { Loader2, Printer, Download, Copy, Linkedin, MessageCircle } from 'lucide-react';
 import SEOHead from '../components/seo/SEOHead';
-import { TEXT, SKILL_TA } from '../data/certificateText';
+import { TEXT, SKILL_TA, TAMIL_APPROVED } from '../data/certificateText';
 
 const API = import.meta.env.VITE_API_BASE_URL;
 const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
@@ -101,7 +101,7 @@ const btn = 'inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl 
 const SkillCertificate = () => {
   const { code } = useParams();
   const [params, setParams] = useSearchParams();
-  const lang = params.get('lang') === 'ta' ? 'ta' : 'en';
+  const lang = TAMIL_APPROVED && params.get('lang') === 'ta' ? 'ta' : 'en';
   const t = TEXT[lang];
   const pickLang = (l) => setParams(l === 'ta' ? { lang: 'ta' } : {}, { replace: true });
   const [state, setState] = useState({ loading: true, cert: null });
@@ -130,12 +130,12 @@ const SkillCertificate = () => {
         </div>
       ) : (
         <>
-          <div className="no-print max-w-4xl mx-auto mb-3 flex justify-end gap-1" role="group" aria-label="Language">
+          {TAMIL_APPROVED && <div className="no-print max-w-4xl mx-auto mb-3 flex justify-end gap-1" role="group" aria-label="Language">
             {[['en', 'English'], ['ta', 'தமிழ்']].map(([l, label]) => (
               <button key={l} type="button" onClick={() => pickLang(l)} aria-pressed={lang === l}
                 className={`h-8 px-3 rounded-lg text-sm font-bold border cursor-pointer ${lang === l ? 'bg-[#091C3D] text-white border-transparent' : 'bg-white text-slate-700 border-slate-300'}`}>{label}</button>
             ))}
-          </div>
+          </div>}
           <div className="cert-sheet max-w-4xl mx-auto shadow-lg" style={{ background: PAPER, border: `5px solid ${NAVY}`, padding: 8, fontFamily: SERIF }}>
             <div style={{ border: `1.5px solid ${theme.accent}`, borderTop: `8px solid ${theme.accent}` }} className="px-5 py-8 md:px-14 md:py-12 text-center relative">
               <img src="/velaivaaipu-mark.png" alt="Velaivaaipu" className="mx-auto h-10 md:h-12 w-auto" />

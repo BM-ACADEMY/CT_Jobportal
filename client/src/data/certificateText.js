@@ -1,5 +1,8 @@
 // Wording for the skill certificate in English and Tamil. DRAFT: the Tamil text is to be checked by Kamar before it goes live.
 // A skill with no Tamil name here shows its English name.
+// Set to true only after Kamar has checked the Tamil wording below. While false, the Tamil switch is hidden and ?lang=ta is ignored.
+export const TAMIL_APPROVED = false;
+
 export const TEXT = {
   en: {
     title: 'CERTIFICATE OF SKILL ASSESSMENT',
