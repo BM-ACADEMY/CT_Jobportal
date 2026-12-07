@@ -60,6 +60,7 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 ## V2-23 Staff and team permissions on the server (spec 7 Dec, `docs/V2-23_SERVER_PERMISSIONS.md`)
 Security work: reviewed before merge. Both handover gaps (subadmin stub, browser-only team checks) are already fixed in main; these are the remaining gaps.
 - [ ] T1 New team permission for walk-in drives and job fairs, enforced on the server (1.5 h).
+- [ ] T1b One-time grant so existing team recruiters keep drive access (owner decision 7 Dec); run by hand by Sneha after deploy (45 min).
 - [ ] T2 Free walk-in drives counted per company, not per person (1 h).
 - [ ] T3 Menu hides drives and fairs without the permission (30 min).
 - [ ] T4 Security review, Kamar or Sneha (30 min).

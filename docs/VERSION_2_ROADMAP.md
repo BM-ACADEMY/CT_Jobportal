@@ -55,7 +55,7 @@ Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] I
 
 ## V2-23 Staff and team permissions on the server
 
-Security work: a person reviews before merge. [DONE] In main: staff (subadmin) roles with server-checked permissions (`requireAdminOr`, 19 gates) and team permissions checked on the server (`requireTeamPermission`, 32 gates), both with tests; the handover notes are out of date on this. [NOT STARTED] T1 to T6: permission for walk-in drives and job fairs, free drives counted per company, menu to match, security review, live check (incl. the open Limited admin delete problem), handover notes. [NOT SURE] Kamar: should existing team recruiters keep drive access? Spec and tasks: `docs/V2-23_SERVER_PERMISSIONS.md`.
+Security work: a person reviews before merge. [DONE] In main: staff (subadmin) roles with server-checked permissions (`requireAdminOr`, 19 gates) and team permissions checked on the server (`requireTeamPermission`, 32 gates), both with tests; the handover notes are out of date on this. [NOT STARTED] T1 to T6: permission for walk-in drives and job fairs, one-time grant so existing team recruiters keep it (T1b), free drives counted per company, menu to match, security review, live check (incl. the open Limited admin delete problem), handover notes. [DECIDED 7 Dec] Existing team recruiters keep drive access. Spec and tasks: `docs/V2-23_SERVER_PERMISSIONS.md`.
 
 ## V2-11 Sponsored jobs (7 Dec release)
 

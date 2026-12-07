@@ -1,6 +1,6 @@
 # V2-23 Fix: staff (subadmin) and team permissions enforced on the server
 
-Status: spec and tasks (7 Dec 2026). From the known gaps in the handover notes. **Security work: a person reviews the code before it is merged.**
+Status: spec and tasks (7 Dec 2026); owner decision on existing access recorded 7 Dec. From the known gaps in the handover notes. **Security work: a person reviews the code before it is merged.**
 
 ## Finding: both handover gaps are already fixed in main
 
@@ -24,16 +24,17 @@ So the handover notes are out of date on these two points.
 
 | # | Task | Files | Time | Done when |
 |---|---|---|---|---|
-| T1 | New team permission `walk_in_drives` ("Walk-in Drives and Job Fairs"): add to both permission lists (the existing test checks they match), gate the company drive routes and the job fair submit and stall routes for team-managed recruiters, and show it in the invite and "Manage permissions" picker. Existing team members do **not** get it automatically (Kamar to confirm; see question). Test. | `server/config/teamPermissions.js`, `client/src/config/teamPermissions.js`, `server/routes/drives.js`, `server/routes/jobFairs.js`, `server/tests/auth/teamPermissions.test.js` | 1.5 h | A team recruiter without the tick gets 403 on `POST /api/drives`; with it, it works; owners unaffected |
+| T1 | New team permission `walk_in_drives` ("Walk-in Drives and Job Fairs"): add to both permission lists (the existing test checks they match), gate the company drive routes and the job fair submit and stall routes for team-managed recruiters, and show it in the invite and "Manage permissions" picker. New invites start without it; existing team members keep their access through T1b (owner decision 7 Dec). Test. | `server/config/teamPermissions.js`, `client/src/config/teamPermissions.js`, `server/routes/drives.js`, `server/routes/jobFairs.js`, `server/tests/auth/teamPermissions.test.js` | 1.5 h | A team recruiter without the tick gets 403 on `POST /api/drives`; with it, it works; owners unaffected |
+| T1b | Keep existing access: a one-time script that adds `walk_in_drives` to every team recruiter who exists when T1 goes live. Dry run by default (prints the count), `--apply` writes. Database work: run by hand on the live server (Sneha), straight after the T1 deploy. Test for the script's filter. | `server/scripts/grantWalkInDrives.js` (new), test | 45 min | Dry run count matches the team recruiters; after `--apply` an existing team recruiter can still create a drive |
 | T2 | Free drives per company: when the organiser belongs to a company, count the month's free drives across everyone in that company. Solo recruiters keep their own count. Test. | `server/controllers/walkInDriveController.js`, test | 1 h | Test passes: a second team member gets the paid quote once the company's free drive is used |
 | T3 | Menu: hide Walk-in Drives and Send a Job Fair for team recruiters without the T1 permission (mirrors the server; the page route also bounces them). | `client/src/config/teamPermissions.js` (routes for the key), `client/src/components/common/Sidebar.jsx` if needed | 30 min | The menu matches what the server allows |
 | T4 | Security review (a person, Kamar or Sneha): read T1 to T3 before merge. Repo rule: no push to main without review. | Pull request | 30 min | Reviewer approves |
-| T5 | Live check (Sneha, after deploy): run the manual check in `docs/TEAM_PERMISSIONS.md` (steps 1 to 3) on the live site; as a Sales staff account, `GET /api/admin/tickets` must give 403; as a Limited admin, deleting a job must give 403 (the open 22 Nov problem); as a team recruiter without the new tick, creating a drive gives 403. | `docs/FULL_TEST_SHEET.md` | 1 h | All rows pass on the live site |
+| T5 | Live check (Sneha, after deploy): run the manual check in `docs/TEAM_PERMISSIONS.md` (steps 1 to 3) on the live site; as a Sales staff account, `GET /api/admin/tickets` must give 403; as a Limited admin, deleting a job must give 403 (the open 22 Nov problem); as a team recruiter without the new tick, creating a drive gives 403; a team recruiter who existed before T1 can still create one (T1b). | `docs/FULL_TEST_SHEET.md` | 1 h | All rows pass on the live site |
 | T6 | Update the handover notes: mark "subadmin stub" and "browser-only team checks" as fixed, with the commit and doc links above. | handover notes (`HANDOFF.md`, `docs/HANDOVER_STATUS.md`) | 15 min | Notes match the code |
 
-## Question for Kamar (before T1)
+## Owner decision (7 Dec 2026)
 
-- Should team recruiters who already run walk-in drives keep that access when T1 goes live (grant `walk_in_drives` to them once), or should every company owner tick it again? Default in this spec: owners tick it again.
+- Team recruiters who exist when T1 goes live **keep their walk-in drive and job fair access**: `walk_in_drives` is granted to them once (T1b). Only people invited after that start without it, and the owner ticks it for them. The owner can still untick it for anyone in "Manage permissions".
 
 ## Not in this item
 
