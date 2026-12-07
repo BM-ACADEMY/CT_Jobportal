@@ -3,12 +3,13 @@ import axios from 'axios';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home, Briefcase, Building2, FileText, Star, LogOut,
-  LayoutDashboard, Users, UserCog, TrendingUp, Bell,
+  LayoutDashboard, Users, UserCog, TrendingUp, Bell, BellOff,
   Activity, CreditCard, ChevronRight, ChevronLeft, PanelLeftClose, PanelLeftOpen,
   Lock, MessageCircle, Video, Layers, BarChart2, Mail,
   BookOpen, Mic, UserCheck, ArrowUpRight, List, History, Sparkles, ClipboardList, ShieldCheck, Headphones, MessageSquareQuote, ShoppingBag, Settings, GraduationCap, QrCode, BadgeCheck, Landmark, CalendarDays, ListChecks, Wallet, MessageSquareHeart
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import useAdminAlerts from '../../hooks/useAdminAlerts';
 import { findPermissionKeyForPath } from '../../config/teamPermissions';
 import { staffMenuFor } from '../../config/staffPermissions';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -292,18 +293,24 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
   const role = user?.role || 'jobseeker';
   const profileCompletion = user?.profile?.profileCompletion || 0;
 
-  // Admin only: how many things are waiting, shown as red counts on the menu. Refreshes every minute.
+  // Admin only: how many things are waiting, shown as red counts on the menu. Refreshes every
+  // minute, and straight away when a new notification arrives (see useAdminAlerts).
   const [counts, setCounts] = React.useState(null);
+  const loadCounts = React.useCallback(() => (
+    axios.get(`${import.meta.env.VITE_API_BASE_URL}/admin/menu-counts`)
+      .then((r) => setCounts(r.data))
+      .catch(() => {})
+  ), []);
   React.useEffect(() => {
     if (role !== 'admin') return undefined;
-    let live = true;
-    const load = () => axios.get(`${import.meta.env.VITE_API_BASE_URL}/admin/menu-counts`)
-      .then((r) => { if (live) setCounts(r.data); })
-      .catch(() => {});
-    load();
-    const timer = setInterval(load, 60000);
-    return () => { live = false; clearInterval(timer); };
-  }, [role]);
+    loadCounts();
+    const timer = setInterval(loadCounts, 60000);
+    return () => clearInterval(timer);
+  }, [role, loadCounts]);
+  const waitingTotal = counts
+    ? counts.collegesPending + counts.ticketsOpen + counts.messagesNew + counts.reviewsPending + counts.requestsPending + counts.jobsFlagged
+    : 0;
+  const { soundOn, toggleSound } = useAdminAlerts({ enabled: role === 'admin', total: waitingTotal, refresh: loadCounts });
   const badgeFor = (path) => {
     if (!counts) return 0;
     const c = counts;
@@ -429,7 +436,22 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
         )}
 
         <nav aria-label="Main" className="space-y-0.5">
-          <GroupLabel isCollapsed={isCollapsed}>Menu</GroupLabel>
+          <GroupLabel
+            isCollapsed={isCollapsed}
+            action={role === 'admin' && (
+              <button
+                type="button"
+                onClick={toggleSound}
+                aria-pressed={soundOn}
+                title={soundOn ? 'Alert sound is on. Click to mute.' : 'Alert sound is off. Click to turn on.'}
+                className="flex h-6 w-6 items-center justify-center rounded-md border-none bg-transparent text-slate-500 hover:bg-white/[0.07] hover:text-white cursor-pointer"
+              >
+                {soundOn ? <Bell size={13} /> : <BellOff size={13} />}
+              </button>
+            )}
+          >
+            Menu
+          </GroupLabel>
           {menuItems.map((item, idx) => {
             // Admin menu is grouped (Daily, Money, Growth, Setup); other roles have no groups.
             const startsGroup = item.group && item.group !== menuItems[idx - 1]?.group && idx > 0;
