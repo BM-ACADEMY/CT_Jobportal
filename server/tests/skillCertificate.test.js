@@ -44,9 +44,9 @@ test('a higher pass keeps the same code and first issue date', () => {
 test('public certificate shows name, skill, level, band and date; never the exact mark', () => {
   const cert = c.buildSkillCertificate({
     result: { skill: 'field-sales', certificateCode: 'SK-AAAAAAAAAA', certificate: { percentage: 82, level: 'medium', issuedAt: '2026-12-07T10:00:00Z' } },
-    user: { name: 'Priya K' }, skillLabel: 'Field Sales',
+    user: { name: 'Priya K' }, skillLabel: 'Field Sales', industry: 'Sales, retail and customer service',
   });
-  assert.deepEqual(cert, { code: 'SK-AAAAAAAAAA', name: 'Priya K', skill: 'Field Sales', level: 'medium', band: 'Merit', issuedOn: '2026-12-07' });
+  assert.deepEqual(cert, { code: 'SK-AAAAAAAAAA', name: 'Priya K', skill: 'Field Sales', industry: 'Sales, retail and customer service', level: 'medium', band: 'Merit', issuedOn: '2026-12-07' });
   assert.equal(JSON.stringify(cert).includes('82'), false);
 });
 

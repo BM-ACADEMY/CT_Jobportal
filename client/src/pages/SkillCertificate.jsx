@@ -9,7 +9,18 @@ const API = import.meta.env.VITE_API_BASE_URL;
 const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 const GREEN = '#20AF77';
 const NAVY = '#091C3D';
-const GOLD = '#A9822B';
+// Each industry gets its own accent colour and icon (24x24 paths, drawn as strokes). Unknown industries use the brand green.
+const THEMES = {
+  'Office, IT and finance': { accent: '#1D4ED8', icon: 'M3 5h18v11H3z M8 20h8 M12 16v4' },
+  'Sales, retail and customer service': { accent: '#C2410C', icon: 'M5 8h14l-1 12H6z M9 8a3 3 0 0 1 6 0' },
+  Healthcare: { accent: '#0F766E', icon: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z' },
+  Hospitality: { accent: '#9D174D', icon: 'M4 17h16 M6 17a6 6 0 0 1 12 0 M12 8V6 M10 6h4' },
+  'Logistics and warehouse': { accent: '#0369A1', icon: 'M2 7h11v9H2z M13 10h5l3 3v3h-8z M7 18.5a1.5 1.5 0 1 0 0.01 0 M17 18.5a1.5 1.5 0 1 0 0.01 0' },
+  'Manufacturing and safety': { accent: '#475569', icon: 'M3 20V10l6 4V10l6 4V6h3v14z' },
+  Education: { accent: '#6D28D9', icon: 'M2 9l10-5 10 5-10 5z M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5' },
+  Construction: { accent: '#B45309', icon: 'M3 17h18 M5 17a7 7 0 0 1 14 0 M12 6v5' },
+};
+const themeOf = (c) => THEMES[c?.industry] || { accent: GREEN, icon: 'M5 12l5 5 9-11' };
 const PAPER = '#FFFEFA';
 const SERIF = "Georgia, 'Times New Roman', serif";
 
@@ -31,31 +42,39 @@ const linkedInUrl = (c) => {
   return `https://www.linkedin.com/profile/add?${q.toString()}`;
 };
 
+const loadImage = (src) => new Promise((resolve) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => resolve(null); i.src = src; });
+
 // Draws a 1200x627 picture (the size LinkedIn and Instagram posts like) and downloads it.
-const downloadImage = (c) => {
+const downloadImage = async (c) => {
+  const th = themeOf(c);
+  const logo = await loadImage('/velaivaaipu-mark.png');
   const cv = document.createElement('canvas');
   cv.width = 1200; cv.height = 627;
   const g = cv.getContext('2d');
   g.fillStyle = PAPER; g.fillRect(0, 0, 1200, 627);
   g.strokeStyle = NAVY; g.lineWidth = 6; g.strokeRect(22, 22, 1156, 583);
-  g.strokeStyle = GOLD; g.lineWidth = 2; g.strokeRect(38, 38, 1124, 551);
-  g.fillStyle = NAVY; g.fillRect(38, 38, 1124, 8);
+  g.strokeStyle = th.accent; g.lineWidth = 2; g.strokeRect(38, 38, 1124, 551);
+  g.fillStyle = th.accent; g.fillRect(38, 38, 1124, 8);
   g.textAlign = 'center';
-  g.fillStyle = NAVY; g.font = `bold 24px ${SERIF}`; g.fillText('V E L A I V A A I P U', 600, 104);
-  g.fillStyle = GOLD; g.fillRect(540, 120, 120, 2);
-  g.fillStyle = NAVY; g.font = `bold 44px ${SERIF}`; g.fillText('CERTIFICATE OF SKILL ASSESSMENT', 600, 178);
-  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText('This is to certify that', 600, 236);
-  g.fillStyle = '#0f172a'; g.font = `bold 62px ${SERIF}`; g.fillText(c.name || 'Candidate', 600, 314);
-  g.fillStyle = GOLD; g.fillRect(380, 334, 440, 2);
-  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText('has successfully passed the online skill assessment in', 600, 380);
-  g.fillStyle = NAVY; g.font = `bold 42px ${SERIF}`; g.fillText(c.skill, 600, 438);
-  g.fillStyle = GOLD; g.font = `bold 26px ${SERIF}`; g.fillText(`Performance: ${c.band}`, 600, 482);
+  if (logo) g.drawImage(logo, 600 - 38, 62, 76, Math.round(76 * logo.height / logo.width));
+  g.fillStyle = NAVY; g.font = `bold 40px ${SERIF}`; g.fillText('CERTIFICATE OF SKILL ASSESSMENT', 600, 178);
+  g.fillStyle = th.accent; g.fillRect(540, 194, 120, 3);
+  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText('This is to certify that', 600, 240);
+  g.fillStyle = '#0f172a'; g.font = `bold 60px ${SERIF}`; g.fillText(c.name || 'Candidate', 600, 314);
+  g.fillStyle = th.accent; g.fillRect(380, 332, 440, 2);
+  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText('has successfully passed the online skill assessment in', 600, 378);
+  g.fillStyle = NAVY; g.font = `bold 42px ${SERIF}`; g.fillText(c.skill, 600, 436);
+  g.fillStyle = th.accent; g.font = `bold 26px ${SERIF}`; g.fillText(`Performance: ${c.band}`, 600, 480);
   g.fillStyle = '#64748b'; g.font = `18px ${SERIF}`;
-  g.fillText(`Date of issue: ${fmt(c.issuedOn)}     Certificate ID: ${c.code}`, 600, 540);
-  g.fillText(`Verify at ${window.location.host}/skill-certificate/${c.code}`, 600, 566);
-  // seal
+  g.fillText(`Date of issue: ${fmt(c.issuedOn)}     Certificate ID: ${c.code}`, 600, 538);
+  g.fillText(`Verify at ${window.location.host}/skill-certificate/${c.code}`, 600, 564);
+  // themed icon badge (left) and seal (right)
+  g.beginPath(); g.arc(138, 500, 46, 0, Math.PI * 2); g.fillStyle = th.accent; g.fill();
+  g.save(); g.translate(138 - 24, 500 - 24); g.scale(2, 2);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.stroke(new Path2D(th.icon)); g.restore();
   g.beginPath(); g.arc(1062, 500, 50, 0, Math.PI * 2); g.fillStyle = NAVY; g.fill();
-  g.beginPath(); g.arc(1062, 500, 42, 0, Math.PI * 2); g.strokeStyle = GOLD; g.lineWidth = 3; g.stroke();
+  g.beginPath(); g.arc(1062, 500, 42, 0, Math.PI * 2); g.strokeStyle = th.accent; g.lineWidth = 3; g.stroke();
   g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round';
   g.beginPath(); g.moveTo(1044, 502); g.lineTo(1057, 515); g.lineTo(1082, 486); g.stroke();
   cv.toBlob((blob) => {
@@ -88,6 +107,7 @@ const SkillCertificate = () => {
   }, [code]);
 
   const { loading, cert } = state;
+  const theme = themeOf(cert);
 
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-10">
@@ -104,26 +124,30 @@ const SkillCertificate = () => {
       ) : (
         <>
           <div className="cert-sheet max-w-4xl mx-auto shadow-lg" style={{ background: PAPER, border: `5px solid ${NAVY}`, padding: 8, fontFamily: SERIF }}>
-            <div style={{ border: `1.5px solid ${GOLD}`, borderTop: `8px solid ${NAVY}` }} className="px-5 py-8 md:px-14 md:py-12 text-center relative">
-              <p className="m-0 text-sm md:text-base font-bold tracking-[0.4em]" style={{ color: NAVY }}>VELAIVAAIPU</p>
-              <div className="mx-auto mt-2 mb-4 h-0.5 w-24" style={{ background: GOLD }} />
-              <h1 className="m-0 text-xl md:text-3xl font-bold tracking-wide" style={{ color: NAVY }}>CERTIFICATE OF SKILL ASSESSMENT</h1>
-              <p className="mt-6 mb-1 italic text-slate-600 text-sm md:text-base">This is to certify that</p>
+            <div style={{ border: `1.5px solid ${theme.accent}`, borderTop: `8px solid ${theme.accent}` }} className="px-5 py-8 md:px-14 md:py-12 text-center relative">
+              <img src="/velaivaaipu-mark.png" alt="Velaivaaipu" className="mx-auto h-10 md:h-12 w-auto" />
+              <h1 className="mt-4 mb-0 text-xl md:text-3xl font-bold tracking-wide" style={{ color: NAVY }}>CERTIFICATE OF SKILL ASSESSMENT</h1>
+              <div className="mx-auto mt-2 mb-4 h-0.5 w-24" style={{ background: theme.accent }} />
+              <p className="mt-4 mb-1 italic text-slate-600 text-sm md:text-base">This is to certify that</p>
               <p className="m-0 text-3xl md:text-5xl font-bold break-words" style={{ color: '#0f172a' }}>{cert.name || 'The candidate'}</p>
-              <div className="mx-auto mt-2 mb-3 h-0.5 w-3/4 max-w-md" style={{ background: GOLD }} />
+              <div className="mx-auto mt-2 mb-3 h-0.5 w-3/4 max-w-md" style={{ background: theme.accent }} />
               <p className="mt-3 mb-1 italic text-slate-600 text-sm md:text-base">has successfully passed the online skill assessment in</p>
               <p className="m-0 text-2xl md:text-4xl font-bold" style={{ color: NAVY }}>{cert.skill}</p>
-              <p className="mt-3 mb-0 text-base md:text-xl font-bold" style={{ color: GOLD }}>Performance: {cert.band}</p>
+              <p className="mt-3 mb-0 text-base md:text-xl font-bold" style={{ color: theme.accent }}>Performance: {cert.band}</p>
 
-              <div className="mt-8 flex items-end justify-between gap-4 text-left text-xs md:text-sm text-slate-600">
-                <div className="min-w-0">
+              <div className="mt-8 flex items-end justify-between gap-3 text-left text-xs md:text-sm text-slate-600">
+                <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
+                  <circle cx="32" cy="32" r="31" fill={theme.accent} />
+                  <g transform="translate(16 16) scale(1.333)" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={theme.icon} /></g>
+                </svg>
+                <div className="min-w-0 flex-1">
                   {cert.issuedOn && <p className="m-0">Date of issue: <strong className="text-slate-800">{fmt(cert.issuedOn)}</strong></p>}
                   <p className="m-0 mt-1">Certificate ID: <span className="font-bold text-slate-800" style={{ fontFamily: 'ui-monospace, monospace' }}>{cert.code}</span></p>
                   <p className="m-0 mt-1 break-all">Verify at {window.location.host}/skill-certificate/{cert.code}</p>
                 </div>
                 <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true" className="shrink-0">
                   <circle cx="42" cy="42" r="40" fill={NAVY} />
-                  <circle cx="42" cy="42" r="33" fill="none" stroke={GOLD} strokeWidth="2" />
+                  <circle cx="42" cy="42" r="33" fill="none" stroke={theme.accent} strokeWidth="2" />
                   <path d="M27 43l10 10 20-23" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>

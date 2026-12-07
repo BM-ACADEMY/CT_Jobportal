@@ -9,7 +9,8 @@ const verifySkillCertificate = async (req, res) => {
     const SkillTestResult = require('../models/SkillTestResult');
     const result = await SkillTestResult.findOne({ certificateCode: code }).populate('user', 'name').lean();
     const { getFreeSkill } = require('../config/freeSkills');
-    const cert = result && buildSkillCertificate({ result, user: result.user, skillLabel: getFreeSkill(result.skill)?.label });
+    const info = result ? getFreeSkill(result.skill) : null;
+    const cert = result && buildSkillCertificate({ result, user: result.user, skillLabel: info?.label, industry: info?.industry });
     if (!cert) return res.status(404).json({ valid: false, msg: 'Certificate not found' });
     res.set('Cache-Control', 'no-store');
     return res.json({ valid: true, certificate: cert });

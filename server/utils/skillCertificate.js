@@ -34,12 +34,13 @@ const issueExtras = ({ existing, fresh, now = new Date(), makeCode = generateSki
 const asDate = (d) => (d && !Number.isNaN(new Date(d).getTime()) ? new Date(d).toISOString().slice(0, 10) : null);
 
 // The only things the public sees. Anything missing is left out rather than guessed.
-const buildSkillCertificate = ({ result, user, skillLabel }) => {
+const buildSkillCertificate = ({ result, user, skillLabel, industry }) => {
   if (!result || !result.certificateCode || !result.certificate || !(result.certificate.percentage >= PASS_PERCENT)) return null;
   return {
     code: result.certificateCode,
     name: (user && user.name) || '',
     skill: skillLabel || titleCase(result.skill),
+    industry: industry || '',
     level: result.certificate.level || 'medium',
     band: bandFor(result.certificate.percentage),
     issuedOn: asDate(result.certificate.issuedAt),
