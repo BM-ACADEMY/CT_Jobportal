@@ -137,6 +137,7 @@ Must work before college and company recurring plans (`RECURRING_PLANS_ENABLED=t
 - [ ] Home page latest and sponsored jobs, and logo strips.
 - [ ] Matching engine on, with match reasons on job cards (test on 10 real profiles first).
 - [ ] Quick apply, WhatsApp share and alerts.
+- [ ] Admin WhatsApp alerts for urgent items only (refund requests, failed payments); the rest stays in the 9 am daily summary. Needs the Meta alert template approved first (Aakash #443). Kamar asked on 7 Dec 2026 to plan this for the next launch.
 - [ ] College first-week tools.
 - [ ] Blog admin (needs real photos first).
 
