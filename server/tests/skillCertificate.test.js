@@ -46,8 +46,17 @@ test('public certificate shows name, skill, level, band and date; never the exac
     result: { skill: 'field-sales', certificateCode: 'SK-AAAAAAAAAA', certificate: { percentage: 82, level: 'medium', issuedAt: '2026-12-07T10:00:00Z' } },
     user: { name: 'Priya K' }, skillLabel: 'Field Sales', industry: 'Sales, retail and customer service',
   });
-  assert.deepEqual(cert, { code: 'SK-AAAAAAAAAA', name: 'Priya K', skillKey: 'field-sales', skill: 'Field Sales', industry: 'Sales, retail and customer service', level: 'medium', band: 'Merit', issuedOn: '2026-12-07' });
+  assert.deepEqual(cert, { code: 'SK-AAAAAAAAAA', name: 'Priya K', skillKey: 'field-sales', skill: 'Field Sales', industry: 'Sales, retail and customer service', level: 'medium', band: 'Merit', issuedOn: '2026-12-07', photo: '' });
   assert.equal(JSON.stringify(cert).includes('82'), false);
+  assert.equal(cert.photo, '');
+});
+
+test('photo shows only when the owner switched it on and has one', () => {
+  const base = { skill: 'x', certificateCode: 'SK-AAAAAAAAAA', certificate: { percentage: 70 } };
+  assert.equal(c.buildSkillCertificate({ result: { ...base, certificateShowPhoto: true }, user: { name: 'A', avatar: '/uploads/a.png' } }).photo, '/uploads/a.png');
+  assert.equal(c.buildSkillCertificate({ result: { ...base, certificateShowPhoto: false }, user: { name: 'A', avatar: '/uploads/a.png' } }).photo, '');
+  assert.equal(c.buildSkillCertificate({ result: { ...base }, user: { name: 'A', avatar: '/uploads/a.png' } }).photo, '');
+  assert.equal(c.buildSkillCertificate({ result: { ...base, certificateShowPhoto: true }, user: { name: 'A', avatar: '' } }).photo, '');
 });
 
 test('no certificate without a code or below the pass mark', () => {

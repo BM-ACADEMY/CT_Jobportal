@@ -43,6 +43,8 @@ const skillTestResultSchema = new mongoose.Schema({
   // Certificate for a passed test. The first pass issues the code; a later, higher pass upgrades the stored result.
   // A failed retake never removes it. Public check: GET /api/certificates/skill/:code
   certificateCode: { type: String, index: { unique: true, sparse: true } },
+  // The job seeker chooses whether their profile photo appears on the public certificate (default off).
+  certificateShowPhoto: { type: Boolean, default: false },
   certificate: {
     percentage: Number,
     level: String,

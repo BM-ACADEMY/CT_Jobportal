@@ -45,6 +45,8 @@ const buildSkillCertificate = ({ result, user, skillLabel, industry }) => {
     level: result.certificate.level || 'medium',
     band: bandFor(result.certificate.percentage),
     issuedOn: asDate(result.certificate.issuedAt),
+    // Only when the owner switched it on and has a photo.
+    photo: result.certificateShowPhoto === true && user && user.avatar ? user.avatar : '',
   };
 };
 

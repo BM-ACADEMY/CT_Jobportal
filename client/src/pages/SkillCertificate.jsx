@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Loader2, Printer, Download, Copy, Linkedin, MessageCircle } from 'lucide-react';
+import { Loader2, Printer, Download, Copy, Linkedin, MessageCircle, Camera } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import SEOHead from '../components/seo/SEOHead';
 import { TEXT, SKILL_TA, TAMIL_APPROVED } from '../data/certificateText';
 
@@ -23,6 +24,10 @@ const THEMES = {
 };
 const themeOf = (c) => THEMES[c?.industry] || { accent: GREEN, icon: 'M5 12l5 5 9-11' };
 const PAPER = '#FFFEFA';
+const GOLD = '#B8860B';
+const GOLD_LIGHT = '#F5D76E';
+const isTop = (c) => c?.band === 'Distinction';
+const photoUrl = (c) => (!c?.photo ? '' : c.photo.startsWith('http') ? c.photo : `${import.meta.env.VITE_API_DOMAIN}${c.photo}`);
 const SERIF = "Georgia, 'Times New Roman', 'Noto Serif Tamil', 'Noto Sans Tamil', 'Nirmala UI', Latha, serif";
 
 const skillIn = (c, lang) => (lang === 'ta' ? SKILL_TA[c.skillKey] || c.skill : c.skill);
@@ -44,24 +49,27 @@ const linkedInUrl = (c) => {
   return `https://www.linkedin.com/profile/add?${q.toString()}`;
 };
 
-const loadImage = (src) => new Promise((resolve) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => resolve(null); i.src = src; });
+const loadImage = (src, cors) => new Promise((resolve) => { const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = () => resolve(i); i.onerror = () => resolve(null); i.src = src; });
 
 // Draws a 1200x627 picture (the size LinkedIn and Instagram posts like) and downloads it.
 const downloadImage = async (c, lang) => {
   const t = TEXT[lang];
   const th = themeOf(c);
   const logo = await loadImage('/velaivaaipu-mark.png');
+  const photo = photoUrl(c) ? await loadImage(photoUrl(c), true) : null; // skipped quietly if it cannot load
+  const top = isTop(c);
   const cv = document.createElement('canvas');
   cv.width = 1200; cv.height = 627;
   const g = cv.getContext('2d');
   const sans = "system-ui, -apple-system, 'Segoe UI', 'Noto Sans Tamil', sans-serif";
   g.fillStyle = PAPER; g.fillRect(0, 0, 1200, 627);
   g.strokeStyle = NAVY; g.lineWidth = 8; g.strokeRect(20, 20, 1160, 587);
-  g.strokeStyle = th.accent; g.lineWidth = 2; g.strokeRect(38, 38, 1124, 551);
-  g.fillStyle = th.accent; g.fillRect(38, 38, 1124, 10);
+  g.strokeStyle = top ? GOLD : th.accent; g.lineWidth = top ? 4 : 2; g.strokeRect(38, 38, 1124, 551);
+  if (top) { const gr = g.createLinearGradient(38, 0, 1162, 0); gr.addColorStop(0, GOLD); gr.addColorStop(0.5, GOLD_LIGHT); gr.addColorStop(1, GOLD); g.fillStyle = gr; } else g.fillStyle = th.accent;
+  g.fillRect(38, 38, 1124, 10);
   // header: logo left, label right
   if (logo) g.drawImage(logo, 70, 66, 92, Math.round(92 * logo.height / logo.width));
-  g.textAlign = 'right'; g.fillStyle = th.accent; g.font = `bold 20px ${sans}`; g.fillText('V E R I F I E D   S K I L L   C E R T I F I C A T E', 1130, 98);
+  g.textAlign = 'right'; g.fillStyle = top ? GOLD : th.accent; g.font = `bold 20px ${sans}`; g.fillText(top ? 'T O P   P E R F O R M E R   ·   V E R I F I E D' : 'V E R I F I E D   S K I L L   C E R T I F I C A T E', 1130, 98);
   g.textAlign = 'center';
   g.fillStyle = NAVY; g.font = `bold 34px ${SERIF}`; g.fillText(t.title, 600, 172);
   g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText(t.certify, 600, 220);
@@ -81,10 +89,26 @@ const downloadImage = async (c, lang) => {
   g.save(); g.translate(150 - 36, 330 - 36); g.scale(3, 3);
   g.strokeStyle = '#ffffff'; g.lineWidth = 1.7; g.lineCap = 'round'; g.lineJoin = 'round';
   g.stroke(new Path2D(th.icon)); g.restore();
-  g.beginPath(); g.arc(1050, 330, 66, 0, Math.PI * 2); g.fillStyle = NAVY; g.fill();
-  g.beginPath(); g.arc(1050, 330, 56, 0, Math.PI * 2); g.strokeStyle = th.accent; g.lineWidth = 4; g.stroke();
-  g.strokeStyle = '#ffffff'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(1026, 332); g.lineTo(1044, 350); g.lineTo(1076, 310); g.stroke();
+  if (photo) {
+    // candidate photo, round, cropped to fill
+    g.save(); g.beginPath(); g.arc(1050, 330, 66, 0, Math.PI * 2); g.clip();
+    const s = Math.min(photo.width, photo.height);
+    g.drawImage(photo, (photo.width - s) / 2, (photo.height - s) / 2, s, s, 984, 264, 132, 132); g.restore();
+    g.beginPath(); g.arc(1050, 330, 66, 0, Math.PI * 2); g.strokeStyle = top ? GOLD : th.accent; g.lineWidth = 6; g.stroke();
+    g.beginPath(); g.arc(1100, 384, 20, 0, Math.PI * 2); g.fillStyle = NAVY; g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(1091, 384); g.lineTo(1098, 391); g.lineTo(1110, 376); g.stroke();
+  } else {
+    g.beginPath(); g.arc(1050, 330, 66, 0, Math.PI * 2); g.fillStyle = top ? GOLD : NAVY; g.fill();
+    g.beginPath(); g.arc(1050, 330, 56, 0, Math.PI * 2); g.strokeStyle = top ? GOLD_LIGHT : th.accent; g.lineWidth = 4; g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(1026, 332); g.lineTo(1044, 350); g.lineTo(1076, 310); g.stroke();
+  }
+  if (top) {
+    // gold ribbon under the seal
+    g.fillStyle = GOLD; g.beginPath(); g.moveTo(1010, 396); g.lineTo(1090, 396); g.lineTo(1090, 446); g.lineTo(1050, 428); g.lineTo(1010, 446); g.closePath(); g.fill();
+    g.fillStyle = '#ffffff'; g.font = `bold 11px ${sans}`; g.fillText('DISTINCTION', 1050, 416);
+  }
   // small print
   g.fillStyle = '#64748b'; g.font = `17px ${SERIF}`;
   g.fillText(`${t.issued}: ${fmt(c.issuedOn)}   ·   ${t.id}: ${c.code}`, 600, 508);
@@ -119,6 +143,8 @@ const SkillCertificate = () => {
   const t = TEXT[lang];
   const pickLang = (l) => setParams(l === 'ta' ? { lang: 'ta' } : {}, { replace: true });
   const [state, setState] = useState({ loading: true, cert: null });
+  const { user } = useAuth();
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   useEffect(() => {
     setState({ loading: true, cert: null });
@@ -129,6 +155,20 @@ const SkillCertificate = () => {
 
   const { loading, cert } = state;
   const theme = themeOf(cert);
+  const top = isTop(cert);
+  const accent = top ? GOLD : theme.accent;
+  const togglePhoto = async () => {
+    setPhotoBusy(true);
+    try {
+      const show = !cert.photo;
+      await axios.put(`${API}/skill-tests/certificate-photo`, { skill: cert.skillKey, show });
+      // reload to get the photo (or lack of it) the same way the public sees it
+      const r = await axios.get(`${API}/certificates/skill/${encodeURIComponent(code)}`);
+      setState({ loading: false, cert: r.data?.valid ? r.data.certificate : cert });
+      toast.success(show ? 'Your photo is now shown' : 'Your photo is hidden');
+    } catch { toast.error('Could not change this. Please log in as the owner of this certificate.'); }
+    setPhotoBusy(false);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-10">
@@ -151,7 +191,8 @@ const SkillCertificate = () => {
             ))}
           </div>}
           <div className="cert-sheet max-w-4xl mx-auto shadow-lg" style={{ background: PAPER, border: `5px solid ${NAVY}`, padding: 8, fontFamily: SERIF }}>
-            <div style={{ border: `1.5px solid ${theme.accent}`, borderTop: `8px solid ${theme.accent}` }} className="px-5 py-8 md:px-14 md:py-12 text-center relative">
+            <div style={{ border: `1.5px solid ${accent}`, borderTop: `8px solid ${accent}` }} className="px-5 py-8 md:px-14 md:py-12 text-center relative">
+              {top && <p className="absolute top-3 right-3 m-0 px-2.5 py-1 rounded-full text-[10px] md:text-xs font-bold tracking-widest text-white" style={{ background: GOLD }}>TOP PERFORMER</p>}
               <img src="/velaivaaipu-mark.png" alt="Velaivaaipu" className="mx-auto h-10 md:h-12 w-auto" />
               <h1 className="mt-4 mb-0 text-xl md:text-3xl font-bold tracking-wide" style={{ color: NAVY }}>{t.title}</h1>
               <div className="mx-auto mt-2 mb-4 h-0.5 w-24" style={{ background: theme.accent }} />
@@ -160,7 +201,7 @@ const SkillCertificate = () => {
               <div className="mx-auto mt-2 mb-3 h-0.5 w-3/4 max-w-md" style={{ background: theme.accent }} />
               <p className="mt-3 mb-1 italic text-slate-600 text-sm md:text-base">{t.passed}</p>
               <p className="m-0 text-2xl md:text-4xl font-bold" style={{ color: NAVY }}>{skillIn(cert, lang)}</p>
-              <p className="mt-3 mb-0 text-base md:text-xl font-bold" style={{ color: theme.accent }}>{t.performance}: {t.bands[cert.band] || cert.band}</p>
+              <p className="mt-3 mb-0 text-base md:text-xl font-bold" style={{ color: accent }}>{t.performance}: {t.bands[cert.band] || cert.band}</p>
 
               <div className="mt-8 flex items-end justify-between gap-3 text-left text-xs md:text-sm text-slate-600">
                 <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
@@ -172,11 +213,15 @@ const SkillCertificate = () => {
                   <p className="m-0 mt-1">{t.id}: <span className="font-bold text-slate-800" style={{ fontFamily: 'ui-monospace, monospace' }}>{cert.code}</span></p>
                   <p className="m-0 mt-1 break-all">{t.verify}: {window.location.host}/skill-certificate/{cert.code}</p>
                 </div>
-                <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true" className="shrink-0">
-                  <circle cx="42" cy="42" r="40" fill={NAVY} />
-                  <circle cx="42" cy="42" r="33" fill="none" stroke={theme.accent} strokeWidth="2" />
-                  <path d="M27 43l10 10 20-23" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                {photoUrl(cert) ? (
+                  <img src={photoUrl(cert)} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="shrink-0 w-[84px] h-[84px] rounded-full object-cover" style={{ border: `4px solid ${accent}` }} />
+                ) : (
+                  <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true" className="shrink-0">
+                    <circle cx="42" cy="42" r="40" fill={top ? GOLD : NAVY} />
+                    <circle cx="42" cy="42" r="33" fill="none" stroke={top ? GOLD_LIGHT : theme.accent} strokeWidth="2" />
+                    <path d="M27 43l10 10 20-23" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
               </div>
               <p className="mt-6 mb-0 text-[11px] md:text-xs text-slate-500 border-t border-slate-200 pt-3">
                 {t.disclaimer}
@@ -194,6 +239,9 @@ const SkillCertificate = () => {
             <a href={`https://wa.me/?text=${encodeURIComponent(caption(cert, lang))}`} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#25D366] text-white border-transparent`}><MessageCircle size={16} /> Share on WhatsApp</a>
             <button type="button" onClick={() => copy(caption(cert, lang))} className={`${btn} bg-white text-slate-700 border-slate-300`}><Copy size={16} /> Copy post text</button>
             <button type="button" onClick={() => downloadImage(cert, lang)} className={`${btn} bg-white text-slate-700 border-slate-300`}><Download size={16} /> Download picture</button>
+            {user?.avatar && user?.role === 'jobseeker' && (
+              <button type="button" onClick={togglePhoto} disabled={photoBusy} className={`${btn} bg-white text-slate-700 border-slate-300`}><Camera size={16} /> {cert.photo ? 'Hide my photo' : 'Show my photo'}</button>
+            )}
             <button type="button" onClick={() => window.print()} className={`${btn} bg-white text-slate-700 border-slate-300`}><Printer size={16} /> Print / PDF</button>
           </div>
           <p className="no-print max-w-4xl mx-auto mt-4 text-center text-xs text-slate-500">
