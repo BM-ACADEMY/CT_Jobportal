@@ -22,7 +22,7 @@ Goal: sign-up codes and invites reach the inbox, not spam, and never wait in a q
 1. Installable website first (branch `installable-site`): web manifest, icons, a service worker for the shell. Test Add to Home Screen on Android and iPhone.
 2. Play Store wrapper of the same site, as a Trusted Web Activity:
    - A Google Play developer account (one-time fee, in the company's name).
-   - Build with Bubblewrap (`@bubblewrap/cli`) from the site manifest. Set `startUrl` to `/?source=android` in `twa-manifest.json`: the site then hides all buying (plans, extras, paid drive plans, sponsored add-ons), because Google Play needs its own billing for in-app purchases (owner decision 7 Dec 2026, `client/src/utils/androidApp.js`). Check: open `https://velaivaaipu.in/plans?source=android` in a phone browser; it must say "Not available in the app".
+   - The Android wrapper is in `android/` (branch `android-app`, built by GitHub Actions). It opens `/?source=twa` (`?source=android` also works): the site then hides all buying (plans, extras, paid drive plans, sponsored add-ons), because Google Play needs its own billing for in-app purchases (owner decision 7 Dec 2026, `client/src/utils/androidApp.js`). Check: open `https://velaivaaipu.in/plans?source=android` in a phone browser; it must say "Not available in the app".
    - Add `/.well-known/assetlinks.json` to the site so the app opens without the browser bar.
    - Needs a privacy policy URL (exists) and store listing text and screenshots.
 3. iPhone: the installable website is enough for now. An App Store app needs a paid Apple developer account and extra review, so leave it for later.

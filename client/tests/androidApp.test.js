@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { detectAndroidApp, BUYING_PATHS } from '../src/utils/androidApp.js';
 
-test('the app is recognised by ?source=android, the android-app referrer or the saved flag', () => {
+test('the app is recognised by ?source=twa or android, the android-app referrer or the saved flag', () => {
+  assert.equal(detectAndroidApp({ search: '?source=twa' }), true, 'the Play Store app opens /?source=twa');
   assert.equal(detectAndroidApp({ search: '?source=android' }), true);
   assert.equal(detectAndroidApp({ referrer: 'android-app://in.velaivaaipu.twa/' }), true);
   assert.equal(detectAndroidApp({ stored: true }), true);
