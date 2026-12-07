@@ -54,32 +54,46 @@ const downloadImage = async (c, lang) => {
   const cv = document.createElement('canvas');
   cv.width = 1200; cv.height = 627;
   const g = cv.getContext('2d');
+  const sans = "system-ui, -apple-system, 'Segoe UI', 'Noto Sans Tamil', sans-serif";
   g.fillStyle = PAPER; g.fillRect(0, 0, 1200, 627);
-  g.strokeStyle = NAVY; g.lineWidth = 6; g.strokeRect(22, 22, 1156, 583);
+  g.strokeStyle = NAVY; g.lineWidth = 8; g.strokeRect(20, 20, 1160, 587);
   g.strokeStyle = th.accent; g.lineWidth = 2; g.strokeRect(38, 38, 1124, 551);
-  g.fillStyle = th.accent; g.fillRect(38, 38, 1124, 8);
+  g.fillStyle = th.accent; g.fillRect(38, 38, 1124, 10);
+  // header: logo left, label right
+  if (logo) g.drawImage(logo, 70, 66, 92, Math.round(92 * logo.height / logo.width));
+  g.textAlign = 'right'; g.fillStyle = th.accent; g.font = `bold 20px ${sans}`; g.fillText('V E R I F I E D   S K I L L   C E R T I F I C A T E', 1130, 98);
   g.textAlign = 'center';
-  if (logo) g.drawImage(logo, 600 - 38, 62, 76, Math.round(76 * logo.height / logo.width));
-  g.fillStyle = NAVY; g.font = `bold 40px ${SERIF}`; g.fillText(t.title, 600, 178);
-  g.fillStyle = th.accent; g.fillRect(540, 194, 120, 3);
-  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText(t.certify, 600, 240);
-  g.fillStyle = '#0f172a'; g.font = `bold 60px ${SERIF}`; g.fillText(c.name || t.candidate, 600, 314);
-  g.fillStyle = th.accent; g.fillRect(380, 332, 440, 2);
-  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText(t.passed, 600, 378);
-  g.fillStyle = NAVY; g.font = `bold 42px ${SERIF}`; g.fillText(skillIn(c, lang), 600, 436);
-  g.fillStyle = th.accent; g.font = `bold 26px ${SERIF}`; g.fillText(`${t.performance}: ${t.bands[c.band] || c.band}`, 600, 480);
-  g.fillStyle = '#64748b'; g.font = `18px ${SERIF}`;
-  g.fillText(`${t.issued}: ${fmt(c.issuedOn)}     ${t.id}: ${c.code}`, 600, 538);
-  g.fillText(`${t.verify}: ${window.location.host}/skill-certificate/${c.code}`, 600, 564);
+  g.fillStyle = NAVY; g.font = `bold 34px ${SERIF}`; g.fillText(t.title, 600, 172);
+  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText(t.certify, 600, 220);
+  g.fillStyle = '#0f172a'; g.font = `bold 70px ${SERIF}`; g.fillText(c.name || t.candidate, 600, 300);
+  g.fillStyle = th.accent; g.fillRect(360, 318, 480, 3);
+  g.fillStyle = '#475569'; g.font = `italic 24px ${SERIF}`; g.fillText(t.passed, 600, 362);
+  g.fillStyle = NAVY; g.font = `bold 50px ${SERIF}`; g.fillText(skillIn(c, lang), 600, 424);
+  // band pill
+  const band = `${t.bands[c.band] || c.band}`.toUpperCase();
+  g.font = `bold 24px ${sans}`;
+  const pw = g.measureText(band).width + 56;
+  g.fillStyle = th.accent;
+  g.beginPath(); g.roundRect ? g.roundRect(600 - pw / 2, 442, pw, 42, 21) : g.rect(600 - pw / 2, 442, pw, 42); g.fill();
+  g.fillStyle = '#ffffff'; g.fillText(band, 600, 471);
   // themed icon badge (left) and seal (right)
-  g.beginPath(); g.arc(138, 500, 46, 0, Math.PI * 2); g.fillStyle = th.accent; g.fill();
-  g.save(); g.translate(138 - 24, 500 - 24); g.scale(2, 2);
-  g.strokeStyle = '#ffffff'; g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.arc(150, 330, 62, 0, Math.PI * 2); g.fillStyle = th.accent; g.fill();
+  g.save(); g.translate(150 - 36, 330 - 36); g.scale(3, 3);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 1.7; g.lineCap = 'round'; g.lineJoin = 'round';
   g.stroke(new Path2D(th.icon)); g.restore();
-  g.beginPath(); g.arc(1062, 500, 50, 0, Math.PI * 2); g.fillStyle = NAVY; g.fill();
-  g.beginPath(); g.arc(1062, 500, 42, 0, Math.PI * 2); g.strokeStyle = th.accent; g.lineWidth = 3; g.stroke();
-  g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(1044, 502); g.lineTo(1057, 515); g.lineTo(1082, 486); g.stroke();
+  g.beginPath(); g.arc(1050, 330, 66, 0, Math.PI * 2); g.fillStyle = NAVY; g.fill();
+  g.beginPath(); g.arc(1050, 330, 56, 0, Math.PI * 2); g.strokeStyle = th.accent; g.lineWidth = 4; g.stroke();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(1026, 332); g.lineTo(1044, 350); g.lineTo(1076, 310); g.stroke();
+  // small print
+  g.fillStyle = '#64748b'; g.font = `17px ${SERIF}`;
+  g.fillText(`${t.issued}: ${fmt(c.issuedOn)}   ·   ${t.id}: ${c.code}`, 600, 508);
+  // call to action band
+  g.fillStyle = NAVY; g.fillRect(38, 522, 1124, 67);
+  g.fillStyle = '#ffffff'; g.font = `bold 27px ${sans}`;
+  g.fillText('Want your own certificate?  Take a free skill test', 600, 554);
+  g.fillStyle = '#9FE1CB'; g.font = `bold 19px ${sans}`;
+  g.fillText(`${window.location.host}/free-assessment`, 600, 580);
   cv.toBlob((blob) => {
     if (!blob) return toast.error('Could not make the picture');
     const a = document.createElement('a');
@@ -170,6 +184,11 @@ const SkillCertificate = () => {
             </div>
           </div>
 
+          <div className="no-print max-w-4xl mx-auto mt-5 rounded-xl p-5 text-center text-white" style={{ background: NAVY }}>
+            <p className="m-0 text-lg md:text-xl font-bold">Want a certificate like this?</p>
+            <p className="m-0 mt-1 text-sm text-slate-200">Take a free skill test on Velaivaaipu. Pass it and get your own certificate to share on LinkedIn.</p>
+            <Link to="/free-assessment" className="inline-block mt-3 h-11 leading-[2.75rem] px-6 rounded-xl text-sm font-bold no-underline" style={{ background: GREEN, color: '#fff' }}>Take a free skill test</Link>
+          </div>
           <div className="no-print max-w-4xl mx-auto mt-5 flex flex-wrap gap-2 justify-center">
             <a href={linkedInUrl(cert)} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#0A66C2] text-white border-transparent`}><Linkedin size={16} /> Add to LinkedIn</a>
             <a href={`https://wa.me/?text=${encodeURIComponent(caption(cert, lang))}`} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#25D366] text-white border-transparent`}><MessageCircle size={16} /> Share on WhatsApp</a>
@@ -178,7 +197,7 @@ const SkillCertificate = () => {
             <button type="button" onClick={() => window.print()} className={`${btn} bg-white text-slate-700 border-slate-300`}><Printer size={16} /> Print / PDF</button>
           </div>
           <p className="no-print max-w-4xl mx-auto mt-4 text-center text-xs text-slate-500">
-            On LinkedIn the form opens already filled in; check it and press Save. <Link to="/free-assessment" className="font-bold text-emerald-700 hover:underline">Take another free skill test</Link>
+            On LinkedIn the form opens already filled in; check it and press Save.
           </p>
         </>
       )}
