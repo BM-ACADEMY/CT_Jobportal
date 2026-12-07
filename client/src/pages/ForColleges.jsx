@@ -15,6 +15,7 @@ import HireCta from '@/components/home/HireCta';
 import Footer from '@/components/home/Footer';
 import BackToTop from '@/components/home/BackToTop';
 import { trackEvent } from '../utils/analytics';
+import { isAndroidApp } from '../utils/androidApp';
 import {
   QrFinder, SignupVisual, CertificateVisual, CsvVisual, ReportVisual, WhatsAppVisual, DrivesVisual,
 } from '@/components/college/BenefitVisuals';
@@ -363,8 +364,8 @@ const ForColleges = () => {
           </div>
         </section>
 
-        {/* Plans (live from the platform) */}
-        {plans.length > 0 && (
+        {/* Plans (live from the platform). Not in the Android app: no buying or prices there. */}
+        {plans.length > 0 && !isAndroidApp() && (
           <section className="py-24 bg-white">
             <div className="max-w-6xl mx-auto px-6">
               <Reveal className="text-center mb-14">

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Button, Card, Tag, Typography, Modal, Input } from 'antd';
 import MilestonesCard from '@/components/college/MilestonesCard';
+import { isAndroidApp } from '@/utils/androidApp';
 const { Title, Text } = Typography;
 
 const API = import.meta.env.VITE_API_BASE_URL;
@@ -49,6 +50,7 @@ const CollegeDashboard = () => {
   const [packN, setPackN] = useState(1);
   const [packNote, setPackNote] = useState('');
   const [packBusy, setPackBusy] = useState(false);
+  const noBuy = isAndroidApp(); // Android app: no packs, quotes or plan offers (no buying in the app)
 
   useEffect(() => {
     axios.get(`${API}/college/me/student-pack`, { headers: { Authorization: `Bearer ${token}` } })
@@ -168,7 +170,7 @@ const CollegeDashboard = () => {
               >
                 Students
               </Button>
-              {pack && (pack.canRequest || pack.pending) && (
+              {!noBuy && pack && (pack.canRequest || pack.pending) && (
                 <Button
                   ghost
                   disabled={!pack.canRequest}
@@ -248,8 +250,8 @@ const CollegeDashboard = () => {
         return (
           <div className={`border px-4 py-4 ${full ? 'border-rose-200 bg-rose-50' : 'border-amber-200 bg-amber-50'}`} role="status">
             <p className="m-0 text-sm font-bold text-slate-800">{full ? 'Your student limit is full' : 'Your student limit is filling up'}: {used} of {limit} students</p>
-            <p className="m-0 mt-1 text-xs text-slate-600">{full ? 'New students cannot join or be uploaded until you add more room.' : 'Add room before the last students are turned away.'} Choose what suits your college:</p>
-            <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <p className="m-0 mt-1 text-xs text-slate-600">{full ? 'New students cannot join or be uploaded until you add more room.' : 'Add room before the last students are turned away.'}{noBuy ? '' : ' Choose what suits your college:'}</p>
+            {!noBuy && <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
               {pack?.canRequest && (
                 <button type="button" className={optionClass} onClick={() => setPackOpen(true)}>
                   <span className="block text-sm font-bold text-slate-800">Add a student pack</span>
@@ -264,14 +266,14 @@ const CollegeDashboard = () => {
                 <span className="block text-sm font-bold text-slate-800">Ask us to call you</span>
                 <span className="block text-xs text-slate-500">Not sure which is right? Our team will call within 24 hours.</span>
               </button>
-            </div>
+            </div>}
           </div>
         );
       })()}
 
       {(totalStudents || 0) < 50 && <StudentKit collegeName={college?.name} />}
 
-      <div id="plan-quotes"><PlanQuotes /></div>
+      {!noBuy && <div id="plan-quotes"><PlanQuotes /></div>}
 
       {/* Secondary Actions Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
