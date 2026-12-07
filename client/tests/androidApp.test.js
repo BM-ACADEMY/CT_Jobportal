@@ -7,7 +7,14 @@ import { detectAndroidApp, BUYING_PATHS } from '../src/utils/androidApp.js';
 test('the app is recognised by ?source=twa or android, the android-app referrer or the saved flag', () => {
   assert.equal(detectAndroidApp({ search: '?source=twa' }), true, 'the Play Store app opens /?source=twa');
   assert.equal(detectAndroidApp({ search: '?source=android' }), true);
-  assert.equal(detectAndroidApp({ referrer: 'android-app://in.velaivaaipu.twa/' }), true);
+  assert.equal(detectAndroidApp({ referrer: 'android-app://in.velaivaaipu.app/' }), true);
+  assert.equal(detectAndroidApp({ referrer: 'android-app://in.velaivaaipu.app' }), true);
+});
+
+test('a link opened from WhatsApp or Gmail is the normal website, not our app', () => {
+  assert.equal(detectAndroidApp({ referrer: 'android-app://com.whatsapp/' }), false);
+  assert.equal(detectAndroidApp({ referrer: 'android-app://com.google.android.gm/' }), false);
+  assert.equal(detectAndroidApp({ referrer: 'android-app://in.velaivaaipu.app.fake/' }), false);
   assert.equal(detectAndroidApp({ stored: true }), true);
 });
 

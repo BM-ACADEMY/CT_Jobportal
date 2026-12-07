@@ -17,9 +17,16 @@ export const BUYING_PATHS = [
   '/company/unlocks',
 ];
 
+// Only our own app. Links opened from other apps (WhatsApp, Gmail) also have an android-app:// referrer,
+// and those people are on the normal website.
+const APP_REFERRER = 'android-app://in.velaivaaipu.app';
+
 // Pure check, kept separate so it is easy to test.
-export const detectAndroidApp = ({ search = '', referrer = '', stored = false } = {}) =>
-  stored || ['twa', 'android'].includes(new URLSearchParams(search).get('source')) || String(referrer).startsWith('android-app://');
+export const detectAndroidApp = ({ search = '', referrer = '', stored = false } = {}) => {
+  const ref = String(referrer);
+  return stored || ['twa', 'android'].includes(new URLSearchParams(search).get('source'))
+    || ref === APP_REFERRER || ref.startsWith(`${APP_REFERRER}/`);
+};
 
 // Call once at start-up, before the router drops the ?source= query.
 export const rememberAndroidApp = () => {
