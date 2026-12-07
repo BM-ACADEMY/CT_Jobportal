@@ -44,7 +44,7 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 ## Later (status 17 Nov)
 
 - Companies and other sectors creating their own job fairs. Built (branch `job-fairs-orgs`): companies and recruiters send a fair in, it waits for admin review, nothing is public until published. [DONE] Merged (JobFair status draft, pending, published, closed; Send a Job Fair page).
-- Permanent email fix through a transactional mail service with the domain verified (SPF, DKIM, DMARC). Steps written in `docs/EMAIL_AND_APP_PLAN.md` (branch `later-items`); needs DNS access, so Sneha and Kamar do it. [NOT STARTED] [BLOCKED: needs DNS access]
+- Permanent email fix through a transactional mail service with the domain verified (SPF, DKIM, DMARC). Steps written in `docs/EMAIL_AND_APP_PLAN.md` (branch `later-items`); needs DNS access, so Sneha and Kamar do it. [DONE 7 Dec check] SPF, DKIM and DMARC are live in DNS; the rest is V2-25 (`docs/V2-25_EMAIL_FIX.md`).
 - Stricter checking of flagged internship postings. Built (branch `later-items`): a flagged internship stays off the public pages until an admin reviews it. [DONE] Merged.
 - Mobile app in Version 3 (installable website first, then a Play Store wrapper of the same site). Steps in `docs/EMAIL_AND_APP_PLAN.md`. [NOT STARTED] Version 3.
 - Sales staff role with a WhatsApp inbox permission. Built (branch `later-items`): Admin > Staff now has a Sales role that can use the WhatsApp inbox only. [DONE] Merged.
@@ -52,6 +52,10 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 ## V2-01 Needs-action inbox (7 Dec release)
 
 Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] In main: the inbox with 10 sources, owners, rules, 24 h and 48 h levels, auto-assign, reminders and the 9:00 summary. [NOT STARTED] T1 to T5: add pending job fairs and government notices, open the item itself, sidebar count, dashboard numbers from the inbox, live check (with autopilot #3, #4, #5, #8). Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-01_NEEDS_ACTION_INBOX.md`.
+
+## V2-25 Permanent email fix
+
+Must-have for the launch. [DONE] Live DNS (checked 7 Dec): one SPF with Hostinger and Brevo, Brevo DKIM (brevo1, brevo2), DMARC p=none with reports to hello@; MAIL_FROM hello@velaivaaipu.in; sending code works with any SMTP relay. [NOT STARTED] T1 to T6: live proof in Gmail "Show original", Brevo account clean-up (two brevo-code records, held mails, webhook), free or paid plan (Kamar), daily credits warning, DMARC to quarantine after 2 clean weeks, notes. Spec and tasks: `docs/V2-25_EMAIL_FIX.md`.
 
 ## V2-23 Staff and team permissions on the server
 

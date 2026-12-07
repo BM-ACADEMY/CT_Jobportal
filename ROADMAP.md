@@ -57,6 +57,15 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 - [ ] T4 Dashboard box uses the inbox numbers (1 h).
 - [ ] T5 Live check incl. autopilot #3, #4, #5, #8, Sneha (2 h).
 
+## V2-25 Permanent email fix (spec 7 Dec, `docs/V2-25_EMAIL_FIX.md`)
+Must-have for the launch. Already live: Brevo SPF, DKIM and DMARC (p=none) in DNS; code needs no change to send through Brevo. Left: proof, account clean-up, credits warning.
+- [ ] T1 Live proof: server on Brevo, codes to Gmail, Outlook, Yahoo with SPF, DKIM, DMARC PASS, Sneha (45 min).
+- [ ] T2 Brevo clean-up: one account, one `brevo-code`, held mails, webhook, Kamar and Sneha (1 h).
+- [ ] T3 Free or paid Brevo plan, Kamar (15 min).
+- [ ] T4 Daily Brevo credits and limit warning to admins (1.5 h).
+- [ ] T5 DMARC to quarantine after 2 clean weeks, from about 21 Dec, Sneha (15 min).
+- [ ] T6 Update roadmap and handover notes (15 min).
+
 ## V2-23 Staff and team permissions on the server (spec 7 Dec, `docs/V2-23_SERVER_PERMISSIONS.md`)
 Security work: reviewed before merge. Both handover gaps (subadmin stub, browser-only team checks) are already fixed in main; these are the remaining gaps.
 - [ ] T1 New team permission for walk-in drives and job fairs, enforced on the server (1.5 h).
