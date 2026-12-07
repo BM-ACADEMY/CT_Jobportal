@@ -15,6 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import MotionIcon from '@/components/home/MotionIcon';
 import BrandLogo from './BrandLogo';
+import { hideInApp } from '../../utils/androidApp';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', icon: Home },
@@ -166,7 +167,7 @@ const PublicHeader = () => {
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-6">
-            {NAV_LINKS.filter(link => !IN_JOBS_MENU.includes(link.to) && !(link.label === 'Find Jobs' && (user?.role === 'recruiter' || user?.role === 'company'))).map((link) => {
+            {NAV_LINKS.filter(link => !hideInApp(link.to) && !IN_JOBS_MENU.includes(link.to) && !(link.label === 'Find Jobs' && (user?.role === 'recruiter' || user?.role === 'company'))).map((link) => {
               const hasBadge = false; // the "New" tags were removed after launch (5 Nov)
               if (link.label === 'Find Jobs') {
                 return (
@@ -375,7 +376,7 @@ const PublicHeader = () => {
         {/* Mobile Menu */}
         {mobileOpen && (
           <div className="md:hidden bg-white border-t border-slate-100 px-6 py-5 space-y-1 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain">
-            {NAV_LINKS.filter(link => !(link.label === 'Find Jobs' && (user?.role === 'recruiter' || user?.role === 'company'))).map(link => (
+            {NAV_LINKS.filter(link => !hideInApp(link.to) && !(link.label === 'Find Jobs' && (user?.role === 'recruiter' || user?.role === 'company'))).map(link => (
               <Link
                 key={link.to}
                 to={link.to}

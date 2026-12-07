@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail, MessageCircle } from 'lucide-react';
 import BrandLogo from '@/components/common/BrandLogo';
 import { ADDRESS, PHONE, WHATSAPP, EMAIL, SOCIALS } from '@/components/common/brandContact';
+import { hideInApp } from '@/utils/androidApp';
 
 const PLATFORM = [{ to: '/jobs', label: 'Find Jobs' }, { to: '/companies', label: 'Companies' }, { to: '/job-fairs', label: 'Job Fairs' }, { to: '/register', label: 'Post a Job' }, { to: '/plans', label: 'Plans & Pricing' }, { to: '/how-it-works', label: 'How It Works' }, { to: '/contact', label: 'Contact Us' }];
 const ACCOUNT = [{ to: '/login', label: 'Job Seeker Login' }, { to: '/company-login', label: 'Company Login' }, { to: '/register', label: 'Create Account' }];
@@ -69,7 +70,7 @@ const Footer = () => (
             ))}
           </div>
         </div>
-        <div className="lg:col-span-2 lg:col-start-6"><LinkColumn title="Platform" links={PLATFORM} /></div>
+        <div className="lg:col-span-2 lg:col-start-6"><LinkColumn title="Platform" links={PLATFORM.filter((l) => !hideInApp(l.to))} /></div>
         <div className="lg:col-span-2"><LinkColumn title="Account" links={ACCOUNT} /></div>
         <div className="col-span-2 lg:col-span-3">
           <p className="text-xs font-bold text-[#10213D] uppercase tracking-[0.2em] mb-5">Contact</p>
