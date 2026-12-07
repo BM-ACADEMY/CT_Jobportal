@@ -1,4 +1,5 @@
 import React from 'react';
+import axios from 'axios';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home, Briefcase, Building2, FileText, Star, LogOut,
@@ -203,15 +204,25 @@ const GroupLabel = ({ children, action, isCollapsed }) => (
 // at the bottom of the sidebar so they are not mixed with the account pages.
 const SITE_PATHS = ['/jobs', '/companies', '/blog'];
 
-const NavItem = ({ item, active, isCollapsed }) => (
+// Red count shown on an admin menu item when something is waiting there.
+const CountBadge = ({ count, isCollapsed }) => {
+  if (!count) return null;
+  const text = count > 99 ? '99+' : String(count);
+  return isCollapsed
+    ? <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-[#10213D]" aria-hidden="true" />
+    : <span className="ml-auto shrink-0 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" aria-label={`${count} waiting`}>{text}</span>;
+};
+
+const NavItem = ({ item, active, isCollapsed, badge }) => (
   <Link
     to={item.path}
-    title={isCollapsed ? item.label : item.tagline || undefined}
+    title={isCollapsed ? (badge ? `${item.label} (${badge} waiting)` : item.label) : item.tagline || undefined}
     aria-current={active ? 'page' : undefined}
-    className={itemCls(active, isCollapsed)}
+    className={`${itemCls(active, isCollapsed)}${isCollapsed ? ' relative' : ''}`}
   >
     <ItemIcon icon={item.icon} active={active} />
     {!isCollapsed && <span className="flex-1 truncate">{item.label}</span>}
+    <CountBadge count={badge} isCollapsed={isCollapsed} />
     {!isCollapsed && item.external && <ArrowUpRight size={13} className="shrink-0 text-slate-500 group-hover:text-slate-300" aria-hidden="true" />}
   </Link>
 );
@@ -280,6 +291,32 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
   const navigate = useNavigate();
   const role = user?.role || 'jobseeker';
   const profileCompletion = user?.profile?.profileCompletion || 0;
+
+  // Admin only: how many things are waiting, shown as red counts on the menu. Refreshes every minute.
+  const [counts, setCounts] = React.useState(null);
+  React.useEffect(() => {
+    if (role !== 'admin') return undefined;
+    let live = true;
+    const load = () => axios.get(`${import.meta.env.VITE_API_BASE_URL}/admin/menu-counts`)
+      .then((r) => { if (live) setCounts(r.data); })
+      .catch(() => {});
+    load();
+    const timer = setInterval(load, 60000);
+    return () => { live = false; clearInterval(timer); };
+  }, [role]);
+  const badgeFor = (path) => {
+    if (!counts) return 0;
+    const c = counts;
+    return {
+      '/admin/needs-action': c.collegesPending + c.ticketsOpen + c.messagesNew + c.reviewsPending + c.requestsPending + c.jobsFlagged,
+      '/admin/requests': c.requestsPending,
+      '/admin/tickets': c.ticketsOpen,
+      '/admin/messages': c.messagesNew,
+      '/admin/colleges': c.collegesPending,
+      '/admin/reviews': c.reviewsPending,
+      '/admin/jobs': c.jobsFlagged
+    }[path] || 0;
+  };
 
   let coreItems = [...(coreMenus[role] || [])];
 
@@ -401,7 +438,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
                 {startsGroup && <GroupLabel isCollapsed={isCollapsed}>{item.group}</GroupLabel>}
                 {item.children
                   ? <CollapsibleNavItem item={item} location={location} isCollapsed={isCollapsed} />
-                  : <NavItem item={item} active={isActive(item.path)} isCollapsed={isCollapsed} />}
+                  : <NavItem item={item} active={isActive(item.path)} isCollapsed={isCollapsed} badge={role === 'admin' ? badgeFor(item.path) : 0} />}
               </React.Fragment>
             );
           })}

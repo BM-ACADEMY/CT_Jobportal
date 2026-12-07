@@ -139,6 +139,29 @@ const verifyAdminLoginOTP = async (req, res) => {
 
 // @desc    Get counts for dashboard
 // @route   GET /api/admin/dashboard-stats
+// Real counts of things waiting for an admin. A failed count shows 0 rather than breaking the page.
+const countNeedsAction = async () => {
+  const count = (model, filter) => model.countDocuments(filter).catch(() => 0);
+  const [collegesPending, ticketsOpen, messagesNew, reviewsPending, requestsPending, jobsFlagged] = await Promise.all([
+    count(require('../models/College'), { verificationStatus: 'pending', isTest: { $ne: true } }),
+    count(require('../models/Ticket'), { status: { $in: ['open', 'in_progress'] } }),
+    count(require('../models/ContactMessage'), { status: 'new' }),
+    count(Review, { status: 'pending' }),
+    count(require('../models/AdminRequest'), { status: 'pending' }),
+    count(Job, { 'scamFlags.0': { $exists: true }, scamReviewed: { $ne: true }, status: { $ne: 'closed' } })
+  ]);
+  return { collegesPending, ticketsOpen, messagesNew, reviewsPending, requestsPending, jobsFlagged };
+};
+
+// Small, cheap endpoint for the red count badges in the admin menu.
+const getMenuCounts = async (req, res) => {
+  try {
+    res.json(await countNeedsAction());
+  } catch (err) {
+    res.status(500).json({ msg: 'Could not load the menu counts.' });
+  }
+};
+
 const getDashboardStats = async (req, res) => {
   try {
     const userCount = await User.countDocuments();
@@ -247,16 +270,8 @@ const getDashboardStats = async (req, res) => {
     // One plan can appear several times (one row per plan document); show each plan name once
     const subscriptionMerged = mergePlanTotals(subscriptionResult);
 
-    // Real counts of things waiting for an admin. A failed count shows 0 rather than breaking the page.
-    const count = (model, filter) => model.countDocuments(filter).catch(() => 0);
-    const [collegesPending, ticketsOpen, messagesNew, reviewsPending, requestsPending, jobsFlagged] = await Promise.all([
-      count(require('../models/College'), { verificationStatus: 'pending', isTest: { $ne: true } }),
-      count(require('../models/Ticket'), { status: { $in: ['open', 'in_progress'] } }),
-      count(require('../models/ContactMessage'), { status: 'new' }),
-      count(Review, { status: 'pending' }),
-      count(require('../models/AdminRequest'), { status: 'pending' }),
-      count(Job, { 'scamFlags.0': { $exists: true }, scamReviewed: { $ne: true }, status: { $ne: 'closed' } })
-    ]);
+    // Real counts of things waiting for an admin (shared with the sidebar badges).
+    const { collegesPending, ticketsOpen, messagesNew, reviewsPending, requestsPending, jobsFlagged } = await countNeedsAction();
 
     res.json({
       users: userCount,
@@ -733,6 +748,7 @@ const extendSubscription = async (req, res) => {
 };
 
 module.exports = {
+  getMenuCounts,
   loginAdmin,
   getDashboardStats,
   getUsers,
