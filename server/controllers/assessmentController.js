@@ -203,6 +203,19 @@ const saveResult = async (req, res) => {
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
 
+    // A passed test earns a shareable certificate (first pass issues the code; a higher pass upgrades it).
+    try {
+      const { issueExtras } = require('../utils/skillCertificate');
+      const extras = issueExtras({ existing: result, fresh: { passed: result.passed, percentage, difficulty } });
+      if (extras.certificateCode) {
+        result.certificateCode = extras.certificateCode;
+        result.certificate = extras.certificate;
+        await result.save();
+      }
+    } catch (certErr) {
+      console.error('Skill certificate issue error:', certErr.message); // the result itself is already saved
+    }
+
     res.json(result);
   } catch (err) {
     console.error('Save Result Error:', err.message);

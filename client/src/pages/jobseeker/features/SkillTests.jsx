@@ -168,6 +168,7 @@ const SkillTests = () => {
                   <CheckCircle2 size={14} className="text-emerald-500" />
                   <span className="text-xs font-semibold text-slate-800 capitalize">{r.skill}</span>
                   <span className="text-xs font-bold text-emerald-600">{r.percentage}%</span>
+                  {r.certificateCode && <a href={`/skill-certificate/${r.certificateCode}`} className="text-xs font-bold text-indigo-600 underline ml-1">Certificate</a>}
                 </div>
               ))}
             </div>

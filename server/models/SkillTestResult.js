@@ -39,7 +39,15 @@ const skillTestResultSchema = new mongoose.Schema({
   answers: {
     type: mongoose.Schema.Types.Mixed,
     default: {}
-  }
+  },
+  // Certificate for a passed test. The first pass issues the code; a later, higher pass upgrades the stored result.
+  // A failed retake never removes it. Public check: GET /api/certificates/skill/:code
+  certificateCode: { type: String, index: { unique: true, sparse: true } },
+  certificate: {
+    percentage: Number,
+    level: String,
+    issuedAt: Date,
+  },
 }, { timestamps: true });
 
 skillTestResultSchema.index({ user: 1, skill: 1 });
