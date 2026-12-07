@@ -10,6 +10,7 @@ import DashboardLayout from '../layouts/DashboardLayout';
 // Guards
 import { GuestRoute, PrivateRoute } from './ProtectedRoutes';
 import FeatureGate from '../components/subscription/FeatureGate';
+import NoBuyingInApp from '../components/common/NoBuyingInApp';
 
 // Route-level code splitting keeps unrelated pages and heavy feature libraries out
 // of the initial bundle. Keep layouts/guards eager so navigation stays responsive.
@@ -217,7 +218,7 @@ const AppRoutes = () => {
         <Route path="/for-companies" element={<AudienceLanding kind="companies" />} />
         <Route path="/for-recruiters" element={<AudienceLanding kind="recruiters" />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
-        <Route path="/plans" element={<Plans />} />
+        <Route path="/plans" element={<NoBuyingInApp><Plans /></NoBuyingInApp>} />
         <Route path="/terms" element={<TermsAndConditions />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/delete-account" element={<DeleteAccount />} />
@@ -353,7 +354,7 @@ const AppRoutes = () => {
           path="/candidate/subscription"
           element={
             <PrivateRoute roles={['jobseeker']}>
-              <JobSeekerSubscription />
+              <NoBuyingInApp><JobSeekerSubscription /></NoBuyingInApp>
             </PrivateRoute>
           }
         />
@@ -369,7 +370,7 @@ const AppRoutes = () => {
         <Route path="/candidate/skill-tests" element={<PrivateRoute roles={['jobseeker']}><SkillTests /></PrivateRoute>} />
         <Route path="/candidate/ai-resume-review" element={<PrivateRoute roles={['jobseeker']}><AiResumeReview /></PrivateRoute>} />
         <Route path="/candidate/payment-history" element={<PrivateRoute roles={['jobseeker']}><PaymentHistory /></PrivateRoute>} />
-        <Route path="/candidate/pay-per-features" element={<PrivateRoute roles={['jobseeker']}><PayPerFeatures /></PrivateRoute>} />
+        <Route path="/candidate/pay-per-features" element={<PrivateRoute roles={['jobseeker']}><NoBuyingInApp><PayPerFeatures /></NoBuyingInApp></PrivateRoute>} />
 
         <Route
           path="/company/settings"
@@ -399,7 +400,7 @@ const AppRoutes = () => {
           path="/company/subscription"
           element={
             <PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']}>
-              <CompanySubscription />
+              <NoBuyingInApp><CompanySubscription /></NoBuyingInApp>
             </PrivateRoute>
           }
         />
@@ -422,7 +423,7 @@ const AppRoutes = () => {
         <Route path="/company/job-fairs" element={<PrivateRoute roles={['company', 'recruiter']}><SendJobFair /></PrivateRoute>} />
         <Route path="/company/drive-requests" element={<PrivateRoute roles={['company']}><DriveRequests /></PrivateRoute>} />
         <Route path="/company/payment-history" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']}><PaymentHistory /></PrivateRoute>} />
-        <Route path="/company/unlocks" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']}><PayPerFeatures /></PrivateRoute>} />
+        <Route path="/company/unlocks" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']}><NoBuyingInApp><PayPerFeatures /></NoBuyingInApp></PrivateRoute>} />
         <Route
           path="/company/dashboard"
           element={
@@ -454,7 +455,7 @@ const AppRoutes = () => {
         <Route path="/college/reports" element={<PrivateRoute roles={['college']}><CollegeReports /></PrivateRoute>} />
         <Route path="/college/what-you-get" element={<PrivateRoute roles={['college']}><CollegeWhatYouGet /></PrivateRoute>} />
         <Route path="/college/verification" element={<PrivateRoute roles={['college']}><CollegeVerification /></PrivateRoute>} />
-        <Route path="/college/subscription" element={<PrivateRoute roles={['college']}><CompanySubscription /></PrivateRoute>} />
+        <Route path="/college/subscription" element={<PrivateRoute roles={['college']}><NoBuyingInApp><CompanySubscription /></NoBuyingInApp></PrivateRoute>} />
         <Route path="/college/payment-history" element={<PrivateRoute roles={['college']}><PaymentHistory /></PrivateRoute>} />
         <Route path="/college/settings" element={<PrivateRoute roles={['college']}><CollegeSettings /></PrivateRoute>} />
         <Route path="/college/placement-tools" element={<PrivateRoute roles={['college']}><CollegePlacementTools /></PrivateRoute>} />

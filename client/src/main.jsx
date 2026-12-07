@@ -4,7 +4,9 @@ import './index.css'
 import App from './App.jsx'
 import { initPwa } from './utils/pwa'
 import { installUploadLinkGuard } from './utils/signedFiles'
+import { rememberAndroidApp } from './utils/androidApp'
 
+rememberAndroidApp()
 initPwa()
 installUploadLinkGuard()
 

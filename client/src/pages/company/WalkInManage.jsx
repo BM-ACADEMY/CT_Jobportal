@@ -5,6 +5,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { Loader2, QrCode } from 'lucide-react';
 import { API, inr, fmtDate, STATUS_TEXT, DRIVE_STATUS, inputCls } from '../drives/driveUi';
+import { isAndroidApp } from '../../utils/androidApp';
 
 const RESULTS = [['shortlisted', 'Shortlist'], ['selected', 'Select'], ['on_hold', 'Hold'], ['not_selected', 'Reject']];
 
@@ -96,7 +97,8 @@ const ManageDrive = () => {
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-100 p-4 space-y-2">
+      {/* Not in the Android app: no prices or add-on buying there. */}
+      {!isAndroidApp() && <div className="bg-white rounded-2xl border border-slate-100 p-4 space-y-2">
         <h2 className="font-black text-slate-900">Plan and add-ons</h2>
         {quote.lines.map((l) => <p key={l.key} className="text-sm text-slate-700 flex justify-between"><span>{l.label}{l.qty > 1 ? ` x ${l.qty}` : ''}</span><span>{l.base ? inr(l.base) : 'Free'} {l.base ? (l.paid ? '· paid' : '· not paid yet') : ''}</span></p>)}
         <p className="text-sm font-black">Total with GST: {inr(quote.total)}{quote.due.total > 0 ? ` (to pay: ${inr(quote.due.total)})` : ''}</p>
@@ -104,7 +106,7 @@ const ManageDrive = () => {
           <option value="">Add an extra…</option>
           {plans.addons.map((a) => <option key={a.key} value={a.key}>{a.label} · {inr(a.price)}</option>)}
         </select>}
-      </div>
+      </div>}
 
       <div className="bg-white rounded-2xl border border-slate-100 p-4 space-y-2">
         <h2 className="font-black text-slate-900">After the drive</h2>

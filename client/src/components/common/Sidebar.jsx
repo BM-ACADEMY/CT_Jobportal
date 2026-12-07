@@ -13,6 +13,7 @@ import { staffMenuFor } from '../../config/staffPermissions';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ROLE_LABELS, taglineFor } from '../../data/microcopy';
 import { hasFeature } from '../subscription/FeatureGate';
+import { hideInApp, isAndroidApp } from '../../utils/androidApp';
 
 // ─── Core nav (always visible) ───────────────────────────────────────────────
 const coreMenus = {
@@ -319,7 +320,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
     const key = findPermissionKeyForPath(path);
     return key ? !(user.teamPermissions || []).includes(key) : false;
   };
-  coreItems = coreItems.filter(i => !isPermissionBlocked(i.path)).map(i => ({ ...i, tagline: taglineFor(role, i.label) }));
+  coreItems = coreItems.filter(i => !isPermissionBlocked(i.path) && !hideInApp(i.path)).map(i => ({ ...i, tagline: taglineFor(role, i.label) }));
 
   // Delegated team members (not the owner, who already gets the full /company/team management
   // page from coreMenus.company) get a read-only "My Team" roster so they can see who else has
@@ -353,7 +354,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
     org_employee: '/employee/settings'
   }[role] || '/candidate/settings';
   const upgradePath = role === 'jobseeker' ? '/candidate/subscription' : role === 'college' ? '/college/subscription' : '/company/subscription';
-  const showUpgrade = (!user?.subscription || user?.subscription?.price === 0) && premiumItems.some(i => i.featureKey && !hasFeature(user, i.featureKey));
+  const showUpgrade = !isAndroidApp() && (!user?.subscription || user?.subscription?.price === 0) && premiumItems.some(i => i.featureKey && !hasFeature(user, i.featureKey));
   const avatarSrc = user?.avatar ? (user.avatar.startsWith('http') ? user.avatar : `${import.meta.env.VITE_API_DOMAIN}${user.avatar}`) : '/usericon.webp';
 
   return (

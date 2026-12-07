@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { motion } from 'framer-motion';
 import { Zap, ChevronLeft, ChevronRight, IndianRupee } from 'lucide-react';
+import { isAndroidApp } from '../../utils/androidApp';
 
 // role: 'recruiter' | 'company' | 'college' — matches PayPerFeature.role
 const PayPerCarousel = ({ role, title = 'Pay Only For What You Need', subtitle = 'No forced bundles — unlock exactly the features you use.' }) => {
@@ -22,6 +23,7 @@ const PayPerCarousel = ({ role, title = 'Pay Only For What You Need', subtitle =
     trackRef.current?.scrollBy({ left: dir * 320, behavior: 'smooth' });
   };
 
+  if (isAndroidApp()) return null; // no prices or buying in the Android app
   if (!loading && features.length === 0) return null;
 
   return (

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { CalendarDays, Loader2, Users } from 'lucide-react';
 import { API, fmtDate, inr } from './driveUi';
+import { isAndroidApp } from '../../utils/androidApp';
 
 // Short price list for organisers. Prices and limits come from the server's drive settings, so this never drifts from what is charged.
 const featureLines = (p) => [
@@ -21,7 +22,7 @@ const featureLines = (p) => [
 const OrganiserPlans = () => {
   const [plans, setPlans] = useState(null);
   useEffect(() => { axios.get(`${API}/drives/plans`).then((r) => setPlans(r.data)).catch(() => setPlans(null)); }, []);
-  if (!plans) return null;
+  if (!plans || isAndroidApp()) return null; // no prices in the Android app (no buying there)
   return (
     <section className="space-y-3 pt-4">
       <div>

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import PageSOPBanner from '@/components/common/PageSOPBanner';
 import TopCandidatesPanel from '@/components/company/TopCandidatesPanel';
+import { isAndroidApp } from '@/utils/androidApp';
 
 const { Title, Text } = Typography;
 const { confirm } = Modal;
@@ -101,6 +102,7 @@ const MyJobs = () => {
       message.success(`Sponsored for ${res.data.days} days. It shows at the top of the Jobs page with a Sponsored label.`);
       fetchJobs();
     } catch (err) {
+      if (err.response?.data?.code === 'no_sponsor_pack' && isAndroidApp()) { message.info('You have no Sponsored add-on left. Add-ons cannot be bought in this app.'); return; }
       if (err.response?.data?.code === 'no_sponsor_pack') { message.info('Buy a Sponsored add-on first, then come back and sponsor this job.'); navigate('/company/unlocks'); return; }
       message.error(err.response?.data?.msg || 'Could not sponsor this job');
     }

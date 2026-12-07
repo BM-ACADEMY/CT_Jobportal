@@ -4,6 +4,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { CalendarDays, Loader2 } from 'lucide-react';
 import { API, inr, fmtDate, DRIVE_STATUS, inputCls } from '../drives/driveUi';
+import { isAndroidApp } from '../../utils/androidApp';
 
 const blank = { title: '', date: '', venue: { name: '', address: '', city: '', mapUrl: '' }, roles: [{ title: '', vacancies: 1, pay: '' }], slots: [{ label: '10:00 AM - 12:00 PM', capacity: 50 }], documents: '', screeningQuestions: '', description: '', plan: 'free', addons: {} };
 
@@ -73,7 +74,8 @@ const MyDrives = () => {
           <textarea className={`${inputCls} h-24 py-2`} placeholder="Screening questions, one per line (Drive Plus, Pro, or the add-on)" value={f.screeningQuestions} onChange={(e) => setF({ ...f, screeningQuestions: e.target.value })} />
           <textarea className={`${inputCls} h-24 py-2`} placeholder="About the drive (optional)" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
 
-          {plans && (
+          {/* Android app: no paid plans or add-ons (no buying in the app); the drive is sent on the free plan. */}
+          {plans && !isAndroidApp() && (
             <div className="space-y-2">
               <p className="text-xs font-bold text-slate-600">Choose a plan (per drive, GST extra)</p>
               {plans.plans.map((p) => (
