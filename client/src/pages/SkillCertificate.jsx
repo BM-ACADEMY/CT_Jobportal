@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Loader2, Printer, Download, Copy, Linkedin, MessageCircle, Camera } from 'lucide-react';
+// lucide-react 1.x has no brand icons (no Linkedin), so the LinkedIn button uses the share icon.
+import { Loader2, Printer, Download, Copy, Share2, MessageCircle, Camera } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SEOHead from '../components/seo/SEOHead';
 import { TEXT, SKILL_TA, TAMIL_APPROVED } from '../data/certificateText';
@@ -235,7 +236,7 @@ const SkillCertificate = () => {
             <Link to="/free-assessment" className="inline-block mt-3 h-11 leading-[2.75rem] px-6 rounded-xl text-sm font-bold no-underline" style={{ background: GREEN, color: '#fff' }}>Take a free skill test</Link>
           </div>
           <div className="no-print max-w-4xl mx-auto mt-5 flex flex-wrap gap-2 justify-center">
-            <a href={linkedInUrl(cert)} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#0A66C2] text-white border-transparent`}><Linkedin size={16} /> Add to LinkedIn</a>
+            <a href={linkedInUrl(cert)} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#0A66C2] text-white border-transparent`}><Share2 size={16} /> Add to LinkedIn</a>
             <a href={`https://wa.me/?text=${encodeURIComponent(caption(cert, lang))}`} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#25D366] text-white border-transparent`}><MessageCircle size={16} /> Share on WhatsApp</a>
             <button type="button" onClick={() => copy(caption(cert, lang))} className={`${btn} bg-white text-slate-700 border-slate-300`}><Copy size={16} /> Copy post text</button>
             <button type="button" onClick={() => downloadImage(cert, lang)} className={`${btn} bg-white text-slate-700 border-slate-300`}><Download size={16} /> Download picture</button>
