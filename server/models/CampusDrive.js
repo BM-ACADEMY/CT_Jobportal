@@ -18,6 +18,8 @@ const campusDriveSchema = new mongoose.Schema({
     lowercase: true,
     trim: true
   },
+  // Earlier links for this drive (the long random ones). They keep working after the code is made friendly.
+  oldCodes: { type: [String], default: [], index: true },
   batchYear: {
     type: Number,
     required: true

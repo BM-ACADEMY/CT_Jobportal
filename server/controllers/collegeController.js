@@ -378,6 +378,24 @@ const normalizeCompanies = (companies, existingCompanies = []) => {
     });
 };
 
+// Readable drive link code. Falls back to a short random suffix if many clashes.
+const slugPart = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+const makeFriendlyDriveCode = async (college, batchYear) => {
+  const base = `${slugPart(college.code) || slugPart(college.name) || 'campus'}-${batchYear}`;
+  for (let n = 1; n <= 20; n += 1) {
+    const candidate = n === 1 ? base : `${base}-${n}`;
+    const taken = await CampusDrive.exists({ $or: [{ driveCode: candidate }, { oldCodes: candidate }] });
+    if (!taken) return candidate;
+  }
+  return `${base}-${crypto.randomBytes(3).toString('hex')}`;
+};
+
+// Finds a drive by its current code or any earlier link (so printed QR codes keep working).
+const findDriveByCode = (raw, extra = {}) => {
+  const code = String(raw || '').trim().toLowerCase();
+  return CampusDrive.findOne({ $or: [{ driveCode: code }, { oldCodes: code }], ...extra });
+};
+
 // @route   POST /api/college/drives
 const createDrive = async (req, res) => {
   try {
@@ -389,8 +407,8 @@ const createDrive = async (req, res) => {
       return res.status(400).json({ msg: `${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} required` });
     }
 
-    // Generate URL-safe drive code
-    const driveCode = `${college.code || 'CAMP'}-${batchYear}-${crypto.randomBytes(3).toString('hex')}`.toLowerCase();
+    // Friendly, readable code: college code (or name) + batch year, e.g. pec-2026. A clash gets -2, -3 ...
+    const driveCode = await makeFriendlyDriveCode(college, batchYear);
     const registrationUrl = `${FRONTEND_URL}/campus/${driveCode}`;
 
     // Generate QR code as data URL
@@ -429,6 +447,7 @@ const createDrive = async (req, res) => {
 // @route   GET /api/college/drives
 const getDrives = async (req, res) => {
   try {
+    res.set('Cache-Control', 'no-store');
     const college = await getCollegeForTPO(req.user.id);
     const drives = await CampusDrive.find({ college: college._id }).sort({ createdAt: -1 });
 
@@ -1688,7 +1707,7 @@ const getVerificationQueue = async (req, res) => {
 // @route   GET /api/college/public/drive/:driveCode
 const getPublicDrive = async (req, res) => {
   try {
-    const drive = await CampusDrive.findOne({ driveCode: req.params.driveCode, isActive: true })
+    const drive = await findDriveByCode(req.params.driveCode, { isActive: true })
       .populate('college', 'name code logo location departments verificationStatus');
 
     if (!drive) return res.status(404).json({ msg: 'Drive not found or inactive' });
@@ -1833,7 +1852,7 @@ const cleanText = (value, max) => (typeof value === 'string' ? value.trim().slic
 // UTM parameters and the drive are stored on the student record for campaign attribution.
 const publicRegister = async (req, res) => {
   try {
-    const drive = await CampusDrive.findOne({ driveCode: String(req.params.driveCode || ''), isActive: true })
+    const drive = await findDriveByCode(req.params.driveCode, { isActive: true })
       .populate('college');
     if (!drive) return res.status(404).json({ msg: 'Drive not found or inactive' });
     if (drive.college?.verificationStatus !== 'verified') {

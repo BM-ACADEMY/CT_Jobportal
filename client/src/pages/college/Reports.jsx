@@ -255,9 +255,9 @@ const CollegeReports = () => {
     <div className="space-y-8 max-w-5xl animate-in fade-in slide-in-from-bottom-4 duration-700">
       <PageSOPBanner pageKey="collegeReports" />
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-lg font-semibold text-slate-900 tracking-tight flex items-center gap-2">
-            <FileText size={18} className="text-[#39c884]" /> Placement Reports & Principal Passkey
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg font-semibold text-slate-900 tracking-tight flex items-start gap-2 leading-snug">
+            <FileText size={18} className="text-[#39c884] shrink-0 mt-0.5" /> <span className="min-w-0 break-words">Placement Reports & Principal Passkey</span>
           </h1>
           <p className="text-xs text-slate-500 font-medium mt-1">
             Generate executive summaries for your College Principal and Management.
