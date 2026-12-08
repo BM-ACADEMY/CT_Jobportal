@@ -28,6 +28,8 @@ import LogoStrips from '@/components/home/LogoStrips';
 import HireCta from '@/components/home/HireCta';
 import { popularTerms, MIN_POPULAR_TERMS } from '@/utils/popularSearches';
 import { trackEvent } from '@/utils/analytics';
+import { postJobPath } from '@/utils/postJob';
+import { useAuth } from '@/context/AuthContext';
 
 // A number below this is not worth showing on a public page.
 const MIN_STAT = 10;
@@ -73,6 +75,8 @@ const HomeGuest = () => {
   const [platformStats, setPlatformStats] = useState(null);
   const [skillTestCount, setSkillTestCount] = useState(0);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const postJobTo = postJobPath(user);
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -238,6 +242,16 @@ const HomeGuest = () => {
                 >
                   <BadgeCheck size={16} /> Take a free skill test
                 </Link>
+                {/* Companies: a clear way in, without scrolling (visitors go to /for-companies) */}
+                {postJobTo && (
+                  <Link
+                    to={postJobTo}
+                    onClick={() => trackEvent('post_job_click', { place: 'home_hero' })}
+                    className="inline-flex w-full sm:w-fit items-center justify-center gap-2 h-11 px-6 rounded-xl border-2 border-[#138060] bg-white text-[#138060] text-sm font-bold hover:bg-emerald-50 transition-colors"
+                  >
+                    <Briefcase size={16} /> Hiring? Post a job
+                  </Link>
+                )}
                 <div className="flex flex-wrap items-center gap-2 text-xs" aria-label="Choose how you want to use Velaivaaipu">
                   {[
                     { label: "I'm looking for a job", to: '/jobs', audience: 'job_seeker' },
