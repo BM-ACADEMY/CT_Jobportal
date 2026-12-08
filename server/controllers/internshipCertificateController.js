@@ -9,7 +9,26 @@ const load = async (query) => {
     .populate({ path: 'job', select: 'title jobType company', populate: { path: 'company', select: 'name' } })
     .lean();
   if (!app || !app.job || app.job.jobType !== 'Internship') return null;
-  return buildCertificate({ application: app, applicant: app.applicant, job: app.job, company: app.job.company });
+  const cert = buildCertificate({ application: app, applicant: app.applicant, job: app.job, company: app.job.company, college: await loadCollege(app.applicant?._id) });
+  if (!cert) return null;
+  // QR to the public check page, so a printed copy can be verified by scanning.
+  try {
+    const base = process.env.FRONTEND_URL || '';
+    cert.qr = await require('qrcode').toDataURL(`${base}/certificate/${cert.code}`, { width: 240, margin: 1 });
+  } catch (err) { console.error('Certificate QR error:', err.message); }
+  return cert;
+};
+
+// The student's college record (if they belong to a partner college). Never throws: a certificate still works without it.
+const loadCollege = async (userId) => {
+  if (!userId) return null;
+  try {
+    const CollegeStudent = require('../models/CollegeStudent');
+    const cs = await CollegeStudent.findOne({ user: userId }).select('college department batchYear')
+      .populate('college', 'name university logo logoApproved').sort({ createdAt: -1 }).lean();
+    if (!cs?.college) return null;
+    return { ...cs.college, department: cs.department, batchYear: cs.batchYear };
+  } catch (err) { console.error('Certificate college error:', err.message); return null; }
 };
 
 // GET /api/certificates/verify/:code  (public). Only the certificate's own facts; 404 for anything else.
