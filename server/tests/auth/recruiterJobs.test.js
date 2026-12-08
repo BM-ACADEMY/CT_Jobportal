@@ -78,6 +78,10 @@ test('certificate says only what the data says; not issued until completed with 
   const base = { certificateCode: 'VV-ABCDEFGHJK', status: 'completed', completedAt: new Date('2026-11-10'), createdAt: new Date('2026-08-01') };
   const c = buildCertificate({ application: base, applicant: { name: 'Asha' }, job: { title: 'Web Intern' }, company: { name: 'Acme' } });
   assert.deepEqual(c, { code: 'VV-ABCDEFGHJK', name: 'Asha', company: 'Acme', role: 'Web Intern', appliedOn: '2026-08-01', completedOn: '2026-11-10' });
+  const withCollege = buildCertificate({ application: base, applicant: { name: 'Asha' }, job: { title: 'Web Intern' }, company: { name: 'Acme' },
+    college: { name: 'PEC', logo: '/l.png', logoApproved: false, department: 'CSE', batchYear: 2026 } });
+  assert.deepEqual(withCollege.college, { name: 'PEC', university: '', logo: '', department: 'CSE', batchYear: 2026 }); // logo hidden until approved
+  assert.equal(buildCertificate({ application: base, applicant: {}, job: {}, company: {}, college: { name: 'PEC', logo: '/l.png', logoApproved: true } }).college.logo, '/l.png');
   assert.equal(buildCertificate({ application: { ...base, status: 'accepted' }, applicant: {}, job: {}, company: {} }), null);
   assert.equal(buildCertificate({ application: { ...base, certificateCode: null }, applicant: {}, job: {}, company: {} }), null);
 });

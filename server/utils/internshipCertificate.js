@@ -40,9 +40,9 @@ const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const asDate = (d) => (d && !Number.isNaN(new Date(d).getTime()) ? new Date(d).toISOString().slice(0, 10) : null);
 
 // The only things a certificate says. Anything missing is left out rather than guessed.
-const buildCertificate = ({ application, applicant, job, company }) => {
+const buildCertificate = ({ application, applicant, job, company, college }) => {
   if (!application?.certificateCode || application.status !== 'completed' || !application.completedAt) return null;
-  return {
+  const cert = {
     code: application.certificateCode,
     name: applicant?.name || '',
     company: company?.name || '',
@@ -50,6 +50,18 @@ const buildCertificate = ({ application, applicant, job, company }) => {
     appliedOn: asDate(application.createdAt),
     completedOn: asDate(application.completedAt),
   };
+  // Only for a student of a partner college: name, department and batch from the college's own record.
+  // The logo is shown only when an admin approved it (logoApproved), same rule as the partner colleges strip.
+  if (college?.name) {
+    cert.college = {
+      name: college.name,
+      university: college.university || '',
+      logo: college.logoApproved && college.logo ? college.logo : '',
+      department: college.department || '',
+      batchYear: college.batchYear || null,
+    };
+  }
+  return cert;
 };
 
 module.exports = { RESPONSE_STATUSES, generateCertificateCode, isValidCode, statusUpdateExtras, buildCertificate, esc };
