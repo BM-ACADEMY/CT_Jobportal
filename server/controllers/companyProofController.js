@@ -60,7 +60,7 @@ const submitProof = async (req, res) => {
       proofType: checked.proofType, proofValue: checked.proofValue,
       proofFile: file ? `/uploads/${file.filename}` : '',
     });
-    try { require('../utils/proofAgent').reviewAndSave(request._id).catch(() => {}); } catch { /* the agent is optional */ }
+    try { require('../utils/agentGuard').guard('verify', () => require('../utils/proofAgent').reviewAndSave(request._id)).catch(() => {}); } catch { /* the agent is optional */ }
     res.status(201).json({ msg: 'Thanks. Our team will check your proof, usually within one working day.', requestId: request._id });
   } catch (err) {
     dropFile(file);

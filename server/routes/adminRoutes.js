@@ -112,6 +112,11 @@ router.delete('/staff/:id', removeStaff);
 router.get('/dashboard-stats', getDashboardStats);
 router.get('/recommendations/summary', require('../controllers/recommendationController').getSummary);
 
+// AI agents panel: status, pause/resume, monthly AI limit
+router.get('/agents', require('../controllers/agentsController').overview);
+router.put('/agents/budget', require('../controllers/agentsController').setBudget);
+router.put('/agents/:key/paused', require('../controllers/agentsController').setPaused);
+
 // Admin Settings
 router.put('/profile', updateAdminProfile);
 router.patch('/change-password', changeAdminPassword);
