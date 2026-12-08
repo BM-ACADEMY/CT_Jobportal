@@ -826,4 +826,7 @@ module.exports = {
   socialAuthCallback,
   socialExchange,
   completeSocialProfile,
+  generateToken,
+  ensureFreePlan,
+  recordLogin,
 };
