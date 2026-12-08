@@ -17,6 +17,7 @@ const GovtNotices = () => {
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [adding, setAdding] = useState(false);
+  const [showNoise, setShowNoise] = useState(false);
 
   const load = async () => {
     try { const r = await axios.get(`${API}/admin/govt-notices`); setData(r.data); }
@@ -37,11 +38,18 @@ const GovtNotices = () => {
   const post = async (n) => {
     await mark(n, 'posted');
     const q = new URLSearchParams({ title: n.title, url: n.url, source: n.source?.name || 'Government notice' });
+    const d = n.draft || {};
+    const text = [d.aiSummary || d.summary, d.lastDate && !String(d.aiSummary || d.summary || '').includes(d.lastDate) ? `Last date: ${d.lastDate}` : ''].filter(Boolean).join(' ');
+    if (text) q.set('desc', text.slice(0, 600));
+    if (d.vacancies) q.set('vac', String(d.vacancies));
     navigate(`/admin/web-jobs?${q.toString()}`);
   };
 
   if (loading) return <div className="p-8"><Loader2 className="animate-spin" /></div>;
-  const fresh = data.notices.filter((n) => n.status === 'new');
+  const isNoise = (n) => ['result', 'schedule', 'login', 'old'].includes(n.kind);
+  const allFresh = data.notices.filter((n) => n.status === 'new');
+  const noise = allFresh.filter(isNoise);
+  const fresh = showNoise ? allFresh : allFresh.filter((n) => !isNoise(n));
   const rest = data.notices.filter((n) => n.status !== 'new');
 
   return (
@@ -59,12 +67,14 @@ const GovtNotices = () => {
 
       <section className="bg-white border border-slate-100 rounded-2xl shadow-sm p-5" data-testid="govt-new">
         <h2 className="text-lg font-bold text-slate-900 mt-0">New notices ({fresh.length})</h2>
+        {noise.length > 0 && <button type="button" onClick={() => setShowNoise((v) => !v)} className="text-xs font-bold text-emerald-700 underline mb-2">{showNoise ? 'Hide' : 'Show'} {noise.length} results, schedules and old notices</button>}
         {fresh.length === 0 ? <p className="text-slate-500 text-sm m-0">Nothing new. The next check is tomorrow morning. Notices already on a page when you add it are not shown.</p> : (
           <ul className="list-none p-0 m-0 divide-y divide-slate-50">
             {fresh.map((n) => (
               <li key={n._id} className="py-3 grid gap-2">
                 <p className="m-0 font-semibold text-slate-900">{n.title}</p>
-                <p className="m-0 text-xs text-slate-400">{n.source?.name} · found {when(n.createdAt)}</p>
+                <p className="m-0 text-xs text-slate-400">{n.source?.name} · found {when(n.createdAt)}{n.kind && n.kind !== 'other' && n.kind !== 'recruitment' ? ` · ${n.kind === 'old' ? 'old notice' : n.kind}` : ''}</p>
+                {n.draft && (n.draft.aiSummary || n.draft.summary) ? <p className="m-0 text-xs text-emerald-800 bg-emerald-50 rounded-lg px-3 py-2">Draft: {n.draft.aiSummary || n.draft.summary}</p> : null}
                 <div className="flex flex-wrap gap-2">
                   <a href={n.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 h-8 px-3 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 no-underline"><ExternalLink size={13} /> Open notice</a>
                   <button type="button" onClick={() => post(n)} className="h-8 px-3 rounded-lg bg-emerald-600 text-white text-xs font-bold">Post as job</button>
