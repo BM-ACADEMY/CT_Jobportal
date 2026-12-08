@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { formatPay } from '../../data/jobFacets';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { MapPin, IndianRupee, Briefcase, Loader2, ArrowRight } from 'lucide-react';
@@ -9,12 +10,7 @@ const EASE = [0.22, 1, 0.36, 1];
 // Start as soon as a little of the target is on screen, so nothing feels late.
 const VIEW = { once: true, amount: 0.15 };
 
-const formatSalary = (salary) => {
-  if (!salary || salary.isRangeHidden) return 'Salary not disclosed';
-  if (salary.min && salary.max) return `₹${(salary.min / 100000).toFixed(1)}–${(salary.max / 100000).toFixed(1)} LPA`;
-  if (salary.min) return `₹${(salary.min / 100000).toFixed(1)}+ LPA`;
-  return 'Competitive salary';
-};
+const formatSalary = (salary) => (salary && !salary.isRangeHidden && (salary.min || salary.max) ? formatPay(salary) : salary?.isRangeHidden ? 'Salary not disclosed' : 'Competitive salary');
 
 const formatExperience = (exp) => {
   if (!exp || (!exp.min && !exp.max)) return 'Freshers welcome';

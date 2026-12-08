@@ -113,6 +113,8 @@ const RegisterPage = () => {
   const requestedRole = searchParams.get('role');
   const [selectedRole, setSelectedRole] = useState(['jobseeker', 'recruiter', 'company', 'college'].includes(requestedRole) ? requestedRole : 'jobseeker');
   const [loading, setLoading] = useState(false);
+  // The phone box keeps its own text; the form gets the digits. Feeding the box from form state made fast typing drop or reorder digits.
+  const [phoneText, setPhoneText] = useState('91');
   const [resending, setResending] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
@@ -338,8 +340,9 @@ const RegisterPage = () => {
                         <PhoneInput
                           country={'in'}
                           disableCountryGuess
-                          value={form.watch('countryCode').replace('+', '') + field.value}
+                          value={phoneText}
                           onChange={(phone, country) => {
+                            setPhoneText(phone);
                             if (country && country.dialCode) {
                               form.setValue('countryCode', '+' + country.dialCode, { shouldValidate: true });
                               const rawNumber = phone.slice(country.dialCode.length);

@@ -521,12 +521,12 @@ const PostJob = () => {
                             <Row gutter={16}>
                                 <Col xs={12}>
                                     <Form.Item label={watchedPayUnit === 'year' ? 'Min Salary (LPA)' : 'Min pay (₹)'} name="minSalary">
-                                        <InputNumber min={0} step={watchedPayUnit === 'year' ? 0.1 : 50} className="w-full" size="large" disabled={isRangeHidden} placeholder={watchedPayUnit === 'year' ? 'e.g. 3.5' : watchedPayUnit === 'month' ? 'e.g. 15000' : watchedPayUnit === 'day' ? 'e.g. 600' : 'e.g. 150'} />
+                                        <InputNumber min={0} max={watchedPayUnit === 'year' ? 500 : undefined} step={watchedPayUnit === 'year' ? 0.1 : 50} className="w-full" size="large" disabled={isRangeHidden} placeholder={watchedPayUnit === 'year' ? 'e.g. 3.5' : watchedPayUnit === 'month' ? 'e.g. 15000' : watchedPayUnit === 'day' ? 'e.g. 600' : 'e.g. 150'} />
                                     </Form.Item>
                                 </Col>
                                 <Col xs={12}>
                                     <Form.Item label={watchedPayUnit === 'year' ? 'Max Salary (LPA)' : 'Max pay (₹)'} name="maxSalary">
-                                        <InputNumber min={0} step={watchedPayUnit === 'year' ? 0.1 : 50} className="w-full" size="large" disabled={isRangeHidden} placeholder={watchedPayUnit === 'year' ? 'e.g. 6.0' : watchedPayUnit === 'month' ? 'e.g. 25000' : watchedPayUnit === 'day' ? 'e.g. 900' : 'e.g. 250'} />
+                                        <InputNumber min={0} max={watchedPayUnit === 'year' ? 500 : undefined} step={watchedPayUnit === 'year' ? 0.1 : 50} className="w-full" size="large" disabled={isRangeHidden} placeholder={watchedPayUnit === 'year' ? 'e.g. 6.0' : watchedPayUnit === 'month' ? 'e.g. 25000' : watchedPayUnit === 'day' ? 'e.g. 900' : 'e.g. 250'} />
                                     </Form.Item>
                                 </Col>
                             </Row>
