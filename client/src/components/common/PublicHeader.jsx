@@ -16,6 +16,8 @@ import { useSocket } from '../../context/SocketContext';
 import MotionIcon from '@/components/home/MotionIcon';
 import BrandLogo from './BrandLogo';
 import { hideInApp } from '../../utils/androidApp';
+import { postJobPath } from '../../utils/postJob';
+import { trackEvent } from '../../utils/analytics';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', icon: Home },
@@ -36,6 +38,7 @@ const IN_JOBS_MENU = ['/internships', '/drives', '/job-fairs'];
 
 const PublicHeader = () => {
   const { user, logout } = useAuth();
+  const postJobTo = postJobPath(user);
   const socket = useSocket();
   const navigate = useNavigate();
   const location = useLocation();
@@ -204,6 +207,15 @@ const PublicHeader = () => {
 
           {/* Right Actions */}
           <div className="flex items-center gap-4">
+            {postJobTo && (
+              <Link
+                to={postJobTo}
+                onClick={() => trackEvent('post_job_click', { place: 'header' })}
+                className="hidden md:inline-flex items-center gap-1.5 h-10 px-4 rounded-full border-2 border-[#138060] text-[#138060] text-sm font-bold whitespace-nowrap hover:bg-emerald-50 transition-colors"
+              >
+                <Briefcase size={15} /> Post a job
+              </Link>
+            )}
             {user ? (
               <>
                 {/* Notification Bell Dropdown */}
@@ -391,6 +403,16 @@ const PublicHeader = () => {
                 {link.label}
               </Link>
             ))}
+
+            {postJobTo && (
+              <Link
+                to={postJobTo}
+                onClick={() => { setMobileOpen(false); trackEvent('post_job_click', { place: 'mobile_menu' }); }}
+                className="flex items-center gap-3 px-4 py-3 mt-2 rounded-xl text-sm font-bold border-2 border-[#138060] text-[#138060] hover:bg-emerald-50"
+              >
+                <Briefcase size={18} /> Post a job
+              </Link>
+            )}
 
             {!user && (
               <div className="flex flex-col gap-3 pt-4 border-t border-slate-100 mt-4">
