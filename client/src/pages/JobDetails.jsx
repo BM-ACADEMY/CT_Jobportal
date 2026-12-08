@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatPay } from '../data/jobFacets';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { motion } from 'framer-motion';
@@ -22,14 +23,7 @@ import Footer from '@/components/home/Footer';
 
 const EASE = [0.22, 1, 0.36, 1];
 
-const formatSalary = (salary) => {
-  if (!salary || salary.isRangeHidden) return "Not Disclosed";
-  if (salary.min && salary.max) {
-    return `₹${(salary.min / 100000).toFixed(1)}-${(salary.max / 100000).toFixed(1)} LPA`;
-  }
-  if (salary.min) return `₹${(salary.min / 100000).toFixed(1)}+ LPA`;
-  return "Competitive";
-};
+const formatSalary = (salary) => (!salary || salary.isRangeHidden ? 'Not Disclosed' : formatPay(salary));
 
 const formatExperience = (exp) => {
   if (!exp || (exp.min == null && exp.max == null)) return 'Not specified';

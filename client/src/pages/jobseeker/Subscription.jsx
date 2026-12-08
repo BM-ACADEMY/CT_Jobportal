@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import PaymentTrust from '@/components/subscription/PaymentTrust';
 import axios from 'axios';
 import { toast } from 'sonner';
+import { loadRazorpay } from '../../utils/loadRazorpay';
 import { useAuth } from '@/context/AuthContext';
 import {
   ShieldCheck, Zap, Briefcase, Users, Star, CheckCircle2,
@@ -197,7 +198,8 @@ const SubscriptionPage = () => {
         theme: { color: '#10b981' },
       };
 
-      const rzp = new window.Razorpay(options);
+      if (!(await loadRazorpay())) { toast.error('Could not load the payment window. Check your internet and try again.'); return; }
+const rzp = new window.Razorpay(options);
       rzp.open();
       checkoutOpened = true;
     } catch (err) {
