@@ -170,7 +170,14 @@ Must work before college and company recurring plans (`RECURRING_PLANS_ENABLED=t
 - [ ] Spike alerts to Kamar; Monday advisor note emailed.
 
 ## Version 3
-- [ ] Play Store app (a wrapper of the installable website), then a native app only if the numbers justify it.
+- [ ] Android app on Google Play (a wrapper of the installable website). Brought forward by Kamar on 6 Dec 2026.
+  - Done 6 Dec: Android wrapper built and the cloud build passed (PR #82); Play listing text and assetlinks template are in `android/`.
+  - Kamar: tell Claude the Play Console account type (Organisation or Personal) and the date it was created; install the test APK from the GitHub Actions run (artifact `velaivaaipu-android`) and test on a phone: Razorpay payment, Google and LinkedIn login return, resume upload from camera.
+  - Sneha: merge PR #82; create the app in the Play Console; put `assetlinks.json` (template in `android/`) on velaivaaipu.in with the Play signing SHA-256; add the upload-key secrets in GitHub; upload the release bundle to the closed test (Personal account) or production (Organisation).
+  - Dates: Personal account created after 13 Nov 2023 needs 12+ testers opted in for 14 days in a row before the production request, so live about 2.5 weeks after the closed test starts. Organisation account has no closed test; live about 1 week after submit. Exact dates once the account type is known.
+  - Claude cannot sign in to the Play Console.
+- [ ] iPhone: use Add to Home Screen for now. Apple App Store app (needs a Mac, Apple Developer account about $99 a year, and real app features beyond the website) to be decided on Mon 4 Jan 2027 after looking at Android install numbers.
+- [ ] A native app only if the numbers justify it.
 
 ## Rules that stay
 Never push to main without review. Do not enter or print passwords, keys or tokens. Do not touch `.env` values. Do not change plan prices, GST (18%) or the Razorpay setup. Do not loosen any admin check without a test.
