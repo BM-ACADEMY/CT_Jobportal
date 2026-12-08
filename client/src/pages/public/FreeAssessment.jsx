@@ -94,8 +94,8 @@ const FreeAssessment = () => {
 
       if (user?.role === 'jobseeker') {
         try {
-          await axios.post(`${API}/skill-tests/save`, { resultToken: result.resultToken, answers });
-          navigate('/candidate/skill-tests');
+          const saved = await axios.post(`${API}/skill-tests/save`, { resultToken: result.resultToken, answers });
+          navigate(saved.data?.passed && saved.data?.certificateCode ? `/skill-certificate/${saved.data.certificateCode}` : '/candidate/skill-tests');
         } catch (err) {
           if (err.response?.data?.code === 'PHONE_REQUIRED') {
             // Keep the answers on screen and ask for the number first.
@@ -277,8 +277,8 @@ const FreeAssessment = () => {
     if (!/^(\+?91|0)?[6-9]\d{9}$/.test(leadPhone.replace(/[\s-]/g, ''))) return toast.error('Please enter a valid 10-digit mobile number.');
     setSavingPhone(true);
     try {
-      await axios.post(`${API}/skill-tests/save`, { resultToken, answers: answersForSave || answers, phone: leadPhone });
-      navigate('/candidate/skill-tests');
+      const saved = await axios.post(`${API}/skill-tests/save`, { resultToken, answers: answersForSave || answers, phone: leadPhone });
+      navigate(saved.data?.passed && saved.data?.certificateCode ? `/skill-certificate/${saved.data.certificateCode}` : '/candidate/skill-tests');
     } catch (err) {
       toast.error(err.response?.data?.msg || 'Could not save. Please try again.');
     } finally { setSavingPhone(false); }
