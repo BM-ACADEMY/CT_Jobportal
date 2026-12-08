@@ -454,7 +454,7 @@ router.post('/contact', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 
     `;
 
     const emailSent = await sendEmail({
-      email: 'hello@velaivaaipu.in, abmvelaivaaipu@gmail.com, admin@bmtechx.in',
+      email: 'hello@velaivaaipu.in',
       subject: emailSubject,
       html: emailHtml
     });
