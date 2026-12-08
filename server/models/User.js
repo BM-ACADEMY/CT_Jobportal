@@ -328,6 +328,7 @@ const userSchema = new mongoose.Schema({
   lastLoginAt: {
     type: Date
   },
+  successNudgeAt: { type: Date, default: null }, // subscriber success agent: last in-app nudge to this paying customer (one per 7 days)
   // Set when the person deletes their own account; personal data is removed, the row stays for records.
   isDeleted: { type: Boolean, default: false, index: true },
   deletedAt: { type: Date, default: null },
