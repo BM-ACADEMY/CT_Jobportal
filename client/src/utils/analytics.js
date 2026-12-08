@@ -1,7 +1,10 @@
 // GA4 + Meta Pixel, loaded only when the IDs are configured (VITE_GA_MEASUREMENT_ID, VITE_META_PIXEL_ID).
 // Every function is safe to call when tracking is off, blocked by an ad-blocker, or storage is unavailable.
 const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID;
-const PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID;
+// One or more Meta pixel IDs, separated by commas (e.g. the current pixel and the old one the ads use).
+// Every event goes to all of them.
+const PIXEL_IDS = String(import.meta.env.VITE_META_PIXEL_ID || '').split(',').map((s) => s.trim()).filter((s) => /^\d+$/.test(s));
+const PIXEL_ID = PIXEL_IDS.length > 0;
 
 let initialised = false;
 
@@ -28,7 +31,7 @@ export const initAnalytics = () => {
     /* eslint-disable */
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     /* eslint-enable */
-    window.fbq('init', PIXEL_ID);
+    PIXEL_IDS.forEach((id) => window.fbq('init', id));
   }
 };
 
