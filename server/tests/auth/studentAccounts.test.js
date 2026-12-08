@@ -23,7 +23,8 @@ test('the CSV import no longer derives a password from the phone or roll number'
 test('the unsafe legacy skill-test routes are gone', () => {
   const router = require('../../routes/skillTestRoutes');
   const paths = router.stack.filter((l) => l.route).map((l) => `${Object.keys(l.route.methods)[0]} ${l.route.path}`);
-  assert.deepEqual(paths.sort(), ['get /categories', 'get /my-results', 'post /save']);
+  // put /certificate-photo (PR #85): signed-in job seeker turns "show my photo" on or off for their own certificate.
+  assert.deepEqual(paths.sort(), ['get /categories', 'get /my-results', 'post /save', 'put /certificate-photo']);
 });
 
 test('the CSV import matches an existing account by email only, never by phone', () => {
