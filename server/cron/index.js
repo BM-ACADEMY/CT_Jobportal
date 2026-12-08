@@ -11,6 +11,7 @@ const { runWhatsAppJobAlerts } = require('./whatsappJobAlerts');
 const runWeeklyAdvisor = require('./advisorWeekly');
 const runSpikeAlerts = require('./spikeAlerts');
 const { runFreeCollegeSummaries } = require('./freeCollegeSummary');
+const { runMorningBrief } = require('./morningBrief');
 const { runAutoAssignAndReminders, runDailyDigest, runPaymentAlerts, runCollegeRoleReminders, runCollegeLimitNudges } = require('./adminFollowUp');
 const { isPrincipalReportEnabled, runMonthlyPrincipalReports } = require('../utils/collegeTools');
 
@@ -52,6 +53,9 @@ const startCronJobs = () => {
 
   // WhatsApp job alerts (opted-in people only), Tuesday and Friday 11:00 India time. Off unless WHATSAPP_JOB_ALERTS_ENABLED=true and the Meta template is approved.
   cron.schedule('0 11 * * 2,5', () => runWhatsAppJobAlerts().catch((e) => console.error('WhatsApp alerts failed:', e.message)), { timezone: 'Asia/Kolkata' });
+
+  // Morning brief to the Super Admin, 09:15 India time. Off unless MORNING_BRIEF_ENABLED=true.
+  cron.schedule('15 9 * * *', () => runMorningBrief(), { timezone: 'Asia/Kolkata' });
 
   // Government jobs watcher: once a day at 08:00 India time (off with GOVT_WATCH_ENABLED=false; does nothing until a source page is added).
   cron.schedule('0 8 * * *', () => runGovtWatch().catch((e) => console.error('Govt watch failed:', e.message)), { timezone: 'Asia/Kolkata' });
