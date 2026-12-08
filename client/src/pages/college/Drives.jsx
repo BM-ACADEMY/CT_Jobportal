@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import PageSOPBanner from '@/components/common/PageSOPBanner';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
@@ -68,12 +68,15 @@ const Drives = () => {
 
   useEffect(() => { fetchDrives(); }, []);
 
+  // Only the newest request may update the list, so a slow older answer cannot overwrite a newer one.
+  const fetchSeq = useRef(0);
   const fetchDrives = async () => {
+    const seq = ++fetchSeq.current;
     try {
-      const res = await axios.get(`${API}/college/drives`, { headers: { Authorization: `Bearer ${token}` } });
-      setDrives(res.data);
-    } catch { toast.error('Failed to load drives'); }
-    finally { setLoading(false); }
+      const res = await axios.get(`${API}/college/drives`, { headers: { Authorization: `Bearer ${token}` }, params: { _: Date.now() } });
+      if (seq === fetchSeq.current && Array.isArray(res.data)) setDrives(res.data);
+    } catch { if (seq === fetchSeq.current) toast.error('Failed to load drives'); }
+    finally { if (seq === fetchSeq.current) setLoading(false); }
   };
 
   const openCreate = () => {
@@ -149,7 +152,9 @@ const Drives = () => {
         await axios.put(`${API}/college/drives/${editingDrive._id}`, payload, { headers: { Authorization: `Bearer ${token}` } });
         toast.success('Drive updated!');
       } else {
-        await axios.post(`${API}/college/drives`, payload, { headers: { Authorization: `Bearer ${token}` } });
+        const created = await axios.post(`${API}/college/drives`, payload, { headers: { Authorization: `Bearer ${token}` } });
+        // Show the new drive at once; the refresh below then replaces it with the full list.
+        if (created.data?._id) setDrives((prev) => [{ ...created.data, studentCount: 0 }, ...prev.filter((d) => d._id !== created.data._id)]);
         toast.success('Drive created!');
       }
       setShowCreate(false);
@@ -394,7 +399,7 @@ const Drives = () => {
   };
 
   const messageCompanyContact = (conversationId) => {
-    navigate('/company/messages', { state: { conversationId } });
+    navigate('/college/messages', { state: { conversationId } });
   };
 
   const [exportingStudents, setExportingStudents] = useState(false);

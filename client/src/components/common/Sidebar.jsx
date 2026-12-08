@@ -168,7 +168,7 @@ const premiumMenus = {
     { icon: CalendarDays, label: 'Send a Job Fair', path: '/company/job-fairs' },
   ],
   college: [
-    { icon: MessageCircle, label: 'Messages',      path: '/company/messages' },
+    { icon: MessageCircle, label: 'Messages',      path: '/college/messages' },
   ],
   org_employee: [
     { icon: Layers,    label: 'Hiring Pipeline',   path: '/company/ats-pipeline',         featureKey: 'hasATSPipeline' },
