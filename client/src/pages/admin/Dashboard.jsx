@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Users, Building2, Briefcase, TrendingUp, ShieldCheck, Activity, ChevronRight, DollarSign, PieChart as PieChartIcon } from 'lucide-react';
+import { Users, Building2, Briefcase, TrendingUp, ShieldCheck, Activity, ChevronRight, IndianRupee, PieChart as PieChartIcon } from 'lucide-react';
 import { Card, CardContent } from "@/components/ui/card";
 import axios from 'axios';
 import { Link } from 'react-router-dom';
@@ -62,7 +62,7 @@ const AdminDashboard = () => {
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { label: 'Total Revenue', value: loading ? '...' : `₹${Math.round(stats.totalRevenue || 0).toLocaleString('en-IN')}`, sub: loading ? '' : `₹${Math.round(stats.onlineRevenue || 0).toLocaleString('en-IN')} online · ₹${Math.round(stats.manualRevenue?.total || 0).toLocaleString('en-IN')} paid by hand (${stats.manualRevenue?.count || 0}), with GST`, icon: DollarSign, color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'hover:border-indigo-200' },
+          { label: 'Total Revenue', value: loading ? '...' : `₹${Math.round(stats.totalRevenue || 0).toLocaleString('en-IN')}`, sub: loading ? '' : `₹${Math.round(stats.onlineRevenue || 0).toLocaleString('en-IN')} online · ₹${Math.round(stats.manualRevenue?.total || 0).toLocaleString('en-IN')} paid by hand (${stats.manualRevenue?.count || 0}), with GST`, icon: IndianRupee, color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'hover:border-indigo-200' },
           { label: 'Total Users', value: loading ? '...' : stats.users, icon: Users, sub: loading ? '' : Object.entries(stats.usersByRole || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${k.replace(/_/g, ' ')}`).join(' · '), color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'hover:border-emerald-200' },
           { label: 'Jobs', value: loading ? '...' : stats.jobs, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50', border: 'hover:border-blue-200' },
           { label: 'Organizations', value: loading ? '...' : stats.companies, color: 'text-violet-600', bg: 'bg-violet-50', icon: Building2, border: 'hover:border-violet-200' }
