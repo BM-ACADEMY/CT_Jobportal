@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   loginAdmin,
   getDashboardStats,
+  getMenuCounts,
   getUsers,
   getUserDetails,
   updateUser,
@@ -110,6 +111,7 @@ router.put('/staff/:id', updateStaff);
 router.delete('/staff/:id', removeStaff);
 
 router.get('/dashboard-stats', getDashboardStats);
+router.get('/menu-counts', getMenuCounts);
 router.get('/recommendations/summary', require('../controllers/recommendationController').getSummary);
 
 // AI agents panel: status, pause/resume, monthly AI limit
