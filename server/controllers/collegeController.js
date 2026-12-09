@@ -381,7 +381,7 @@ const normalizeCompanies = (companies, existingCompanies = []) => {
 // Readable drive link code. Falls back to a short random suffix if many clashes.
 const slugPart = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
 const makeFriendlyDriveCode = async (college, batchYear) => {
-  const base = `${slugPart(college.code) || slugPart(college.name) || 'campus'}-${batchYear}`;
+  const base = `${slugPart(college.name) || slugPart(college.code) || 'campus'}-${batchYear}`;
   for (let n = 1; n <= 20; n += 1) {
     const candidate = n === 1 ? base : `${base}-${n}`;
     const taken = await CampusDrive.exists({ $or: [{ driveCode: candidate }, { oldCodes: candidate }] });
