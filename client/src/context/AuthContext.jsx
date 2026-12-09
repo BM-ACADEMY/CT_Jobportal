@@ -4,6 +4,15 @@ import axios from 'axios';
 import { toast } from 'sonner';
 
 const AuthContext = createContext();
+
+// Ad events for a completed sign-up: CompleteRegistration for everyone, plus StudentRegistration or
+// CompanyRegistration so each shows separately in Meta Events Manager.
+const PENDING_SIGNUP = 'vv_pending_signup';
+const trackSignUp = (role) => {
+  trackEvent('sign_up', { method: 'email', role });
+  if (role === 'jobseeker') trackEvent('student_registered', { role });
+  else if (role === 'company' || role === 'recruiter') trackEvent('company_registered', { role });
+};
 const API_URL = `${import.meta.env.VITE_API_BASE_URL}/auth`;
 
 const getRoleRoute = (role) => {
@@ -96,7 +105,7 @@ export const AuthProvider = ({ children }) => {
       }
 
       const { user, token: resToken } = res.data;
-      trackEvent('sign_up', { method: 'email', role: user.role });
+      // No sign_up here: a login is not a registration (it used to count every login as CompleteRegistration).
       setUser(user);
       localStorage.setItem('user', JSON.stringify(user));
       setTokenAndHeader(resToken);
@@ -144,13 +153,16 @@ export const AuthProvider = ({ children }) => {
   const register = useCallback(async (userData) => {
     try {
       const res = await axios.post(`${API_URL}/register`, { ...userData, utm: getUtm() });
-      
+
       if (res.data.requireOtp) {
+        // The sign-up completes when this email's code is verified (verifyOtp sends the ad event then).
+        try { sessionStorage.setItem(PENDING_SIGNUP, JSON.stringify({ email: String(res.data.email || userData.email || '').toLowerCase(), role: userData.role })); } catch { /* storage blocked */ }
         return { success: true, requireOtp: true, email: res.data.email, msg: res.data.msg };
       }
 
       // Fallback if no OTP required
       const { user, token: resToken } = res.data;
+      trackSignUp(user.role);
       setUser(user);
       localStorage.setItem('user', JSON.stringify(user));
       setTokenAndHeader(resToken);
@@ -166,6 +178,14 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await axios.post(`${API_URL}/verify-otp`, { email, otp });
       const { user, token: resToken } = res.data;
+      // Only a sign-up started in this browser counts as a registration (not a login that needed a code).
+      try {
+        const pending = JSON.parse(sessionStorage.getItem(PENDING_SIGNUP) || 'null');
+        if (pending && pending.email === String(email || '').toLowerCase()) {
+          trackSignUp(user.role || pending.role);
+          sessionStorage.removeItem(PENDING_SIGNUP);
+        }
+      } catch { /* storage blocked: no ad event, sign-up still works */ }
       setUser(user);
       localStorage.setItem('user', JSON.stringify(user));
       setTokenAndHeader(resToken);
