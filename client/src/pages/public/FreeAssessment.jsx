@@ -6,13 +6,16 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
 import { useAuth } from '../../context/AuthContext';
+import { trackEvent } from '../../utils/analytics';
 
 const API = import.meta.env.VITE_API_BASE_URL;
 
 const FreeAssessment = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  
+  // Ad event: someone opened the free skill test (Meta ViewContent).
+  useEffect(() => { trackEvent('free_assessment_view', { content_name: 'Free skill test' }); }, []);
+
   const [step, setStep] = useState('entry'); // entry, test, lead, results
   const [skills, setSkills] = useState([]);
   const [skillsLoaded, setSkillsLoaded] = useState(false);

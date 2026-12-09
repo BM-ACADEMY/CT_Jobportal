@@ -46,6 +46,13 @@ const META_STANDARD = {
   generate_lead: 'Lead',
   whatsapp_click: 'Contact',
   view_job: 'ViewContent',
+  free_assessment_view: 'ViewContent',
+};
+// Clear names in Meta Events Manager for the ad events (custom events).
+const META_CUSTOM = {
+  student_registered: 'StudentRegistration',
+  company_registered: 'CompanyRegistration',
+  job_posted: 'JobPosted',
 };
 
 export const trackEvent = (name, params = {}) => {
@@ -54,7 +61,7 @@ export const trackEvent = (name, params = {}) => {
   if (PIXEL_ID) safe(() => {
     const standard = META_STANDARD[name];
     if (standard) window.fbq?.('track', standard, params);
-    else window.fbq?.('trackCustom', name, params);
+    else window.fbq?.('trackCustom', META_CUSTOM[name] || name, params);
   });
 };
 

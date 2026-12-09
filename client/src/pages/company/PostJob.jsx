@@ -18,6 +18,7 @@ import {
 import { toast } from 'sonner';
 import { IndianRupee, Briefcase } from 'lucide-react';
 import JobQualityPanel from '@/components/company/JobQualityPanel';
+import { trackEvent } from '@/utils/analytics';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -181,6 +182,8 @@ const PostJob = () => {
             } else {
                 await axios.post(API_JOBS_URL, submissionData);
                 toast.success(status === 'draft' ? "Job saved as draft!" : "Job posted successfully!");
+                // Ad event: a new job was published (not drafts, not edits).
+                if (status !== 'draft') trackEvent('job_posted', { job_type: submissionData.jobType || '' });
             }
             navigate('/company/jobs');
         } catch (err) {
