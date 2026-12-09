@@ -63,13 +63,13 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 
 ## V2-22 Second admin login: all admin menus, each page locked until the owner approves (spec 9 Dec, `docs/V2-22_SECOND_ADMIN.md`)
 Security work: reviewed before merge. Builds on the Limited admin login (Staff logins unchanged). Owner approves per page: View only, Edit or Full. Kamar 9 Dec: Admins, Staff, security never grantable; money pages only by approval.
-- [ ] T1 Page list for every admin page, with a test so new pages can't be missed (2 h).
-- [ ] T2 Per-page access records, Owner-only, logged (1.5 h).
-- [ ] T3 Server check: view = read, edit = add/change, full = delete and export (2 h).
-- [ ] T4 Full menu; locked page with "Get access from admin" (1.5 h).
-- [ ] T5 Request → owner approves View only / Edit / Full or declines, in Needs action (2 h).
-- [ ] T6 Admin > Admins: change or remove each page level (1.5 h).
-- [ ] T7 View only / Edit tag and a clear message when an action is refused (1 h).
+- [x] T1 Page list for every admin page, with a test so new pages can't be missed (2 h).
+- [x] T2 Per-page access records, Owner-only, logged (1.5 h).
+- [x] T3 Server check: view = read, edit = add/change, full = delete and export (2 h).
+- [x] T4 Full menu; locked page with "Get access from admin" (1.5 h).
+- [x] T5 Request → owner approves View only / Edit / Full or declines, in Needs action (2 h).
+- [x] T6 Admin > Admins: change or remove each page level (1.5 h).
+- [x] T7 View only / Edit tag and a clear message when an action is refused (1 h).
 - [ ] T8 Security review, Kamar or Sneha (30 min).
 - [ ] T9 Live check with a test Limited admin, incl. the 22 Nov delete problem, Sneha (1 h).
 - [ ] T10 Invite Lokeshwari and approve her requests, Kamar (15 min).
