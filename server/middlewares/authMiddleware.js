@@ -36,17 +36,22 @@ const verifyToken = async (req, res, next) => {
     console.error('Auth block check failed:', err.message);
     return res.status(503).json({ msg: 'Service temporarily unavailable' });
   }
+  // V2-22: a Limited admin is checked on every signed-in request, not only on routes with an admin guard,
+  // so a route that checks role === 'admin' inside its code cannot be used to get round the page approvals.
+  if (!(await require('./adminLevel').checkLimited(req, res))) return;
   next();
 };
 
 const authorizeRoles = (...roles) => {
-  return async (req, res, next) => {
+  const middleware = async (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({ msg: 'Access denied: insufficient permissions' });
     }
     if (!(await require('./adminLevel').checkLimited(req, res))) return;
     next();
   };
+  middleware.roles = roles; // lets the admin page list test find every route an admin can reach
+  return middleware;
 };
 
 const optionalVerifyToken = (req, res, next) => {

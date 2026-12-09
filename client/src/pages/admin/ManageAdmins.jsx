@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { UserPlus, Trash2, Send, Loader2, Copy } from 'lucide-react';
+import { UserPlus, Trash2, Send, Loader2, Copy, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { AccessRequests, AdminPageAccess } from '@/components/admin/PageAccessPanels';
 
 const API = import.meta.env.VITE_API_BASE_URL;
 const authHeader = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
@@ -19,6 +20,8 @@ const ManageAdmins = () => {
   const [adding, setAdding] = useState(false);
   const [busyId, setBusyId] = useState(null);
   const [blocked, setBlocked] = useState('');
+  const [openId, setOpenId] = useState('');      // which Limited admin's page access is open
+  const [refreshKey, setRefreshKey] = useState(0); // bumped after a request is answered
 
   const load = async () => {
     try {
@@ -84,11 +87,12 @@ const ManageAdmins = () => {
     <div className="max-w-5xl mx-auto space-y-8" data-testid="manage-admins">
       <div>
         <h1 className="text-3xl font-bold text-slate-900 tracking-tight m-0">Admins</h1>
-        <p className="text-slate-500 mt-1 m-0">New admins get Limited access: they can review companies and jobs, answer WhatsApp and read users, but cannot delete anything, change money, plans or users, export data, change security or add other admins. Only Owners can do those.</p>
+        <p className="text-slate-500 mt-1 m-0">New admins are Limited: they see every admin menu, but each page stays locked until you approve it. They ask with "Get access from admin" and you choose View only, Edit or Full (Full includes deleting). Admins, Staff and security settings stay Owner-only.</p>
         <p className="text-sm text-slate-600 mt-2 m-0">Admin sign-in page: <span className="font-mono select-all" data-testid="admin-login-url">{LOGIN_URL}</span> <button type="button" onClick={copyLogin} className="inline-flex items-center gap-1 ml-2 h-10 sm:h-auto text-emerald-700 font-bold"><Copy size={14} /> Copy</button></p>
       </div>
 
       {blocked ? <p className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-amber-800 font-semibold m-0" data-testid="admins-blocked">{blocked}</p> : <>
+      <AccessRequests onChange={() => setRefreshKey((k) => k + 1)} />
       <form onSubmit={add} className="bg-white border border-slate-100 rounded-2xl shadow-sm p-5 grid gap-3 sm:grid-cols-[1fr_1fr_auto] items-end">
         <label className="text-sm font-bold text-slate-700">Name
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className="mt-1 w-full h-11 rounded-xl border border-slate-200 px-3 font-normal text-base sm:text-sm" placeholder="Full name" required />
@@ -115,6 +119,12 @@ const ManageAdmins = () => {
                   {String(a._id) !== me && <Button type="button" variant="outline" disabled={busyId === a._id} onClick={() => remove(a)} className="h-10 gap-1 text-red-600"><Trash2 size={14} /> Remove</Button>}
                 </div>
               )}
+              {a.level === 'limited' && (
+                <>
+                  <Button type="button" variant="outline" onClick={() => setOpenId(openId === a._id ? '' : a._id)} className="h-10 gap-1"><KeyRound size={14} /> {openId === a._id ? 'Hide page access' : 'Page access'}</Button>
+                  {openId === a._id && <AdminPageAccess admin={a} refreshKey={refreshKey} />}
+                </>
+              )}
             </div>
           ))}
         </div>
@@ -123,7 +133,8 @@ const ManageAdmins = () => {
             <thead><tr className="text-left text-slate-500 text-xs uppercase tracking-wider"><th className="p-3">Admin</th><th className="p-3">Access</th><th className="p-3">Status</th><th className="p-3">Added</th><th className="p-3">Last sign-in</th><th className="p-3" /></tr></thead>
             <tbody className="divide-y divide-slate-50">
               {admins.map((a) => (
-                <tr key={a._id} data-testid="admin-row">
+                <React.Fragment key={a._id}>
+                <tr data-testid="admin-row">
                   <td className="p-3"><p className="font-bold text-slate-900 m-0">{a.name}{String(a._id) === me ? ' (you)' : ''}</p><p className="text-slate-500 m-0 break-all">{a.email}</p></td>
                   <td className="p-3"><span data-testid="admin-level" className={a.level === 'limited' ? 'text-sky-700 font-bold' : 'text-slate-900 font-bold'}>{a.level === 'limited' ? 'Limited' : 'Owner'}</span></td>
                   <td className="p-3">{a.status === 'Active' ? <span className="text-emerald-700 font-bold">Active</span> : <span className="text-amber-700 font-bold">Invite pending</span>}</td>
@@ -131,9 +142,14 @@ const ManageAdmins = () => {
                   <td className="p-3 text-slate-600">{when(a.lastLogin)}</td>
                   <td className="p-3 text-right whitespace-nowrap">
                     {a.status !== 'Active' && <Button type="button" variant="outline" size="sm" disabled={busyId === a._id} onClick={() => resend(a)} className="gap-1 mr-2"><Send size={14} /> Resend invite</Button>}
+                    {a.level === 'limited' && <Button type="button" variant="outline" size="sm" onClick={() => setOpenId(openId === a._id ? '' : a._id)} className="gap-1 mr-2"><KeyRound size={14} /> {openId === a._id ? 'Hide' : 'Page access'}</Button>}
                     {String(a._id) !== me && <Button type="button" variant="outline" size="sm" disabled={busyId === a._id} onClick={() => remove(a)} className="gap-1 text-red-600"><Trash2 size={14} /> Remove</Button>}
                   </td>
                 </tr>
+                {openId === a._id && (
+                  <tr><td colSpan={6} className="p-4 bg-slate-50"><AdminPageAccess admin={a} refreshKey={refreshKey} /></td></tr>
+                )}
+                </React.Fragment>
               ))}
             </tbody>
           </table>

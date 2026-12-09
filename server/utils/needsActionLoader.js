@@ -32,7 +32,9 @@ const loadNeedsAction = async (now = new Date()) => {
       { $group: { _id: '$phone', body: { $last: '$body' }, name: { $first: '$name' }, phone: { $first: '$phone' }, createdAt: { $first: '$receivedAt' } } },
       { $limit: PER_SOURCE }
     ]).catch(() => []),
-    jobs: await load(Job.find({ 'scamFlags.0': { $exists: true }, scamReviewed: { $ne: true }, status: { $ne: 'closed' } }).select('title scamFlags createdAt'))
+    jobs: await load(Job.find({ 'scamFlags.0': { $exists: true }, scamReviewed: { $ne: true }, status: { $ne: 'closed' } }).select('title scamFlags createdAt')),
+    access: (await load(require('../models/AdminAccessRequest').find({ status: 'pending' }).select('adminName pageKey createdAt')))
+      .map((r) => ({ ...r, pageLabel: require('../config/adminPages').labelOf(r.pageKey) }))
   };
   const assignments = await AdminAssignment.find({}).lean();
   return buildNeedsAction(groups, assignments, now);

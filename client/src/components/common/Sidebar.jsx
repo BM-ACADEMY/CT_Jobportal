@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useAdminAlerts from '../../hooks/useAdminAlerts';
+import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { findPermissionKeyForPath } from '../../config/teamPermissions';
 import { staffMenuFor } from '../../config/staffPermissions';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -215,21 +216,21 @@ const CountBadge = ({ count, isCollapsed }) => {
     : <span className="ml-auto shrink-0 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white" aria-label={`${count} waiting`}>{text}</span>;
 };
 
-const NavItem = ({ item, active, isCollapsed, badge }) => (
+const NavItem = ({ item, active, isCollapsed, badge, locked }) => (
   <Link
     to={item.path}
-    title={isCollapsed ? (badge ? `${item.label} (${badge} waiting)` : item.label) : item.tagline || undefined}
+    title={locked ? `${item.label}: locked. Open it to ask the admin for access.` : isCollapsed ? (badge ? `${item.label} (${badge} waiting)` : item.label) : item.tagline || undefined}
     aria-current={active ? 'page' : undefined}
     className={`${itemCls(active, isCollapsed)}${isCollapsed ? ' relative' : ''}`}
   >
     <ItemIcon icon={item.icon} active={active} />
-    {!isCollapsed && <span className="flex-1 truncate">{item.label}</span>}
-    <CountBadge count={badge} isCollapsed={isCollapsed} />
+    {!isCollapsed && <span className={`flex-1 truncate ${locked && !active ? 'text-slate-400' : ''}`}>{item.label}</span>}
+    {locked ? (!isCollapsed && <Lock size={12} className="shrink-0 text-slate-500" aria-label="locked" />) : <CountBadge count={badge} isCollapsed={isCollapsed} />}
     {!isCollapsed && item.external && <ArrowUpRight size={13} className="shrink-0 text-slate-500 group-hover:text-slate-300" aria-hidden="true" />}
   </Link>
 );
 
-const CollapsibleNavItem = ({ item, location, isCollapsed }) => {
+const CollapsibleNavItem = ({ item, location, isCollapsed, lockedFor = () => false }) => {
   const childActive = (child) => location.pathname === child.path || location.pathname.startsWith(child.path + '/');
   const isAnyChildActive = (item.children || []).some(childActive);
   const [isOpen, setIsOpen] = React.useState(isAnyChildActive);
@@ -260,7 +261,8 @@ const CollapsibleNavItem = ({ item, location, isCollapsed }) => {
                 aria-current={active ? 'page' : undefined}
                 className={`flex h-8 items-center rounded-md px-2.5 text-[13px] no-underline transition-colors ${active ? 'bg-white/[0.09] font-semibold text-white' : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'}`}
               >
-                <span className="truncate">{child.label}</span>
+                <span className={`truncate flex-1 ${lockedFor(child.path) && !active ? 'text-slate-500' : ''}`}>{child.label}</span>
+                {lockedFor(child.path) && <Lock size={11} className="shrink-0 text-slate-500" aria-label="locked" />}
               </Link>
             );
           })}
@@ -293,6 +295,9 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
   const navigate = useNavigate();
   const role = user?.role || 'jobseeker';
   const profileCompletion = user?.profile?.profileCompletion || 0;
+  // V2-22: a Limited admin (second admin login) sees the full admin menu; pages not yet approved show a lock.
+  const adminAccess = useAdminAccess(user, location.pathname);
+  const lockedFor = (path) => adminAccess.isLimited && adminAccess.loaded && adminAccess.forPath(path).locked;
 
   // Admin only: how many things are waiting, shown as red counts on the menu. Refreshes every
   // minute, and straight away when a new notification arrives (see useAdminAlerts).
@@ -460,8 +465,8 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
               <React.Fragment key={item.path}>
                 {startsGroup && <GroupLabel isCollapsed={isCollapsed}>{item.group}</GroupLabel>}
                 {item.children
-                  ? <CollapsibleNavItem item={item} location={location} isCollapsed={isCollapsed} />
-                  : <NavItem item={item} active={isActive(item.path)} isCollapsed={isCollapsed} badge={role === 'admin' ? badgeFor(item.path) : 0} />}
+                  ? <CollapsibleNavItem item={item} location={location} isCollapsed={isCollapsed} lockedFor={lockedFor} />
+                  : <NavItem item={item} active={isActive(item.path)} isCollapsed={isCollapsed} badge={role === 'admin' ? badgeFor(item.path) : 0} locked={lockedFor(item.path)} />}
               </React.Fragment>
             );
           })}
@@ -529,7 +534,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
                   <span className="truncate">{user?.name || 'Account'}</span>
                   {user?.profileVerificationStatus === 'Verified' && <BadgeCheck size={13} className="shrink-0 text-[#5fd39b]" aria-label="Verified" />}
                 </span>
-                <span className="block truncate text-[11px] text-slate-400">{ROLE_LABELS[role] || role}</span>
+                <span className="block truncate text-[11px] text-slate-400">{adminAccess.isLimited ? 'Admin (Limited)' : ROLE_LABELS[role] || role}</span>
               </span>
               <Settings size={15} className="shrink-0 text-slate-500 transition-colors group-hover:text-slate-200" />
             </>
