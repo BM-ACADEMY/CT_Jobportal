@@ -53,6 +53,10 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 
 Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] In main: the inbox with 10 sources, owners, rules, 24 h and 48 h levels, auto-assign, reminders and the 9:00 summary. [NOT STARTED] T1 to T5: add pending job fairs and government notices, open the item itself, sidebar count, dashboard numbers from the inbox, live check (with autopilot #3, #4, #5, #8). Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-01_NEEDS_ACTION_INBOX.md`.
 
+## V2-22 Second admin login (Lokeshwari)
+
+Security work: a person reviews before merge. [DONE] In main: email invite, Owner/Limited level, server block list for risky actions (`adminLevel.js`). [NOT STARTED] T1 to T9: page list for every admin page (test so new pages are included), per-admin page switches all OFF until the owner approves, server allow list (risky actions stay Owner-only), locked menu with "Request access", approval in Needs action, review, live check (incl. the 22 Nov delete problem), invite Lokeshwari. [NOT SURE] Kamar: Limited admin (recommended) or Staff; may an approved page ever allow risky actions (default no). Spec and tasks: `docs/V2-22_SECOND_ADMIN.md`.
+
 ## V2-25 Permanent email fix
 
 Must-have for the launch. [DONE] Live DNS (checked 7 Dec): one SPF with Hostinger and Brevo, Brevo DKIM (brevo1, brevo2), DMARC p=none with reports to hello@; MAIL_FROM hello@velaivaaipu.in; sending code works with any SMTP relay. [NOT STARTED] T1 to T6: live proof in Gmail "Show original", Brevo account clean-up (two brevo-code records, held mails, webhook), free or paid plan (Kamar), daily credits warning, DMARC to quarantine after 2 clean weeks, notes. Spec and tasks: `docs/V2-25_EMAIL_FIX.md`.

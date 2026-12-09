@@ -61,6 +61,18 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 - [ ] T4 Dashboard box uses the inbox numbers (1 h).
 - [ ] T5 Live check incl. autopilot #3, #4, #5, #8, Sneha (2 h).
 
+## V2-22 Second admin login, every page off until the owner approves (spec 9 Dec, `docs/V2-22_SECOND_ADMIN.md`)
+Security work: reviewed before merge. Already in main: invite, Owner/Limited level, server block list for risky actions. New: allow list, page by page.
+- [ ] T1 Page list for every admin page, with a test so new pages can't be missed (2 h).
+- [ ] T2 Per-admin page switches, Owner-only, logged (1.5 h).
+- [ ] T3 Server check: Limited admin only on switched-on pages; risky actions stay Owner-only (2 h).
+- [ ] T4 Admin > Admins: page switches (1.5 h).
+- [ ] T5 Menu: all pages shown, off ones locked with "Request access" (1.5 h).
+- [ ] T6 Request access → owner approves in Needs action (2 h).
+- [ ] T7 Security review, Kamar or Sneha (30 min).
+- [ ] T8 Live check with a test Limited admin, incl. the 22 Nov delete problem, Sneha (1 h).
+- [ ] T9 Invite Lokeshwari and switch on her pages, Kamar (15 min).
+
 ## V2-25 Permanent email fix (spec 7 Dec, `docs/V2-25_EMAIL_FIX.md`)
 Must-have for the launch. Already live: Brevo SPF, DKIM and DMARC (p=none) in DNS; code needs no change to send through Brevo. Left: proof, account clean-up, credits warning.
 - [ ] T1 Live proof: server on Brevo, codes to Gmail, Outlook, Yahoo with SPF, DKIM, DMARC PASS, Sneha (45 min).
