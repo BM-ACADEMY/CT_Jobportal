@@ -1,54 +1,74 @@
-# V2-22 Second admin login (Lokeshwari): every admin page listed, each OFF until the owner approves it
+# V2-22 Second admin login (Lokeshwari): all admin menus, each page locked until the owner approves it
 
-Status: spec and tasks (9 Dec 2026). Owner decision 16 Nov; scope from Kamar, 5 Dec. **Security work: a person reviews the code before it is merged.** Database and production steps are done by hand.
+Status: spec and tasks (9 Dec 2026, updated with Kamar's flow the same day). Owner decision 16 Nov; scope from Kamar, 5 Dec. **Security work: a person reviews the code before it is merged.** Database and production steps are done by hand.
 
 ## What the owner wants
 
-- The second admin sees **every admin page** in the menu, but **all of them are switched off** at the start.
-- A page works only after the **owner approves it**. The owner can switch it off again at any time.
-- **Any new admin page** added later must show up in this list automatically, also switched off.
+1. The second admin sees **the same menu as the admin**: every admin page.
+2. Opening a page they have no access to shows a lock and a **"Get access from admin"** button. Nothing on the page loads.
+3. The button sends a request to the admin (bell and Needs action).
+4. The admin approves **for that page** with one of three levels, or declines:
+   - **View only**: can open and read the page.
+   - **Edit**: view, plus add and change things.
+   - **Full**: edit, plus delete.
+5. The second admin gets that access on that page straight away, without signing out. The admin can change or remove it at any time.
+6. Any admin page added later shows up in the menu the same way, locked.
+
+## Why the second admin today sees only a few menus
+
+There are two different logins:
+
+| Login | What it sees today | Use |
+|---|---|---|
+| **Staff** (role `subadmin`, Admin > Staff) | Home plus only the areas ticked for that person (tickets, users, requests, colleges, WhatsApp). **This is the screen with only a few menus.** | Support, counsellor, college verifier, sales. Unchanged by this item. |
+| **Limited admin** (Admin > Admins, invite, `level: limited`) | The full admin menu, with every page open except risky actions (delete, money, exports, adding admins), which are always blocked | **Lokeshwari's login.** This item changes it. |
+
+This item builds on the **Limited admin** login. It already opens the full admin panel and is checked on every admin route (`server/middlewares/adminLevel.js`). Today it works as a block list (everything except risky actions). It becomes an allow list: locked until approved, page by page, at the approved level.
 
 ## Already in main (checked 9 Dec)
 
-| What | Where |
-|---|---|
-| Second admin by email invite; each admin is **Owner** or **Limited** (new admins are Limited) | `server/models/Admin.js` (`level`), `adminInviteController.js`, Admin > Admins (`ManageAdmins.jsx`), test `adminInvite.test.js` |
-| Server-wide check for Limited admins, inside every admin route: **blocks** deleting, money and plans, editing or blocking users, CSV exports, security settings, adding admins | `server/middlewares/adminLevel.js` (`BLOCKED` list), test `adminLevel.test.js` |
-| Staff accounts (role `subadmin`): 5 areas only (tickets, users read-only, requests, colleges, WhatsApp) | `server/config/staffPermissions.js`, `docs/STAFF_ROLES.md` |
-
-**The gap:** today a Limited admin can open **every** admin page except the risky actions (a block list). The owner wants the opposite: **nothing** until approved, page by page (an allow list). Lokeshwari's account is already set to Limited, and her invite is on hold (22 Nov problem: a Limited test admin deleted a job on the live site, although main refuses it).
+- Email invite for a second admin; Owner and Limited levels (`server/models/Admin.js`, `adminInviteController.js`, Admin > Admins). Lokeshwari is already set to Limited, and her invite is on hold.
+- A server check that runs inside every admin route for Limited admins (`adminLevel.js`, test `adminLevel.test.js`).
+- Needs action inbox and the bell (`server/utils/needsAction.js`, `notifyUser`).
+- Open problem (22 Nov): a Limited test admin deleted a job on the live site, although main refuses it. T9 checks this on the live site.
 
 ## How it will work
 
-1. **One page list.** Each admin menu page (about 41) gets a key, a name and the server paths it uses (`server/config/adminPages.js`, the same list in the client). A test fails if an admin menu item or an admin-only server route is not in the list, so new pages can't be missed.
-2. **Per-admin switches.** A Limited admin gets `pages: []` (all off). Admin > Admins shows a switch for each page. **Only an Owner** can change them, and every change is logged (who, which page, when).
-3. **Server check.** A Limited admin's request is allowed only if its path belongs to a page that is switched on. Unknown paths are refused. The current `BLOCKED` list **still applies on top**, so deleting, money, plans, exports and adding admins stay Owner-only even when the page is on.
-4. **Menu.** Every page shows. Pages that are off are greyed out with a lock and a **"Request access"** button. Opening one directly shows the same message, not the page.
-5. **Approval.** "Request access" puts an item in the owner's **Needs action** and bell. The owner approves with one click, which switches that page on, or declines.
+- **Page list:** one list of every admin page (about 41), each with a key, a name, its menu path and the server paths it uses. It lives in `server/config/adminPages.js`, with the same list in the client. A test fails if an admin menu item or an admin-only server route is missing, so new pages can't be left out.
+- **Access per page:** saved on the Limited admin as `pageAccess: { companies: 'view', jobs: 'edit', … }`, empty at the start.
+- **Server check:** for a Limited admin request, the server finds the page from the path, then:
+  - **View only** allows reading (GET).
+  - **Edit** also allows adding and changing (POST, PUT, PATCH).
+  - **Full** also allows deleting (DELETE) and CSV exports.
+  - No access, or a path that isn't in the list, is refused (403).
+- **Never grantable, Owner only:** Admin > Admins and Staff (who is admin), and security settings (2-step login). Kamar to confirm the list.
+- **Requests:** at most one waiting request per page per admin. Requests show in the admin's Needs action with buttons for **View only**, **Edit**, **Full** and **Decline**. Every approval, change and removal is logged (who, which page, which level, when).
 
 ## Tasks (each 2 hours or less)
 
 | # | Task | Files | Time | Done when |
 |---|---|---|---|---|
-| T1 | Page list: key, name, menu path and server paths for every admin page, in server and client; test that every admin menu item and every admin-only route is listed | `server/config/adminPages.js`, `client/src/config/adminPages.js`, test | 2 h | Test passes and fails when a page or route is left out |
-| T2 | Per-admin switches: `pages` on Admin (default empty); Owner-only endpoint to set them, with a log entry; `/admin/me` returns level and pages | `models/Admin.js`, `adminInviteController.js` (or new controller), `routes/adminRoutes.js`, test | 1.5 h | A Limited admin cannot change their own or anyone's pages (403); an Owner can |
-| T3 | Server check: Limited admin allowed only on switched-on pages; unknown paths refused; `BLOCKED` list still applies | `middlewares/adminLevel.js`, test | 2 h | Tests: page off = 403; page on = 200; page on + delete = 403; Owner unaffected |
-| T4 | Admin > Admins: page switches for each Limited admin, grouped like the menu, all off at the start | `client/src/pages/admin/ManageAdmins.jsx` | 1.5 h | The owner can switch pages on and off and sees the change straight away |
-| T5 | Menu and page guard: all pages listed; pages that are off are greyed with a lock and "Request access"; direct links show the message | `Sidebar.jsx`, `routes/AppRoutes.jsx` (admin route guard) | 1.5 h | Screenshots: Limited admin with no pages, and with 2 pages switched on |
-| T6 | Request and approve: "Request access" creates a Needs action item and bell alert for Owners; approve switches the page on; decline tells the admin | `needsAction.js` source, small controller, `NeedsAction.jsx` | 2 h | Request → owner approves → the page opens for the admin without signing out |
-| T7 | Security review (a person: Kamar or Sneha) of T1 to T6 before merge. Repo rule: no push to main without review | Pull request | 30 min | Reviewer approves |
-| T8 | Live check (Sneha, after deploy) with a **test** Limited admin: menu all locked; API refuses; switch on Companies → works; delete a job → still refused (closes the 22 Nov problem) | `docs/FULL_TEST_SHEET.md` | 1 h | All rows pass on the live site |
-| T9 | Invite Lokeshwari (Kamar): send the invite, then switch on only the pages she needs | Admin > Admins | 15 min | She signs in and sees only her approved pages working |
+| T1 | Page list for every admin page (server and client), with a test that every admin menu item and admin-only route is listed | `server/config/adminPages.js`, `client/src/config/adminPages.js`, test | 2 h | Test passes, and fails when a page or route is left out |
+| T2 | Access records: `pageAccess` on Admin (empty at start); Owner-only endpoint to set or remove a level, logged; `/admin/me` returns level and access | `models/Admin.js`, controller, `routes/adminRoutes.js`, test | 1.5 h | A Limited admin can't change anyone's access (403); an Owner can |
+| T3 | Server check: path → page → level (view = read, edit = add/change, full = delete and export); unknown paths refused; never-grantable pages stay Owner-only | `middlewares/adminLevel.js`, test | 2 h | Tests for each level, for an unknown path and for a never-grantable page; Owner unaffected |
+| T4 | Menu and locked page: the Limited admin sees the full admin menu; a page without access shows a lock card and **"Get access from admin"**; after sending: "Request sent, waiting for the admin" | `Sidebar.jsx`, admin route guard in `routes/AppRoutes.jsx`, small `LockedPage` component | 1.5 h | Screenshots: full menu; locked page; request sent |
+| T5 | Request and approve: the request endpoint (one waiting request per page) creates a Needs action item and bell alert for Owners, with **View only / Edit / Full / Decline**; the second admin gets a bell message with the answer; access works without signing out | `needsAction.js` source, controller, `NeedsAction.jsx`, test | 2 h | Request → owner picks Edit → the page opens with edit access; Decline → the page stays locked with a message |
+| T6 | Admin > Admins: for each Limited admin, a list of pages with their level (None / View only / Edit / Full), so the owner can change or remove it | `ManageAdmins.jsx` | 1.5 h | The owner changes a level and the second admin sees the change on the next click |
+| T7 | Clear limits on the page: a "View only" or "Edit" tag at the top of the page; a refused action shows "Your access is View only. Ask the admin for Edit." instead of an error | admin layout, axios error handler | 1 h | Screenshot of a View only page and the message on a refused action |
+| T8 | Security review (a person: Kamar or Sneha) of T1 to T7 before merge. Repo rule: no push to main without review | Pull request | 30 min | Reviewer approves |
+| T9 | Live check (Sneha, after deploy) with a **test** Limited admin: full menu, all locked; request Companies, owner approves View only (can read, can't change); change to Full (can delete); a page that isn't approved is still refused; the 22 Nov delete problem is closed | `docs/FULL_TEST_SHEET.md` | 1 h | All rows pass on the live site |
+| T10 | Invite Lokeshwari (Kamar), then approve her requests as they come | Admin > Admins | 15 min | She signs in, sees all menus, and only approved pages work |
 
-Order: T1 → T2 → T3 (the security core), then T4, T5, T6, then T7 review, deploy, T8, T9.
+Order: T1 → T2 → T3 (the security core), then T4, T5, T6, T7, then T8 review, deploy, T9, T10.
 
 ## Questions for Kamar (before T3)
 
-1. **Which login?** Recommended: build this on the **Limited admin** (Admin collection), which already sees the full admin panel and is checked on every admin route. Staff accounts (role `subadmin`) stay as they are, for support, counsellor, college verifier and sales. Default in this spec: Limited admin.
-2. **Risky actions:** should an approved page ever allow deleting, refunds, prices or exports for the second admin? Default in this spec: **no, those stay Owner-only** even when the page is on.
+1. **Never grantable:** should Admin > Admins, Staff and security settings stay Owner-only, even with Full access? Default: yes.
+2. **Money pages** (refunds, prices, coupons, plans, job limits): may they be approved like any other page (View only, Edit or Full)? Default: yes, at the level you choose. Pick View only if she should only look.
 
 ## Not in this item
 
-- Changing Staff (subadmin) roles or their 5 areas.
-- Time limits on approvals (for example, access that ends after 7 days).
+- Staff (subadmin) logins: unchanged.
+- Access that ends by itself after a few days.
+- Hiding single buttons on each page (the server refuses the action and the page explains why; per-button hiding can come later).
 - Two-step login for admins (separate item).

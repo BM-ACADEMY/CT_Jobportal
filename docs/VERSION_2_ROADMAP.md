@@ -55,7 +55,7 @@ Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] I
 
 ## V2-22 Second admin login (Lokeshwari)
 
-Security work: a person reviews before merge. [DONE] In main: email invite, Owner/Limited level, server block list for risky actions (`adminLevel.js`). [NOT STARTED] T1 to T9: page list for every admin page (test so new pages are included), per-admin page switches all OFF until the owner approves, server allow list (risky actions stay Owner-only), locked menu with "Request access", approval in Needs action, review, live check (incl. the 22 Nov delete problem), invite Lokeshwari. [NOT SURE] Kamar: Limited admin (recommended) or Staff; may an approved page ever allow risky actions (default no). Spec and tasks: `docs/V2-22_SECOND_ADMIN.md`.
+Security work: a person reviews before merge. [DONE] In main: email invite, Owner/Limited level, server check on every admin route (`adminLevel.js`). Why only a few menus today: that screen is the Staff (subadmin) login; the Limited admin already opens the full menu. [NOT STARTED] T1 to T10: every admin menu shown to the Limited admin, each page locked with "Get access from admin"; the owner approves per page with View only, Edit (add/change) or Full (delete, export), or declines; change or remove later in Admin > Admins; review; live check (incl. the 22 Nov delete problem); invite Lokeshwari. [NOT SURE] Kamar: Admins, Staff and security settings never grantable (default yes); money pages approvable like any page (default yes). Spec and tasks: `docs/V2-22_SECOND_ADMIN.md`.
 
 ## V2-25 Permanent email fix
 
