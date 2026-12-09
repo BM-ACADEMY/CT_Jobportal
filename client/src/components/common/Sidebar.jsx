@@ -534,7 +534,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
                   <span className="truncate">{user?.name || 'Account'}</span>
                   {user?.profileVerificationStatus === 'Verified' && <BadgeCheck size={13} className="shrink-0 text-[#5fd39b]" aria-label="Verified" />}
                 </span>
-                <span className="block truncate text-[11px] text-slate-400">{ROLE_LABELS[role] || role}</span>
+                <span className="block truncate text-[11px] text-slate-400">{adminAccess.isLimited ? 'Admin (Limited)' : ROLE_LABELS[role] || role}</span>
               </span>
               <Settings size={15} className="shrink-0 text-slate-500 transition-colors group-hover:text-slate-200" />
             </>

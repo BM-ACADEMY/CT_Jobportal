@@ -1,6 +1,6 @@
 # V2-22 Second admin login (Lokeshwari): all admin menus, each page locked until the owner approves it
 
-Status: spec and tasks (9 Dec 2026, updated with Kamar's flow the same day). Owner decision 16 Nov; scope from Kamar, 5 Dec. **Security work: a person reviews the code before it is merged.** Database and production steps are done by hand.
+Status: T1 to T7 built on branch `v2-22-page-access` (9 Dec 2026), waiting for the T8 security review. Spec updated with Kamar's flow the same day. Owner decision 16 Nov; scope from Kamar, 5 Dec. **Security work: a person reviews the code before it is merged.** Database and production steps are done by hand.
 
 ## What the owner wants
 
