@@ -41,7 +41,7 @@ This item builds on the **Limited admin** login. It already opens the full admin
   - **Edit** also allows adding and changing (POST, PUT, PATCH).
   - **Full** also allows deleting (DELETE) and CSV exports.
   - No access, or a path that isn't in the list, is refused (403).
-- **Never grantable, Owner only:** Admin > Admins and Staff (who is admin), and security settings (2-step login). Kamar to confirm the list.
+- **Never grantable, Owner only:** Admin > Admins and Staff (who is admin), and security settings (2-step login). Confirmed by Kamar, 9 Dec.
 - **Requests:** at most one waiting request per page per admin. Requests show in the admin's Needs action with buttons for **View only**, **Edit**, **Full** and **Decline**. Every approval, change and removal is logged (who, which page, which level, when).
 
 ## Tasks (each 2 hours or less)
@@ -61,10 +61,10 @@ This item builds on the **Limited admin** login. It already opens the full admin
 
 Order: T1 → T2 → T3 (the security core), then T4, T5, T6, T7, then T8 review, deploy, T9, T10.
 
-## Questions for Kamar (before T3)
+## Owner decisions (Kamar, 9 Dec 2026)
 
-1. **Never grantable:** should Admin > Admins, Staff and security settings stay Owner-only, even with Full access? Default: yes.
-2. **Money pages** (refunds, prices, coupons, plans, job limits): may they be approved like any other page (View only, Edit or Full)? Default: yes, at the level you choose. Pick View only if she should only look.
+1. **Never grantable: yes.** Admin > Admins, Staff and security settings (2-step login) stay Owner-only, even with Full access.
+2. **Money pages** (refunds, prices, coupons, plans, job limits): **yes, by the admin's approval**, like any other page, at the level the admin chooses (View only, Edit or Full). Nothing on them is open without an approval.
 
 ## Not in this item
 
