@@ -54,6 +54,15 @@ router.get('/needs-action/mine', authorizeRoles('admin', 'subadmin'), require('.
 
 router.use(authorizeRoles('admin'));
 
+// V2-22 second admin: page-by-page access. me/request for every admin; the rest Owner-only (also checked in the controller).
+const pageAccess = require('../controllers/pageAccessController');
+router.get('/page-access/me', pageAccess.getMine);
+router.post('/page-access/request', pageAccess.requestAccess);
+router.get('/page-access/requests', pageAccess.listRequests);
+router.post('/page-access/requests/:id/decide', pageAccess.decideRequest);
+router.get('/page-access/admins/:adminId', pageAccess.getAdminAccess);
+router.put('/page-access/admins/:adminId', pageAccess.setAdminAccess);
+
 // Employers' active-job limits: see them and raise them without a payment (Super Admin only).
 // Business advisor: weekly numbers, AI notes and ideas (Super Admin only).
 router.get('/college-funnel', require('../controllers/collegeFunnelController').getCollegeFunnel);

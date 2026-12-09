@@ -18,7 +18,11 @@ const requireAdminOr = (...keys) => {
 
   const middleware = async (req, res, next) => {
     try {
-      if (req.user && req.user.role === 'admin') return next();
+      if (req.user && req.user.role === 'admin') {
+        // A Limited admin passes only on approved pages (this gate used to skip that check).
+        if (!(await require('./adminLevel').checkLimited(req, res))) return;
+        return next();
+      }
       if (!req.user || req.user.role !== 'subadmin') return res.status(403).json({ msg: 'Access denied: Admin only' });
       const staff = await loadStaff(req);
       const granted = staff?.permissions || [];

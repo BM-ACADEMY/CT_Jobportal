@@ -62,6 +62,9 @@ const adminSchema = new mongoose.Schema({
   },
   // owner = full power (every admin before this existed); limited = day-to-day work only (see middlewares/adminLevel.js).
   level: { type: String, enum: ['owner', 'limited'], default: 'owner' },
+  // V2-22: page-by-page access for a Limited admin, set only by an Owner. { pageKey: 'view' | 'edit' | 'full' }.
+  // Empty = every page locked. Keys come from config/adminPages.js.
+  pageAccess: { type: Map, of: { type: String, enum: ['view', 'edit', 'full'] }, default: {} },
   createdBy: { type: String }, // admin_id of who added this admin (empty for the first admin)
 
   // 3. Audit & Tracking Context

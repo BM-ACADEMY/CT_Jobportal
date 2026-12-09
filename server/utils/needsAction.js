@@ -29,7 +29,10 @@ const SOURCES = [
   { key: 'whatsapp', kind: 'whatsapp', label: 'WhatsApp message', link: '/admin/whatsapp',
     title: (x) => text(x.body || 'Message'), detail: (x) => text(x.name || x.phone) },
   { key: 'jobs', kind: 'job', label: 'Possible scam job', link: '/admin/jobs',
-    title: (x) => text(x.title || 'Untitled job'), detail: (x) => text((x.scamFlags || []).join(', ').replace(/_/g, ' ')) }
+    title: (x) => text(x.title || 'Untitled job'), detail: (x) => text((x.scamFlags || []).join(', ').replace(/_/g, ' ')) },
+  // V2-22: a second admin asks for access to a page; the Owner answers in Admin > Admins.
+  { key: 'access', kind: 'access', label: 'Admin access request', link: '/admin/admins',
+    title: (x) => text(`${x.adminName || 'Second admin'}: ${x.pageLabel || x.pageKey}`), detail: () => 'Approve View only, Edit or Full, or decline' }
 ];
 
 const buildNeedsAction = (groups = {}, assignments = [], now = new Date()) => {
