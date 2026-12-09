@@ -11,6 +11,7 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import { GuestRoute, PrivateRoute } from './ProtectedRoutes';
 import FeatureGate from '../components/subscription/FeatureGate';
 import NoBuyingInApp from '../components/common/NoBuyingInApp';
+import AdminPageGate from '../components/admin/AdminPageGate';
 
 // Route-level code splitting keeps unrelated pages and heavy feature libraries out
 // of the initial bundle. Keep layouts/guards eager so navigation stays responsive.
@@ -203,10 +204,11 @@ const AppRoutes = () => {
         <Route path="/job-fairs" element={<PublicJobFairs />} />
         <Route path="/job-fairs/:slug" element={<PublicJobFairDetail />} />
         <Route path="/drive-pass/:code" element={<DrivePass />} />
-        <Route path="/admin/activity" element={<PrivateRoute roles={['admin']}><AdminActivity /></PrivateRoute>} />
-        <Route path="/admin/growth" element={<PrivateRoute roles={['admin']}><AdminGrowth /></PrivateRoute>} />
-        <Route path="/admin/brand-leads" element={<PrivateRoute roles={['admin']}><AdminBrandLeads /></PrivateRoute>} />
-        <Route path="/admin/services" element={<PrivateRoute roles={['admin']}><AdminServices /></PrivateRoute>} />
+        {/* These 4 admin pages sit outside the dashboard layout, so they get the second-admin page gate here. */}
+        <Route path="/admin/activity" element={<PrivateRoute roles={['admin']}><AdminPageGate><AdminActivity /></AdminPageGate></PrivateRoute>} />
+        <Route path="/admin/growth" element={<PrivateRoute roles={['admin']}><AdminPageGate><AdminGrowth /></AdminPageGate></PrivateRoute>} />
+        <Route path="/admin/brand-leads" element={<PrivateRoute roles={['admin']}><AdminPageGate><AdminBrandLeads /></AdminPageGate></PrivateRoute>} />
+        <Route path="/admin/services" element={<PrivateRoute roles={['admin']}><AdminPageGate><AdminServices /></AdminPageGate></PrivateRoute>} />
         <Route path="/internships" element={<InternshipsPage />} />
         <Route path="/jobs" element={<Jobs />} />
         <Route path="/jobs/category/:slug" element={<CategoryJobs />} />

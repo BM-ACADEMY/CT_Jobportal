@@ -14,6 +14,7 @@ import IncompleteProfileBanner from '../components/onboarding/IncompleteProfileB
 import InstallPrompt from '../components/pwa/InstallPrompt';
 import PushPrompt from '../components/notifications/PushPrompt';
 import { listenForResubscribe } from '../utils/push';
+import AdminPageGate from '../components/admin/AdminPageGate';
 
 // Each portal's home screen shows the full checklist card; every other page shows the slim banner.
 const DASHBOARD_PATH = /^\/(candidate\/?|company\/dashboard\/?|college\/dashboard\/?|employee\/?)$/;
@@ -97,7 +98,7 @@ const DashboardLayoutInner = () => {
             {isDashboardHome && <PushPrompt />}
             {/* The job seeker home places the checklist itself, under the welcome card. */}
             {showOnboarding && (isDashboardHome ? pathname.replace(/\/$/, '') !== '/candidate' && <OnboardingChecklistCard /> : <IncompleteProfileBanner />)}
-            <Outlet />
+            <AdminPageGate><Outlet /></AdminPageGate>
             {showBlogRecommendations && (
               <div className="2xl:hidden">
                 <RecentBlogs compact className="mt-6" />
