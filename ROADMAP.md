@@ -61,6 +61,16 @@ Owner decision 7 Nov: one list of everything waiting on the admin. The inbox, ow
 - [ ] T4 Dashboard box uses the inbox numbers (1 h).
 - [ ] T5 Live check incl. autopilot #3, #4, #5, #8, Sneha (2 h).
 
+## V2-20 Free AI for candidates (spec 9 Dec, `docs/V2-20_FREE_AI.md`)
+Already in main: resume tools limited for free plans only with the exact time they open again; job match and skill tests have no count; paid plans skip the resume limits. Left:
+- [ ] T1 Job match: exact time in the safety-stop message, shown on the job page (1 h).
+- [ ] T2 Paid users skip the hidden daily safety stops (1 h).
+- [ ] T3 Skill tests: limit per signed-in person, not per college network (1.5 h).
+- [ ] T4 AI Resume Review page: clear message when used up (1 h).
+- [ ] T5 Live FREE_AI_* numbers and cost per call in the server .env, Sneha (15 min).
+- [ ] T6 Live check, Sneha (45 min).
+- [ ] T7 Notes (15 min).
+
 ## V2-22 Second admin login: all admin menus, each page locked until the owner approves (spec 9 Dec, `docs/V2-22_SECOND_ADMIN.md`)
 Security work: reviewed before merge. Builds on the Limited admin login (Staff logins unchanged). Owner approves per page: View only, Edit or Full. Kamar 9 Dec: Admins, Staff, security never grantable; money pages only by approval.
 - [x] T1 Page list for every admin page, with a test so new pages can't be missed (2 h).

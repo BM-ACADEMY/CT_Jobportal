@@ -53,6 +53,10 @@ See `ROADMAP.md` in the repo root for the master task list. Last updated: Mon 23
 
 Owner decision 7 Nov 2026: one list of everything waiting on the admin. [DONE] In main: the inbox with 10 sources, owners, rules, 24 h and 48 h levels, auto-assign, reminders and the 9:00 summary. [NOT STARTED] T1 to T5: add pending job fairs and government notices, open the item itself, sidebar count, dashboard numbers from the inbox, live check (with autopilot #3, #4, #5, #8). Build Wed 2 to Fri 4 Dec, release Mon 7 Dec. Spec and tasks: `docs/V2-01_NEEDS_ACTION_INBOX.md`.
 
+## V2-20 Free AI for candidates
+
+[DONE] In main: resume builder and checker limited for free-plan candidates only (5 and 10 per rolling 7 days), with the exact time the next use opens; paid plans skip them; job match and skill tests have no count; admin cost view. [NOT STARTED] T1 to T7: exact time and clear message for the job match safety stop, paid users skip the hidden safety stops, skill test limit per person instead of per college network, clear AI Resume Review message, live numbers, live check, notes. [NOT SURE] Kamar: free numbers and monthly budget; paid users no stop or a high one; AI Resume Review page paid or free. Spec and tasks: `docs/V2-20_FREE_AI.md`.
+
 ## V2-22 Second admin login (Lokeshwari)
 
 Security work: a person reviews before merge. [DONE] In main: email invite, Owner/Limited level, server check on every admin route (`adminLevel.js`). Why only a few menus today: that screen is the Staff (subadmin) login; the Limited admin already opens the full menu. [IN PROGRESS] T1 to T7 built on branch `v2-22-page-access`, waiting for the security review (T8). T1 to T10: every admin menu shown to the Limited admin, each page locked with "Get access from admin"; the owner approves per page with View only, Edit (add/change) or Full (delete, export), or declines; change or remove later in Admin > Admins; review; live check (incl. the 22 Nov delete problem); invite Lokeshwari. [DECIDED 9 Dec, Kamar] Admins, Staff and security settings never grantable; money pages only by the admin's approval, like any page. Spec and tasks: `docs/V2-22_SECOND_ADMIN.md`.
