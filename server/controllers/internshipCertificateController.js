@@ -1,5 +1,5 @@
 // Internship completion certificate. Models are required lazily so this file loads without a database driver.
-const { isValidCode, buildCertificate } = require('../utils/internshipCertificate');
+const { isValidCode, buildCertificate, certificateUrl } = require('../utils/internshipCertificate');
 
 const load = async (query) => {
   const Application = require('../models/Application');
@@ -13,8 +13,8 @@ const load = async (query) => {
   if (!cert) return null;
   // QR to the public check page, so a printed copy can be verified by scanning.
   try {
-    const base = process.env.FRONTEND_URL || '';
-    cert.qr = await require('qrcode').toDataURL(`${base}/certificate/${cert.code}`, { width: 240, margin: 1 });
+    cert.verifyUrl = certificateUrl(cert.code);
+    cert.qr = await require('qrcode').toDataURL(cert.verifyUrl, { width: 240, margin: 1, color: { dark: '#0B1F3A', light: '#FFFFFF' } });
   } catch (err) { console.error('Certificate QR error:', err.message); }
   return cert;
 };
