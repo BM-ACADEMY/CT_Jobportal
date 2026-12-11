@@ -154,6 +154,7 @@ const PAGE_TAGS = {
   '/for-companies': ['Hire in Tamil Nadu & Pondicherry – Post Jobs Free | Velaivaaipu', 'Post jobs free, reach local candidates and manage applications in one place. Companies are checked before their jobs go public.'],
   '/for-recruiters': ['Recruiter Tools for Hiring in Tamil Nadu | Velaivaaipu', 'Find and shortlist candidates in Tamil Nadu and Pondicherry, run walk-ins and track applications on Velaivaaipu.'],
   '/free-assessment': ['Free Online Skill Test for Job Seekers | Velaivaaipu', 'Take a free online skill test, see your score and find out which jobs in Tamil Nadu and Pondicherry suit your skills.'],
+  '/government-jobs': ['Government Jobs in Tamil Nadu and India | Velaivaaipu', 'Checked government job notices from official sites: vacancies, last dates and the official apply link. Free to browse.'],
   '/job-post-templates': ['Free Job Post Templates for Employers | Velaivaaipu', 'Ready-to-use job post templates for common roles. Copy, edit and post your opening on Velaivaaipu for free.'],
   '/terms': ['Terms and Conditions | Velaivaaipu', 'The terms for using Velaivaaipu as a job seeker, employer or college, including accounts, payments and refunds.'],
   '/privacy-policy': ['Privacy Policy | Velaivaaipu', 'How Velaivaaipu collects, uses and protects your data.'],
@@ -199,7 +200,7 @@ const blogSlugs = () => {
   } catch { return FALLBACK_BLOGS; }
 };
 const STATIC_PAGES = [
-  '/', '/jobs', '/internships', '/drives', '/job-fairs', '/companies', '/how-it-works', '/plans', '/contact', '/blog', '/for-colleges', '/for-companies', '/for-recruiters', '/free-assessment', '/privacy-policy', '/refund-policy', '/terms', '/job-post-templates',
+  '/', '/jobs', '/internships', '/drives', '/job-fairs', '/companies', '/how-it-works', '/plans', '/contact', '/blog', '/for-colleges', '/for-companies', '/for-recruiters', '/free-assessment', '/government-jobs', '/privacy-policy', '/refund-policy', '/terms', '/job-post-templates',
   '/jobs/pondicherry', '/jobs/chennai', '/jobs/villupuram', '/jobs/cuddalore',
   ...JOB_CATEGORIES.map((c) => `/jobs/category/${c.key}`), // field-of-work pages (client route /jobs/category/:slug)
 ];
