@@ -520,4 +520,53 @@ router.post('/contact', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 
   }
 });
 
+
+// @desc  POST /api/public/resume-check  (no login)
+//        Home page "Check my resume free". PDF upload or pasted text in, a short review out. Nothing is saved.
+//        Off unless PUBLIC_RESUME_CHECK_ENABLED=true. Limits per visitor and per day: see utils/publicResumeCheck.js.
+const resumeUpload = require('multer')({ storage: require('multer').memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } }).single('resume');
+router.post('/resume-check', rateLimit({ windowMs: 60 * 60 * 1000, max: 6, message: 'Too many checks from this connection. Please try again later.' }), (req, res, next) => {
+  const rc = require('../utils/publicResumeCheck');
+  if (!rc.enabled()) return res.status(503).json({ msg: 'The free resume check is not open yet. Please check back soon.' });
+  resumeUpload(req, res, (err) => {
+    if (err) return res.status(400).json({ msg: err.code === 'LIMIT_FILE_SIZE' ? 'That file is too big. Please use a PDF under 2 MB, or paste your resume text.' : 'Could not read that upload.' });
+    next();
+  });
+}, async (req, res) => {
+  const rc = require('../utils/publicResumeCheck');
+  try {
+    let raw = '';
+    if (req.file) {
+      const isPdf = req.file.buffer?.slice(0, 5).toString('latin1') === '%PDF-';
+      if (!isPdf) return res.status(400).json({ msg: 'Please upload a PDF, or paste your resume text.' });
+      try { raw = (await require('pdf-parse')(req.file.buffer)).text; }
+      catch (e) { return res.status(400).json({ msg: 'Could not read that PDF. Please paste your resume text instead.' }); }
+    } else {
+      raw = typeof req.body?.text === 'string' ? req.body.text : '';
+    }
+    const text = rc.cleanText(raw);
+    if (!text) return res.status(400).json({ msg: 'We could not find enough text. Please paste your full resume (at least a few lines).' });
+
+    const taken = await rc.takePublicCheck(require('../models/AssistantUsage'), { ip: req.ip || req.socket?.remoteAddress });
+    if (!taken.ok) {
+      return res.status(429).json({
+        msg: taken.reason === 'person'
+          ? 'You have used today\'s free checks. Create a free account to check more, or come back tomorrow.'
+          : 'The free resume check is very busy today. Please try again tomorrow, or create a free account.',
+        reason: taken.reason,
+      });
+    }
+
+    const { GoogleGenerativeAI } = require('../utils/aiHelper');
+    const model = new GoogleGenerativeAI(process.env.OPENROUTER_API_KEY).getGenerativeModel({ model: 'gemini-2.5-flash', generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } });
+    const out = await model.generateContent(rc.buildPrompt(text));
+    const result = rc.normaliseResult(rc.parseModelJson(out.response.text()));
+    res.set('Cache-Control', 'no-store');
+    return res.json(result);
+  } catch (err) {
+    console.error('Public resume check failed:', err.message); // never log the resume
+    return res.status(502).json({ msg: 'The check did not work this time. Please try again in a minute.' });
+  }
+});
+
 module.exports = router;
