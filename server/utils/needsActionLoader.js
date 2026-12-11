@@ -9,6 +9,7 @@ const WalkInDrive = require('../models/WalkInDrive');
 const WhatsAppMessage = require('../models/WhatsAppMessage');
 const AdvisorIdea = require('../models/AdvisorIdea');
 const AdminAssignment = require('../models/AdminAssignment');
+const FairOrganiser = require('../models/FairOrganiser');
 const { buildNeedsAction } = require('./needsAction');
 
 const PER_SOURCE = 100;
@@ -33,6 +34,9 @@ const loadNeedsAction = async (now = new Date()) => {
       { $limit: PER_SOURCE }
     ]).catch(() => []),
     jobs: await load(Job.find({ 'scamFlags.0': { $exists: true }, scamReviewed: { $ne: true }, status: { $ne: 'closed' } }).select('title scamFlags createdAt')),
+    organisers: require('../utils/organiserTasks').organiserRows(
+      await FairOrganiser.find({ stage: { $nin: ['lost', 'renew'] } }).select('name stage owner nextAction nextActionDate lastContactAt fair createdAt updatedAt')
+        .populate('fair', 'date endDate outcome.reportSentAt').limit(PER_SOURCE).lean().catch(() => []), now),
     access: (await load(require('../models/AdminAccessRequest').find({ status: 'pending' }).select('adminName pageKey createdAt')))
       .map((r) => ({ ...r, pageLabel: require('../config/adminPages').labelOf(r.pageKey) }))
   };

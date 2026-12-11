@@ -30,6 +30,9 @@ const SOURCES = [
     title: (x) => text(x.body || 'Message'), detail: (x) => text(x.name || x.phone) },
   { key: 'jobs', kind: 'job', label: 'Possible scam job', link: '/admin/jobs',
     title: (x) => text(x.title || 'Untitled job'), detail: (x) => text((x.scamFlags || []).join(', ').replace(/_/g, ' ')) },
+  // Sprint 3: fair organisers who need a follow-up (see utils/organiserTasks.js).
+  { key: 'organisers', kind: 'organiser', label: 'Fair organiser task', link: '/admin/fair-organisers',
+    title: (x) => text(`${x.name}: ${x.taskTitle}`), detail: (x) => text(x.owner ? `Owner: ${x.owner}` : 'No owner set') },
   // V2-22: a second admin asks for access to a page; the Owner answers in Admin > Admins.
   { key: 'access', kind: 'access', label: 'Admin access request', link: '/admin/admins',
     title: (x) => text(`${x.adminName || 'Second admin'}: ${x.pageLabel || x.pageKey}`), detail: () => 'Approve View only, Edit or Full, or decline' }
