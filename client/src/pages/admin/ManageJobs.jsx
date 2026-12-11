@@ -24,12 +24,12 @@ const ManageJobs = () => {
 
   // Sponsored and urgent are switched on by hand after the company has paid. Nothing here sets a price.
   const promote = async (jobId, kind) => {
-    const days = window.prompt(kind === 'sponsor' ? 'Sponsor for how many days? (1 to 30)' : 'Urgent hiring tag for how many days? (1 to 14, or 0 to remove)');
+    const days = window.prompt(kind === 'sponsor' ? 'Sponsor for how many days? Type 7, 15 or 30' : 'Urgent hiring tag for how many days? (1 to 14, or 0 to remove)');
     if (days === null || days === '') return;
     const body = { days: Number(days) };
     if (kind === 'sponsor') {
       body.note = window.prompt('How was it paid? (for example the UPI reference)') || '';
-      body.amount = window.prompt('Amount received in rupees, GST included. Leave empty only if you will note it elsewhere.') || '';
+      body.amount = window.prompt('Amount received in rupees, GST included (required: 7 days Rs 199, 15 days Rs 399, 30 days Rs 699 at least)') || '';
     }
     try {
       await axios.post(`${import.meta.env.VITE_API_BASE_URL}/admin/jobs/${jobId}/${kind}`, body);

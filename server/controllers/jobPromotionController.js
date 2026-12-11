@@ -12,13 +12,22 @@ const sponsorJob = async (req, res) => {
   try {
     const job = await load(req.params.id); if (!job) return res.status(404).json({ msg: 'Job not found' });
     const activeOthers = await Job.countDocuments({ _id: { $ne: job._id }, status: 'active', sponsoredUntil: { $gt: new Date() } });
-    const r = checkSponsor({ job, days: req.body?.days, note: req.body?.note, amount: req.body?.amount, activeOthers });
+    const r = checkSponsor({ job, days: req.body?.days, note: req.body?.note, amount: req.body?.amount, activeOthers, requirePayment: true });
     if (r.error) return res.status(400).json({ msg: r.error });
     job.sponsoredUntil = r.until; job.sponsoredNote = r.note; await job.save();
     // Keep the money so Total Revenue, Spend and income and the advisor can count it.
     if (r.amount) await SponsorPayment.create({ job: job._id, amount: r.amount, days: r.days, note: r.note, by: req.user?.name || '' });
     res.json({ sponsoredUntil: job.sponsoredUntil, amountRecorded: r.amount || null });
   } catch (err) { console.error('Sponsor job:', err.message); res.status(500).json({ msg: 'Server error' }); }
+};
+
+// GET /api/jobs/sponsor-slots   Any company user. Shows how many of the 5 sponsored places are taken, so nobody pays when it is full.
+const sponsorSlots = async (req, res) => {
+  try {
+    const { slotInfo } = require('../utils/jobPromotion');
+    const running = await Job.find({ status: 'active', sponsoredUntil: { $gt: new Date() } }).select('sponsoredUntil').lean();
+    res.json(slotInfo(running));
+  } catch (err) { console.error('Sponsor slots:', err.message); res.status(500).json({ msg: 'Server error' }); }
 };
 
 // POST /api/jobs/:id/sponsor-addon {packKey?}   A company or recruiter uses a Sponsored add-on it bought on one of its live jobs.
@@ -68,4 +77,4 @@ const urgentJob = async (req, res) => {
   } catch (err) { console.error('Urgent job:', err.message); res.status(500).json({ msg: 'Server error' }); }
 };
 
-module.exports = { sponsorMyJob, sponsorJob, unsponsorJob, urgentJob };
+module.exports = { sponsorSlots, sponsorMyJob, sponsorJob, unsponsorJob, urgentJob };
