@@ -12,6 +12,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import VerifiedEmployerBadge from '@/components/shared/VerifiedEmployerBadge';
 import { fuzzySearch, matchesForKey, tokenize } from '../utils/fuzzySearch';
+import { canonicalPlace, spellingsFor, jobInPlace } from '../utils/placeNames';
+import { decodeFilters, encodeFilters } from '../utils/jobFilterLink';
 import HighlightText from '../components/shared/HighlightText';
 import WaveLines from '@/components/common/WaveLines';
 import SEOHead from '../components/seo/SEOHead';
@@ -115,21 +117,26 @@ const getJobCoreAreas = (matchingJobs) => {
 const Jobs = () => {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { location: routeLocation } = useParams();
+  // Filters that came in the link (shared link, reopened tab, Back). They win over what this phone remembers.
+  const [fromLink] = useState(() => decodeFilters(searchParams, {
+    types: JOB_TYPES, salaryCount: SALARY_RANGES.length, expCount: EXPERIENCE_RANGES.length, modes: WORK_MODES,
+    postedDays: POSTED_WITHIN.map((x) => x.days), schedules: PART_TIME_SCHEDULES.map((x) => x.key),
+  }));
 
   const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
   const [locationTerm, setLocationTerm] = useState(searchParams.get('loc') || (routeLocation ? decodeURIComponent(routeLocation).replace(/-/g, ' ') : ''));
   const [selectedCategory, setSelectedCategory] = useState(JOB_CATEGORIES.some((c) => c.key === searchParams.get('category')) ? searchParams.get('category') : '');
-  const [selectedTypes, setSelectedTypes] = useState([]);
-  const [selectedSalary, setSelectedSalary] = useState(0);
-  const [selectedExperience, setSelectedExperience] = useState(0);
+  const [selectedTypes, setSelectedTypes] = useState(fromLink.types);
+  const [selectedSalary, setSelectedSalary] = useState(fromLink.salary);
+  const [selectedExperience, setSelectedExperience] = useState(fromLink.experience);
   const [selectedEducation, setSelectedEducation] = useState(EDUCATION_LEVELS.some((e) => e.key === searchParams.get('education')) ? searchParams.get('education') : '');
-  const [selectedModes, setSelectedModes] = useState([]);
-  const [postedDays, setPostedDays] = useState(0);
-  const [selectedSchedules, setSelectedSchedules] = useState([]);
-  const [noExperience, setNoExperience] = useState(false);
-  const [walkInOnly, setWalkInOnly] = useState(false);
+  const [selectedModes, setSelectedModes] = useState(fromLink.modes);
+  const [postedDays, setPostedDays] = useState(fromLink.postedDays);
+  const [selectedSchedules, setSelectedSchedules] = useState(fromLink.schedules);
+  const [noExperience, setNoExperience] = useState(fromLink.noExperience);
+  const [walkInOnly, setWalkInOnly] = useState(fromLink.walkIn);
   const [sortBy, setSortBy] = useState('newest');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') === 'matched' ? 'matched' : 'all'); // 'all' or 'matched'
@@ -179,7 +186,10 @@ const Jobs = () => {
         ])
       : jobs.map(job => ({ ...job, _fuzzyMatches: [] }));
 
-    if (place.trim()) {
+    if (place.trim() && spellingsFor(place)) {
+      // A known town (Pondicherry, Puducherry, Pondy...): match any spelling exactly, no guessing.
+      ranked = ranked.filter(job => jobInPlace(job.location, place));
+    } else if (place.trim()) {
       // fuzzySearch overwrites `_fuzzyMatches` with this pass's own matches, so the search-term
       // box's matches (captured above) need to be saved first and merged back in afterward —
       // both boxes should be able to highlight independently once a job survives both filters.
@@ -291,10 +301,11 @@ const Jobs = () => {
   const placeCounts = useMemo(() => {
     const m = new Map();
     for (const j of jobs) {
-      const name = String(j.location || '').split(',')[0].replace(/\s+/g, ' ').trim();
-      if (!name || name.length > 30) continue;
+      const raw = String(j.location || '').split(',')[0].replace(/\s+/g, ' ').trim();
+      if (!raw || raw.length > 30) continue;
+      const name = canonicalPlace(raw); // same town, one chip
       const key = name.toLowerCase();
-      const cur = m.get(key) || { name: name.replace(/\b\w/g, (c) => c.toUpperCase()), count: 0 };
+      const cur = m.get(key) || { name, count: 0 };
       cur.count += 1; m.set(key, cur);
     }
     return [...m.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 10);
@@ -358,6 +369,21 @@ const Jobs = () => {
     } catch { /* ignore */ }
   }, [memoryLoaded, selectedTypes, selectedSalary, selectedExperience, selectedEducation, selectedModes, postedDays, noExperience]);
 
+  // Write every filter to the link as it changes (replace, so Back is not filled with one step per tap).
+  // q, loc, category, education and tab are written too so a shared link gives the same list.
+  useEffect(() => {
+    if (!memoryLoaded) return;
+    const next = encodeFilters(searchParams, { types: selectedTypes, salary: selectedSalary, experience: selectedExperience, modes: selectedModes, postedDays, noExperience, walkIn: walkInOnly, schedules: selectedSchedules });
+    const setOrDelete = (k, v) => (v ? next.set(k, v) : next.delete(k));
+    setOrDelete('q', searchTerm.trim());
+    setOrDelete('loc', locationTerm.trim());
+    setOrDelete('category', selectedCategory);
+    setOrDelete('education', selectedEducation);
+    setOrDelete('tab', activeTab === 'matched' ? 'matched' : '');
+    if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [memoryLoaded, selectedTypes, selectedSalary, selectedExperience, selectedModes, postedDays, noExperience, walkInOnly, selectedSchedules, searchTerm, locationTerm, selectedCategory, selectedEducation, activeTab]);
+
   // Drawer sections open and close with one tap and show how many options are chosen inside. Plain functions, not
   // components, so a tap never rebuilds the drawer. Job type and pay start open; others open once something is chosen.
   const [openSecs, setOpenSecs] = useState({});
@@ -382,7 +408,7 @@ const Jobs = () => {
             {secHead('place', 'Place', locationTerm.trim() ? 1 : 0)}
             <div className="flex flex-wrap gap-2">
               {placeCounts.map((pl) => {
-                const on = locationTerm.trim().toLowerCase() === pl.name.toLowerCase();
+                const on = canonicalPlace(locationTerm.trim()).toLowerCase() === pl.name.toLowerCase();
                 return (
                   <button key={pl.name} type="button" onClick={() => setLocationTerm(on ? '' : pl.name)}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ${on ? 'bg-[#34B678] border-[#34B678] text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-[#34B678] hover:text-[#1f8a57]'}`}>
@@ -969,18 +995,24 @@ const Jobs = () => {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'tween', duration: 0.25 }}
-              className="fixed top-0 left-0 h-full w-80 max-w-[88vw] bg-white z-50 shadow-2xl rounded-r-[1.5rem] overflow-y-auto"
+              className="fixed top-0 left-0 h-full w-80 max-w-[88vw] bg-white z-50 shadow-2xl rounded-r-[1.5rem] flex flex-col overflow-hidden"
             >
-              <div className="p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+              <div className="p-6 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
                 <p className="font-bold text-[#10213D] flex items-center gap-2"><SlidersHorizontal size={16} className="text-[#34B678]" /> Filters</p>
                 <button onClick={() => setMobileFiltersOpen(false)} className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors">
                   <X size={18} />
                 </button>
               </div>
-              <div className="p-6">
+              <div className="p-6 flex-1 overflow-y-auto">
                 <FilterPanel />
-                <Button onClick={() => setMobileFiltersOpen(false)} className="w-full h-12 mt-6 rounded-xl bg-[#34B678] hover:bg-[#2ca66b] text-white font-bold">
-                  Show {filteredJobs.length} Results
+              </div>
+              {/* Always in reach on a phone: Clear all and Show N jobs stay at the bottom while the filters scroll. */}
+              <div className="shrink-0 flex items-center gap-3 p-4 border-t border-slate-100 bg-white">
+                <button type="button" onClick={clearFilters} disabled={!hasActiveFilters} className="h-11 px-4 rounded-xl border border-slate-200 text-slate-700 text-base font-bold disabled:opacity-40">
+                  Clear all
+                </button>
+                <Button onClick={() => setMobileFiltersOpen(false)} className="flex-1 h-11 rounded-xl bg-[#34B678] hover:bg-[#2ca66b] text-white text-base font-bold">
+                  Show {filteredJobs.length} jobs
                 </Button>
               </div>
             </motion.div>
