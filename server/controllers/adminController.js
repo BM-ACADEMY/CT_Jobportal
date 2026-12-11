@@ -150,7 +150,13 @@ const countNeedsAction = async () => {
     count(require('../models/AdminRequest'), { status: 'pending' }),
     count(Job, { 'scamFlags.0': { $exists: true }, scamReviewed: { $ne: true }, status: { $ne: 'closed' } })
   ]);
-  return { collegesPending, ticketsOpen, messagesNew, reviewsPending, requestsPending, jobsFlagged };
+  // The same numbers the Needs action page shows (V2-01), so the menu, the dashboard and the page agree.
+  let inbox = null;
+  try {
+    const { summary } = await require('../utils/needsActionLoader').loadNeedsAction(new Date());
+    inbox = { total: summary.total, overdue: summary.overdue, unassigned: summary.unassigned };
+  } catch { /* the six counts above still work */ }
+  return { collegesPending, ticketsOpen, messagesNew, reviewsPending, requestsPending, jobsFlagged, inbox };
 };
 
 // Small, cheap endpoint for the red count badges in the admin menu.
@@ -271,13 +277,13 @@ const getDashboardStats = async (req, res) => {
     const subscriptionMerged = mergePlanTotals(subscriptionResult);
 
     // Real counts of things waiting for an admin (shared with the sidebar badges).
-    const { collegesPending, ticketsOpen, messagesNew, reviewsPending, requestsPending, jobsFlagged } = await countNeedsAction();
+    const { collegesPending, ticketsOpen, messagesNew, reviewsPending, requestsPending, jobsFlagged, inbox } = await countNeedsAction();
 
     res.json({
       users: userCount,
       companies: companyCount,
       jobs: jobCount,
-      needsAction: { collegesPending, ticketsOpen, messagesNew, reviewsPending, requestsPending, jobsFlagged },
+      needsAction: { collegesPending, ticketsOpen, messagesNew, reviewsPending, requestsPending, jobsFlagged, inbox },
       usersByRole,
       totalRevenue,
       onlineRevenue,

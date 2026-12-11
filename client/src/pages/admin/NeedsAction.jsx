@@ -23,7 +23,7 @@ const LEVEL_STYLE = {
 const TYPE_RULES = {
   college: 'College verifications', ticket: 'Support tickets', message: 'Contact messages',
   review: 'Reviews', feedback: 'Feedback', drive: 'Walk-in drives', idea: 'Advisor ideas',
-  whatsapp: 'WhatsApp messages', job: 'Jobs to review',
+  whatsapp: 'WhatsApp messages', job: 'Jobs to review', fair: 'Job fairs to approve', govt: 'Government notices',
 };
 // One rule per request kind; "Other requests" catches any kind without its own rule.
 const REQUEST_RULES = {

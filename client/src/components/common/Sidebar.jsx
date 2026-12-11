@@ -321,7 +321,8 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
     if (!counts) return 0;
     const c = counts;
     return {
-      '/admin/needs-action': c.collegesPending + c.ticketsOpen + c.messagesNew + c.reviewsPending + c.requestsPending + c.jobsFlagged,
+      // Same total as the Needs action page (it also counts fairs, government notices and more); old six-count sum if it is missing.
+      '/admin/needs-action': c.inbox ? c.inbox.total : c.collegesPending + c.ticketsOpen + c.messagesNew + c.reviewsPending + c.requestsPending + c.jobsFlagged,
       '/admin/requests': c.requestsPending,
       '/admin/tickets': c.ticketsOpen,
       '/admin/messages': c.messagesNew,
