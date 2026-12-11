@@ -112,6 +112,40 @@ router.get('/logos', async (req, res) => {
   catch (err) { console.error('Public logos:', err.message); res.json({ hiring: [], colleges: [] }); }
 });
 
+// @desc  GET /api/public/govt-jobs?q=&dept=&page=
+//        Government jobs an admin approved from an official notice. Same visibility rules as the main Jobs page.
+router.get('/govt-jobs', async (req, res) => {
+  try {
+    const gj = require('../utils/publicGovtJobs');
+    const GovtSource = require('../models/GovtSource');
+    const { publicJobConditions, hideUnverified } = require('../utils/publicVisibility');
+    const f = gj.cleanFilters(req.query);
+    const names = (await GovtSource.find({}).select('name').lean()).map((x) => x.name);
+    const strict = hideUnverified();
+    const companyIds = (await Company.find(strict ? publicCompanyConditions() : { hiddenFromPublic: true }).select('_id').lean()).map((x) => x._id);
+    const now = new Date();
+    const where = {
+      status: 'active',
+      // closed notices (last date passed) are not listed
+      $and: [
+        ...gj.buildConditions(f, names),
+        ...publicJobConditions(strict ? { verifiedCompanyIds: companyIds } : { hiddenCompanyIds: companyIds }),
+        { $or: [{ validThrough: null }, { validThrough: { $exists: false } }, { validThrough: { $gte: now } }] },
+      ],
+    };
+    const [total, rows] = await Promise.all([
+      Job.countDocuments(where),
+      Job.find(where).select('title location vacancies validThrough createdAt description externalApply.employerName externalApply.sourceName')
+        .sort({ createdAt: -1 }).skip((f.page - 1) * gj.PAGE_SIZE).limit(gj.PAGE_SIZE).lean(),
+    ]);
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({ total, page: f.page, pageSize: gj.PAGE_SIZE, departments: names.sort(), jobs: rows.map(gj.shapeJob) });
+  } catch (err) {
+    console.error('Public govt jobs:', err.message);
+    res.status(500).json({ msg: 'Could not load government jobs. Please try again.' });
+  }
+});
+
 // @desc  GET /api/public/stats
 //        Real, aggregate platform counts for the public home page.
 //        No placement/success-rate figures are returned — the platform

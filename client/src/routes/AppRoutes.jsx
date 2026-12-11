@@ -17,6 +17,7 @@ import AdminPageGate from '../components/admin/AdminPageGate';
 // of the initial bundle. Keep layouts/guards eager so navigation stays responsive.
 const HomePage = lazy(() => import('../pages/Home'));
 const FreeAssessment = lazy(() => import('../pages/public/FreeAssessment'));
+const GovernmentJobs = lazy(() => import('../pages/public/GovernmentJobs'));
 const CampusRegistration = lazy(() => import('../pages/public/CampusRegistration'));
 const Jobs = lazy(() => import('../pages/Jobs'));
 const JobDetails = lazy(() => import('../pages/JobDetails'));
@@ -194,6 +195,7 @@ const AppRoutes = () => {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/free-assessment" element={<FreeAssessment />} />
+        <Route path="/government-jobs" element={<GovernmentJobs />} />
         <Route path="/campus/:driveCode" element={<CampusRegistration />} />
         <Route path="/join/:driveCode" element={<CampusRegistration />} />
         <Route path="/principal/executive-summary/:passkey" element={<PrincipalExecutiveSummary />} />
