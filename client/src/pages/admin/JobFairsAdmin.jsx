@@ -101,6 +101,7 @@ const JobFairsAdmin = () => {
             ))}
             {x.kind === 'own' && <button type="button" onClick={() => openStalls(x)} className="h-10 sm:h-8 px-3 rounded-lg border border-slate-200 text-xs font-bold">Stalls</button>}
             {x.kind === 'own' && <Link to={`/admin/job-fairs/${x._id}/checkin`} className="h-10 sm:h-8 px-3 rounded-lg border border-slate-200 text-xs font-bold inline-flex items-center">Check-in</Link>}
+            {x.status !== 'draft' && x.status !== 'pending' && <Link to={`/admin/job-fairs/${x._id}/report`} className="h-10 sm:h-8 px-3 rounded-lg border border-slate-200 text-xs font-bold inline-flex items-center">Report</Link>}
             <a href={`${API}/job-fairs/${x.slug}/card.svg`} target="_blank" rel="noopener noreferrer" className="h-10 sm:h-8 px-3 rounded-lg border border-slate-200 text-xs font-bold inline-flex items-center">Poster card</a>
           </div>
           {stalls[x._id] && (

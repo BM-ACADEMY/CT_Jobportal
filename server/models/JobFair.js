@@ -23,6 +23,13 @@ const jobFairSchema = new mongoose.Schema({
   officialUrl: { type: String, default: '', maxlength: 500 }, // official notice or registration page (https only)
   supportedByUs: { type: Boolean, default: true }, // shows the "Supported by Velaivaaipu" tag
   status: { type: String, enum: ['draft', 'pending', 'published', 'closed'], default: 'draft', index: true },
+  // Typed in by an admin after the fair (the site does not track these). Used by the post-fair report.
+  outcome: {
+    interviews: { type: Number, default: null },
+    offers: { type: Number, default: null },
+    note: { type: String, default: '', maxlength: 500 },
+    reportSentAt: { type: Date, default: null },
+  },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   // A fair sent in by an employer or other organiser. It stays 'pending' (not public) until an admin publishes it.
   submittedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
