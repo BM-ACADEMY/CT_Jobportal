@@ -61,6 +61,7 @@ const ManageJobs = page('admin/ManageJobs');
 const ManageCompanies = page('admin/ManageCompanies');
 const ExternalJobs = page('admin/ExternalJobs');
 const GovtNotices = page('admin/GovtNotices');
+const FairOrganisers = page('admin/FairOrganisers');
 const AgentsPanel = page('admin/AgentsPanel');
 const AdminApplications = page('admin/Applications');
 const ManageSubscriptions = page('admin/ManageSubscriptions');
@@ -519,6 +520,7 @@ const AppRoutes = () => {
           }
         />
         <Route path="/admin/govt-jobs" element={<PrivateRoute roles={['admin']}><GovtNotices /></PrivateRoute>} />
+        <Route path="/admin/fair-organisers" element={<PrivateRoute roles={['admin']}><FairOrganisers /></PrivateRoute>} />
         <Route path="/admin/agents" element={<PrivateRoute roles={['admin']}><AgentsPanel /></PrivateRoute>} />
         <Route path="/admin/applications" element={<PrivateRoute roles={['admin']}><AdminApplications /></PrivateRoute>} />
         <Route path="/admin/duplicate-colleges" element={<PrivateRoute roles={['admin']}><AdminDuplicateColleges /></PrivateRoute>} />

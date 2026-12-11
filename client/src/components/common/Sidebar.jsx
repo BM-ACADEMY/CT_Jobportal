@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, UserCog, TrendingUp, Bell, BellOff,
   Activity, CreditCard, ChevronRight, ChevronLeft, PanelLeftClose, PanelLeftOpen,
   Lock, MessageCircle, Video, Layers, BarChart2, Mail,
-  BookOpen, Mic, UserCheck, ArrowUpRight, List, History, Sparkles, ClipboardList, ShieldCheck, Headphones, MessageSquareQuote, ShoppingBag, Settings, GraduationCap, QrCode, BadgeCheck, Landmark, Bot, CalendarDays, ListChecks, Wallet, MessageSquareHeart
+  BookOpen, Mic, UserCheck, ArrowUpRight, List, History, Sparkles, ClipboardList, ShieldCheck, Headphones, MessageSquareQuote, ShoppingBag, Settings, GraduationCap, QrCode, BadgeCheck, Landmark, Bot, Handshake, CalendarDays, ListChecks, Wallet, MessageSquareHeart
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useAdminAlerts from '../../hooks/useAdminAlerts';
@@ -109,6 +109,7 @@ const coreMenus = {
     { icon: Briefcase,       label: 'Web jobs',  path: '/admin/web-jobs', group: 'Growth' },
     { icon: CalendarDays,    label: 'Walk-in Drives',   path: '/admin/drives', group: 'Growth' },
     { icon: CalendarDays,    label: 'Job Fairs',        path: '/admin/job-fairs', group: 'Growth' },
+    { icon: Handshake,       label: 'Fair organisers',  path: '/admin/fair-organisers', group: 'Growth' },
     { icon: Landmark,        label: 'Government jobs',  path: '/admin/govt-jobs', group: 'Growth' },
     { icon: Bot,             label: 'AI agents',        path: '/admin/agents', group: 'Growth' },
     { icon: FileText,        label: 'Applications',     path: '/admin/applications', group: 'Growth' },
