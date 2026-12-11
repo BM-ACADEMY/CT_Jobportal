@@ -26,6 +26,21 @@ const ManageFeedback = () => {
 
   useEffect(() => { setLoading(true); load(); }, [load]);
 
+  // Reply: opens a box under the note; sending emails the person and marks it Replied.
+  const [replying, setReplying] = useState({ id: '', text: '', sending: false });
+  const sendReply = async () => {
+    setReplying((r) => ({ ...r, sending: true }));
+    try {
+      await axios.post(`${API}/feedback/admin/${replying.id}/reply`, { text: replying.text });
+      toast.success('Reply sent');
+      setReplying({ id: '', text: '', sending: false });
+      await load();
+    } catch (err) {
+      toast.error(err.response?.data?.msg || 'Could not send the reply');
+      setReplying((r) => ({ ...r, sending: false }));
+    }
+  };
+
   const setItemStatus = async (id, next) => {
     try {
       await axios.patch(`${API}/feedback/admin/${id}`, { status: next });
@@ -103,6 +118,21 @@ const ManageFeedback = () => {
                 </div>
                 {f.text && <p className="text-sm text-slate-800 mt-1 break-words">{f.text}</p>}
                 <p className="text-[11px] text-slate-400 mt-1 truncate">{[f.name, f.email, f.page].filter(Boolean).join(' · ')}</p>
+                {f.reply && (
+                  <p className="mt-2 rounded-lg bg-emerald-50 border border-emerald-100 p-2 text-xs text-slate-700 break-words">
+                    <span className="font-bold text-emerald-700">Replied{f.repliedAt ? ` ${new Date(f.repliedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}:</span> {f.reply}
+                  </p>
+                )}
+                {replying.id === f._id ? (
+                  <div className="mt-2 space-y-2">
+                    <textarea value={replying.text} onChange={(e) => setReplying((r) => ({ ...r, text: e.target.value }))} maxLength={1000} rows={3}
+                      className="w-full rounded-lg border border-slate-300 p-2 text-base focus:outline-none focus:ring-2 focus:ring-emerald-400/40" placeholder="Write your reply. It is emailed to this person." />
+                    <div className="flex gap-2">
+                      <button type="button" disabled={replying.sending || replying.text.trim().length < 3} onClick={sendReply} className="h-10 px-4 rounded-lg bg-emerald-600 text-white text-xs font-bold disabled:opacity-60">{replying.sending ? 'Sending...' : 'Send reply'}</button>
+                      <button type="button" onClick={() => setReplying({ id: '', text: '', sending: false })} className="h-10 px-3 rounded-lg border border-slate-200 text-xs font-bold text-slate-600">Cancel</button>
+                    </div>
+                  </div>
+                ) : (f.email && !f.reply && <button type="button" onClick={() => setReplying({ id: f._id, text: '', sending: false })} className="mt-2 min-h-9 text-xs font-bold text-emerald-700 hover:underline">Reply</button>)}
               </div>
               <select value={f.status} onChange={(e) => setItemStatus(f._id, e.target.value)} className="h-9 rounded-lg border border-slate-200 text-xs font-bold px-2 bg-white shrink-0" aria-label="Status">
                 {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
