@@ -16,12 +16,14 @@ const getCollegeFunnel = async (req, res) => {
       .select('name createdAt subscriptionTier subscriptionExpiry studentLimit extraStudents extraUntil verificationStatus principalName collegePhone tpoUser')
       .populate('tpoUser', 'name phone')
       .sort({ createdAt: -1 }).limit(500).lean();
-    const [counts, drives, reports, called] = await Promise.all([
+    const [counts, drives, reports, called, waitingRows] = await Promise.all([
       CollegeStudent.aggregate([{ $group: { _id: '$college', n: { $sum: 1 } } }]),
       CampusDrive.distinct('college'),
       CollegePlacementReport.distinct('college'),
       AdminRequest.distinct('college', { type: 'college_call', status: { $in: ['approved', 'completed'] } }),
+      require('../models/CollegeWaiting').aggregate([{ $group: { _id: '$college', n: { $sum: 1 } } }]),
     ]);
+    const waitingMap = new Map(waitingRows.map((r) => [String(r._id), r.n]));
     const countMap = new Map(counts.map((r) => [String(r._id), r.n]));
     const driveSet = ids(drives); const reportSet = ids(reports); const calledSet = ids(called);
     const now = Date.now();
@@ -30,6 +32,7 @@ const getCollegeFunnel = async (req, res) => {
       const flags = flagsFor({ students, limit, called: calledSet.has(String(c._id)), drive: driveSet.has(String(c._id)), report: reportSet.has(String(c._id)), tier: c.subscriptionTier, paidPlan: !!c.subscriptionExpiry });
       return {
         id: c._id, name: c.name, createdAt: c.createdAt, daysOld: Math.floor((now - new Date(c.createdAt).getTime()) / 86400000),
+        waiting: waitingMap.get(String(c._id)) || 0,
         verified: c.verificationStatus === 'verified', tier: c.subscriptionTier || 'campus_free', students, limit,
         tpo: c.tpoUser?.name || c.principalName || '', phone: c.tpoUser?.phone || c.collegePhone || '',
         flags, next: nextStep(flags),

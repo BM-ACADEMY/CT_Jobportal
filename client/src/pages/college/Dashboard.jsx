@@ -251,6 +251,7 @@ const CollegeDashboard = () => {
           <div className={`border px-4 py-4 ${full ? 'border-rose-200 bg-rose-50' : 'border-amber-200 bg-amber-50'}`} role="status">
             <p className="m-0 text-sm font-bold text-slate-800">{full ? 'Your student limit is full' : 'Your student limit is filling up'}: {used} of {limit} students</p>
             <p className="m-0 mt-1 text-xs text-slate-600">{full ? 'New students cannot join or be uploaded until you add more room.' : 'Add room before the last students are turned away.'}{noBuy ? '' : ' Choose what suits your college:'}</p>
+            {pack?.waiting > 0 && <p className="m-0 mt-1 text-xs font-bold text-rose-700">{pack.waiting} student{pack.waiting === 1 ? ' is' : 's are'} waiting to join your college.</p>}
             {!noBuy && <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
               {pack?.canRequest && (
                 <button type="button" className={optionClass} onClick={() => setPackOpen(true)}>

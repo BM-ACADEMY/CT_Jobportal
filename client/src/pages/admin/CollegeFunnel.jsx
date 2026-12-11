@@ -75,7 +75,7 @@ const CollegeFunnel = () => {
                   <p className="m-0 text-[11px] text-slate-500">{c.tpo || '—'}{c.phone ? ` · ${c.phone}` : ''} · {c.daysOld}d old{c.verified ? '' : ' · not verified'}</p>
                 </td>
                 <td className="px-3 py-2 text-xs">{TIER[c.tier] || c.tier}</td>
-                <td className={`px-3 py-2 text-right text-xs ${c.flags.nearLimit ? 'font-bold text-orange-600' : ''}`}>{c.students} / {c.limit >= 100000 ? '∞' : c.limit}</td>
+                <td className={`px-3 py-2 text-right text-xs ${c.flags.nearLimit ? 'font-bold text-orange-600' : ''}`}>{c.students} / {c.limit >= 100000 ? '∞' : c.limit}{c.waiting > 0 && <span className="block font-bold text-rose-600">{c.waiting} waiting</span>}</td>
                 {COLS.map((k) => (
                   <td key={k} className="px-2 py-2 text-center">{c.flags[k] ? <Check size={15} className="text-emerald-600 inline" /> : <Minus size={15} className="text-slate-300 inline" />}</td>
                 ))}
