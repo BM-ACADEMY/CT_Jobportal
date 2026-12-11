@@ -36,6 +36,8 @@ const PostJob = () => {
     const watchedPayUnit = Form.useWatch('payUnit', form) || 'year';
     
     const [loading, setLoading] = useState(false);
+    // Why a job was refused for its wording. Stays on the page (a toast fades) until the title or description is edited.
+    const [blockReason, setBlockReason] = useState('');
     const [draftLoading, setDraftLoading] = useState(false);
     const [fetching, setFetching] = useState(true);
     const [quota, setQuota] = useState(null);
@@ -188,6 +190,7 @@ const PostJob = () => {
             navigate('/company/jobs');
         } catch (err) {
             console.error(err);
+            if (err.response?.data?.code === 'content_blocked') setBlockReason(err.response.data.msg || 'This job has vulgar, abusive or adult wording. Please remove it and post again.');
             toast.error(err.response?.data?.msg || "Action failed");
         } finally {
             loadingSetter(false);
@@ -249,6 +252,12 @@ const PostJob = () => {
                 </Space>
             </div>
 
+            {blockReason && (
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+                    {blockReason}
+                </div>
+            )}
+
             {limitReached && (
                 <Alert
                     message={`Job posting limit reached (${quota.used}/${quota.limit})`}
@@ -269,6 +278,7 @@ const PostJob = () => {
                 className="space-y-6"
                 style={{ marginTop: '32px' }}
                 disabled={limitReached}
+                onValuesChange={(changed) => { if (blockReason && ('title' in changed || 'description' in changed)) setBlockReason(''); }}
             >
                 <JobQualityPanel form={form} skills={skills} isRangeHidden={isRangeHidden} />
                 <Row gutter={[24, 24]}>
