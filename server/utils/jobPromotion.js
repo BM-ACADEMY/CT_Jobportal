@@ -21,7 +21,8 @@ const withPromotion = (jobs, now = new Date()) => {
 const wholeDays = (v, max) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= max ? n : 0; };
 
 // job.company must be the company document (with is_verified). activeOthers = sponsored jobs running now, not counting this one.
-const checkSponsor = ({ job, days, note, amount, activeOthers, now = new Date() }) => {
+// requirePayment (admin hand sponsoring): only 7, 15 or 30 days, and the amount received must be at least that pack's price.
+const checkSponsor = ({ job, days, note, amount, activeOthers, requirePayment = false, now = new Date() }) => {
   if (!job || job.status !== 'active') return { error: 'Only a live job can be sponsored' };
   if (!job.company?.is_verified) return { error: 'Only verified companies can sponsor a job' };
   const d = wholeDays(days, MAX_SPONSOR_DAYS); if (!d) return { error: `Choose 1 to ${MAX_SPONSOR_DAYS} days` };
@@ -34,6 +35,11 @@ const checkSponsor = ({ job, days, note, amount, activeOthers, now = new Date() 
     if (!Number.isFinite(a) || a < 1 || a > 500000) return { error: 'Amount received must be between 1 and 500000 rupees' };
     paid = Math.round(a * 100) / 100;
   }
+  if (requirePayment) {
+    const price = require('./sponsorAddon').SPONSOR_PRICES[d];
+    if (!price) return { error: 'Sponsoring is sold as 7, 15 or 30 days only' };
+    if (paid === null || paid < price) return { error: `Enter the amount received. ${d} days costs at least Rs ${price}` };
+  }
   return { until: new Date(now.getTime() + d * DAY), note: n, days: d, amount: paid };
 };
 
@@ -43,4 +49,11 @@ const checkUrgent = ({ job, days, now = new Date() }) => {
   return { until: new Date(now.getTime() + d * DAY) };
 };
 
-module.exports = { MAX_SPONSORED, MAX_SPONSOR_DAYS, MAX_URGENT_DAYS, promoState, withPromotion, checkSponsor, checkUrgent };
+// Slots before paying: how many of the sponsored places are taken and when the next one frees up.
+const slotInfo = (jobs = [], now = new Date()) => {
+  const running = jobs.filter((j) => j?.sponsoredUntil && new Date(j.sponsoredUntil) > now).map((j) => new Date(j.sponsoredUntil)).sort((a, b) => a - b);
+  const used = Math.min(running.length, MAX_SPONSORED);
+  return { used, max: MAX_SPONSORED, free: MAX_SPONSORED - used, nextFree: used >= MAX_SPONSORED ? running[0].toISOString() : null };
+};
+
+module.exports = { slotInfo, MAX_SPONSORED, MAX_SPONSOR_DAYS, MAX_URGENT_DAYS, promoState, withPromotion, checkSponsor, checkUrgent };

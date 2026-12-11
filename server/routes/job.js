@@ -14,6 +14,8 @@ const { aiDailyCap } = require('../middlewares/aiDailyCap');
 
 // --- Jobseeker Routes ---
 router.get('/matching', verifyToken, authorizeRoles('jobseeker'), getMatchingJobs);
+// Company side: free sponsored places before paying (V2-11). Fixed path, above the ':id' routes.
+router.get('/sponsor-slots', verifyToken, authorizeRoles('recruiter', 'company', 'org_employee'), requireTeamPermission('post_job', 'my_jobs'), require('../controllers/jobPromotionController').sponsorSlots);
 router.get('/:jobId/pre-match', verifyToken, authorizeRoles('jobseeker'), aiDailyCap('match'), calculatePreMatch);
 
 // --- Recruiter / Company Routes ---
