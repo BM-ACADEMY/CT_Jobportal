@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import OnboardingChecklistCard from '../../components/onboarding/OnboardingChecklistCard';
+import ResumePrefillCard from '../../components/candidate/ResumePrefillCard';
 import {
   Page, Panel, PanelLink, StatTile, JobItem, JobItemSkeleton, EmptyState, StatusLabel, CompanyLogo,
   useSavedJobs, timeAgo, btnPrimary, btnSecondary,
@@ -180,6 +181,8 @@ const JobSeekerDashboard = () => {
       </section>
 
       {user?.pendingCompanyInvite && <CompanyInvite invite={user.pendingCompanyInvite} />}
+
+      {completion < 100 && <ResumePrefillCard />}
 
       {/* Counts */}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
