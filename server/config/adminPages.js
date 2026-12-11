@@ -35,6 +35,7 @@ const PAGES = [
   { key: 'web_jobs', label: 'Web jobs', group: 'Growth', paths: ['/admin/web-jobs'], api: ['/admin/external-jobs'] },
   { key: 'drives', label: 'Walk-in Drives', group: 'Growth', paths: ['/admin/drives'], api: ['/admin/drives'] },
   { key: 'job_fairs', label: 'Job Fairs', group: 'Growth', paths: ['/admin/job-fairs'], api: ['/job-fairs/admin'] },
+  { key: 'fair_pipeline', label: 'Fair organisers', group: 'Growth', paths: ['/admin/fair-organisers'], api: ['/admin/fair-organisers'] },
   { key: 'govt_jobs', label: 'Government jobs', group: 'Growth', paths: ['/admin/govt-jobs'], api: ['/admin/govt-notices'] },
   { key: 'agents', label: 'AI agents', group: 'Growth', paths: ['/admin/agents'], api: ['/admin/agents'] },
   { key: 'applications', label: 'Applications', group: 'Growth', paths: ['/admin/applications'], api: ['/admin/applications', '/applications'] },
