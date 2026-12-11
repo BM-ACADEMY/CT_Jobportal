@@ -33,7 +33,8 @@ const CollegeSettings = () => {
     principalEmail: '',
     collegeEmail: '',
     collegePhone: '',
-    additionalReportRecipients: ''
+    additionalReportRecipients: '',
+    reportFormat: 'standard'
   });
 
   useEffect(() => {
@@ -55,7 +56,8 @@ const CollegeSettings = () => {
         principalEmail: res.data.principalEmail || '',
         collegeEmail: res.data.collegeEmail || '',
         collegePhone: res.data.collegePhone || '',
-        additionalReportRecipients: (res.data.additionalReportRecipients || []).join(', ')
+        additionalReportRecipients: (res.data.additionalReportRecipients || []).join(', '),
+        reportFormat: res.data.reportFormat || 'standard'
       });
       setDepartments(res.data.departments || []);
     } catch (err) {
@@ -398,6 +400,19 @@ const CollegeSettings = () => {
               className={antInputClass}
             />
             <p className="text-[10px] text-slate-400 mt-1">Placement reports are emailed to the Principal Email and everyone listed here.</p>
+          </div>
+          <div className="md:col-span-2">
+            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Report format</label>
+            <div className="mt-1 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Report format">
+              {[['standard', 'Standard (PDF)'], ['naac', 'NAAC-format (Excel)'], ['both', 'Both']].map(([key, label]) => (
+                <button key={key} type="button" role="radio" aria-checked={form.reportFormat === key}
+                  onClick={() => setForm(p => ({ ...p, reportFormat: key }))}
+                  className={`h-10 rounded-lg border text-xs font-bold ${form.reportFormat === key ? 'border-[#39c884] bg-emerald-50 text-slate-800' : 'border-slate-200 bg-white text-slate-500'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-slate-400 mt-1">Used when a report is made and emailed. Paid colleges get reports on a schedule.</p>
           </div>
         </div>
 

@@ -54,6 +54,8 @@ const collegeSchema = new mongoose.Schema({
     trim: true,
     default: ''
   },
+  // Which report the college wants when one is made or emailed: the PDF, the NAAC-format workbook, or both.
+  reportFormat: { type: String, enum: ['standard', 'naac', 'both'], default: 'standard' },
   additionalReportRecipients: [{
     type: String,
     trim: true,

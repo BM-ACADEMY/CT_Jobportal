@@ -263,7 +263,7 @@ const CollegeReports = () => {
             Generate executive summaries for your College Principal and Management.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             onClick={handleGenerateReport}
             disabled={generatingReport}
@@ -424,8 +424,18 @@ const CollegeReports = () => {
                   rel="noreferrer"
                   className="text-xs font-semibold text-[#39c884] hover:text-[#2ea86e] hover:underline flex items-center gap-1"
                 >
-                  <Download size={13} /> Download
+                  <Download size={13} /> {r.naacReportUrl && r.reportFormat === 'naac' ? 'PDF' : 'Download'}
                 </a>
+                {r.naacReportUrl && (
+                  <a
+                    href={`${import.meta.env.VITE_API_DOMAIN}${r.naacReportUrl}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ml-3 text-xs font-semibold text-[#39c884] hover:text-[#2ea86e] hover:underline flex items-center gap-1"
+                  >
+                    <Download size={13} /> NAAC (Excel)
+                  </a>
+                )}
               </div>
             ))}
           </div>
