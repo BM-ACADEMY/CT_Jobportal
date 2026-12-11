@@ -4,7 +4,10 @@ const c = require('../controllers/walkInDriveController');
 const { verifyToken, authorizeRoles, optionalVerifyToken } = require('../middlewares/authMiddleware');
 const { rateLimit } = require('../middlewares/rateLimit');
 
-const org = [verifyToken, authorizeRoles('company', 'recruiter')];
+const { requireTeamPermission } = require('../middlewares/teamPermission');
+
+// Team-managed recruiters need the Walk-in Drives and Job Fairs tick (owners and solo recruiters pass straight through).
+const org = [verifyToken, authorizeRoles('company', 'recruiter'), requireTeamPermission('walk_in_drives')];
 
 // Organiser (fixed paths first so ':slug' does not swallow them)
 router.post('/', ...org, rateLimit({ windowMs: 3600000, max: 20 }), c.createDrive);
