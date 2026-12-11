@@ -68,3 +68,11 @@ job-seeker routes). Full server run: 293 pass.
    and expect the 403 message. `GET /api/jobs/company-jobs` still works (My Jobs needs it).
 3. Owner ticks "Applicants / ATS Pipeline" in Manage permissions (the dialog now shows the current ticks);
    the recruiter can open Applicants and change a status without signing out.
+
+## V2-23: Walk-in Drives and Job Fairs permission (Dec 2026)
+
+- New team permission `walk_in_drives` ("Walk-in Drives and Job Fairs"). It gates every company walk-in drive API (`routes/drives.js`, the organiser routes) and the company job fair APIs (submit a fair, my fairs, ask for and see a stall). Owners and solo recruiters are not gated, as before. New invites start without it; the owner ticks it in Manage permissions.
+- Existing team recruiters keep their access: run `node scripts/grantWalkInDrives.js` (dry run) and then `--apply` once, by hand, straight after this is deployed.
+- The free walk-in drive allowance is counted per company (everyone with the same `company`), not per person. A person with no company counts alone.
+- Menu and page route: `client/src/config/teamPermissions.js` maps the key to `/company/drives` and `/company/job-fairs`, so the menu and PrivateRoute hide them like the other pages.
+- Live check after deploy: a team recruiter without the tick gets 403 on `POST /api/drives`; one who existed before the grant can still create a drive.
