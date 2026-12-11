@@ -1922,7 +1922,9 @@ const publicRegister = async (req, res) => {
     const currentStudentCount = await CollegeStudent.countDocuments({ college: drive.college._id });
     const studentLimit = require('../utils/collegePack').effectiveStudentLimit(drive.college);
     if (currentStudentCount >= studentLimit) {
-      return res.status(403).json({ msg: 'This college has reached its student capacity for the current plan. Please contact your placement officer.' });
+      const cw = require('../utils/collegeWaiting');
+      await cw.recordWaiting(require('../models/CollegeWaiting'), { college: drive.college._id, user: user._id, drive: drive._id });
+      return res.status(403).json({ code: 'COLLEGE_FULL', msg: cw.FULL_MESSAGE(drive.college.name) });
     }
 
     collegeStudent = new CollegeStudent({
