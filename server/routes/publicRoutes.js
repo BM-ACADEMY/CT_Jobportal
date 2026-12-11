@@ -520,4 +520,19 @@ router.post('/contact', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 
   }
 });
 
+// Read-only fair pipeline counts for Afra AI OS. Needs the x-aos-key header to match AOS_SUMMARY_KEY; without that env var
+// it answers 404, as if it did not exist. Counts only, never names or contacts.
+router.get('/aos/fair-summary', rateLimit({ windowMs: 60 * 1000, max: 30 }), async (req, res) => {
+  try {
+    const { keyOk, buildSummary } = require('../utils/aosSummary');
+    if (!process.env.AOS_SUMMARY_KEY) return res.status(404).json({ msg: 'Not found' });
+    if (!keyOk(req.get('x-aos-key'), process.env.AOS_SUMMARY_KEY)) return res.status(401).json({ msg: 'Not allowed' });
+    const list = await require('../models/FairOrganiser').find({}).select('stage nextActionDate').lean();
+    res.set('Cache-Control', 'no-store').json(buildSummary(list));
+  } catch (err) {
+    console.error('AOS summary error:', err.message);
+    res.status(500).json({ msg: 'Server error' });
+  }
+});
+
 module.exports = router;
