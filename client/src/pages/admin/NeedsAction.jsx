@@ -161,7 +161,7 @@ const NeedsAction = () => {
                 {item.detail && <p className="text-xs text-slate-400 truncate">{item.detail}</p>}
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <select
+                {item.kind !== 'organiser' && <select
                   value={item.owner?.id || ''}
                   disabled={savingId === item.id}
                   onChange={(e) => assign(item, e.target.value)}
@@ -171,7 +171,7 @@ const NeedsAction = () => {
                   <option value="">No owner</option>
                   {item.owner && !ownersFor(itemKey(item)).some((o) => o.id === item.owner.id) && <option value={item.owner.id}>{item.owner.name}</option>}
                   {ownersFor(itemKey(item)).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-                </select>
+                </select>}
                 <Link to={item.link} className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border border-slate-200 text-xs font-bold text-emerald-700 hover:bg-emerald-50">
                   Open <ChevronRight size={13} />
                 </Link>
