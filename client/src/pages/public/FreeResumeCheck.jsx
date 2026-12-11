@@ -22,6 +22,16 @@ const FreeResumeCheck = () => {
 
   useEffect(() => { trackEvent('resume_check_view', { content_name: 'Free resume check' }); }, []);
 
+  // Keep the result on this device so it can be unlocked right after sign-up (no second AI check).
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('resumeCheckResult') || 'null');
+      if (saved?.fixes?.length) setResult(saved);
+    } catch { /* ignore */ }
+  }, []);
+
+  const unlocked = !!user;
+
   const submit = async (e) => {
     e.preventDefault();
     setError('');
@@ -38,6 +48,7 @@ const FreeResumeCheck = () => {
         res = await axios.post(`${API}/public/resume-check`, { text });
       }
       setResult(res.data);
+      try { localStorage.setItem('resumeCheckResult', JSON.stringify(res.data)); } catch { /* ignore */ }
       trackEvent('resume_check_done', { content_name: 'Free resume check', value: res.data?.score });
     } catch (err) {
       setError(err.response?.data?.msg || 'The check did not work this time. Please try again in a minute.');
@@ -46,13 +57,13 @@ const FreeResumeCheck = () => {
     }
   };
 
-  const again = () => { setResult(null); setFile(null); setText(''); setError(''); if (fileRef.current) fileRef.current.value = ''; };
+  const again = () => { try { localStorage.removeItem('resumeCheckResult'); } catch { /* ignore */ } setResult(null); setFile(null); setText(''); setError(''); if (fileRef.current) fileRef.current.value = ''; };
 
   return (
     <div className="max-w-xl mx-auto px-4 py-8 sm:py-12">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#34B678] mb-2">Free, takes about a minute</p>
       <h1 className="text-3xl sm:text-4xl font-bold text-[#10213D] leading-tight">Check your resume</h1>
-      <p className="mt-3 text-zinc-600">See your score and the 3 fixes that matter most. No sign-up needed. We do not save your resume.</p>
+      <p className="mt-3 text-zinc-600">See your score and your top fix instantly. A free account unlocks the full result. We do not save your resume on our servers.</p>
 
       {!result && (
         <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
@@ -93,7 +104,7 @@ const FreeResumeCheck = () => {
             <p className="mt-1 text-sm font-bold text-[#1f8a57]">{scoreWord(result.score)}</p>
           </div>
 
-          {result.strengths?.length > 0 && (
+          {unlocked && result.strengths?.length > 0 && (
             <div>
               <h2 className="text-sm font-bold text-[#10213D] mb-2">What is already good</h2>
               <ul className="space-y-2">
@@ -105,11 +116,19 @@ const FreeResumeCheck = () => {
           <div>
             <h2 className="text-sm font-bold text-[#10213D] mb-2">Fix these 3 things first</h2>
             <ol className="space-y-2">
-              {result.fixes.map((f, i) => (<li key={i} className="flex gap-2 text-sm text-zinc-700"><Wrench size={16} className="mt-0.5 shrink-0 text-amber-600" />{f}</li>))}
+              {result.fixes.map((f, i) => (
+                <li key={i} className="flex gap-2 text-sm text-zinc-700">
+                  <Wrench size={16} className="mt-0.5 shrink-0 text-amber-600" />
+                  {unlocked || i === 0 ? f : <span className="select-none blur-sm" aria-hidden="true">{f}</span>}
+                </li>
+              ))}
             </ol>
+            {!unlocked && result.fixes.length > 1 && (
+              <p className="mt-2 text-xs font-bold text-[#1f8a57]">Fixes 2 and 3 are free too. Create a free account to unlock them.</p>
+            )}
           </div>
 
-          {result.searchTerms?.length > 0 && (
+          {unlocked && result.searchTerms?.length > 0 && (
             <div>
               <h2 className="text-sm font-bold text-[#10213D] mb-2">Jobs you could search for</h2>
               <div className="flex flex-wrap gap-2">
@@ -123,14 +142,14 @@ const FreeResumeCheck = () => {
           )}
 
           <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <p className="text-sm font-bold text-[#10213D]">Want the fixed version?</p>
-            <p className="mt-1 text-sm text-zinc-600">Create a free account to build an improved resume, take a free skill test and get matching jobs.</p>
+            <p className="text-sm font-bold text-[#10213D]">{unlocked ? 'Want the improved version?' : 'Unlock your full result, free'}</p>
+            <p className="mt-1 text-sm text-zinc-600">{unlocked ? 'Build an improved resume, take a free skill test and get matching jobs.' : 'Create a free account (30 seconds) to see all 3 fixes, your strengths and matching job titles. Then build an improved resume and take a free skill test.'}</p>
             <Link
               to={user ? '/candidate/resume-builder' : '/register?role=jobseeker&source=resume_check'}
               onClick={() => trackEvent('resume_check_cta', { content_name: 'Free resume check' })}
               className="mt-3 inline-flex w-full items-center justify-center gap-2 h-11 rounded-xl bg-[#10213D] text-white text-sm font-bold"
             >
-              {user ? 'Open the resume builder' : 'Create free account'} <ArrowRight size={16} />
+              {user ? 'Open the resume builder' : 'Unlock full result free'} <ArrowRight size={16} />
             </Link>
           </div>
 

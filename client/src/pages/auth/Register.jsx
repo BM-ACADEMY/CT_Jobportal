@@ -209,11 +209,19 @@ const RegisterPage = () => {
         setSuccessMsg(result.msg || 'OTP sent to your email.');
         setStep('otp');
       } else {
-        navigate(result.redirect);
+        navigate(afterSignup(result.redirect));
       }
     } else {
       setError(result.msg);
     }
+  };
+
+  // Sign-up that started from the free resume check goes back to the full result.
+  const afterSignup = (redirect) => {
+    try {
+      if (searchParams.get('source') === 'resume_check' && localStorage.getItem('resumeCheckResult')) return '/free-resume-check';
+    } catch { /* storage blocked: use the normal page */ }
+    return redirect;
   };
 
   const handleVerifyOtp = async (e) => {
@@ -229,7 +237,7 @@ const RegisterPage = () => {
     setLoading(false);
 
     if (result.success) {
-      navigate(result.redirect);
+      navigate(afterSignup(result.redirect));
     } else {
       setError(result.msg);
     }
