@@ -101,6 +101,7 @@ const { cleanReferrer } = require('../utils/referral');
 const registerUser = async (req, res) => {
   try {
     const { name, password, role, collegeName, collegeEmail, collegePhone, tpoPhone, phone } = req.body;
+    const collegeRole = require('../utils/collegeRole').cleanCollegeRole(req.body.collegeRole);
     const email = cleanEmail(req.body.email);
     const normalizedEmail = email;
     // Job seekers need a usable mobile number: counsellors and recruiters call them, and tests tie results to it.
@@ -206,7 +207,7 @@ const registerUser = async (req, res) => {
         display_id: displayId
       });
       await college.save();
-      user.collegeProfile = { college: college._id, designation: 'TPO' };
+      user.collegeProfile = { college: college._id, designation: collegeRole };
       await user.save();
 
       // A new college gets a call within 24 hours. Goes into Needs action so someone owns it. Never blocks signup.
