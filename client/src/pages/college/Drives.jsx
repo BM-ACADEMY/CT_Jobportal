@@ -10,6 +10,7 @@ import { Card, Tag } from 'antd';
 import { Input } from '@/components/ui/input';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import PhoneNumberInput from '@/components/shared/PhoneNumberInput';
+import { printDrivePoster } from '@/utils/drivePoster';
 
 const API = import.meta.env.VITE_API_BASE_URL;
 
@@ -639,6 +640,11 @@ const Drives = () => {
                     <button onClick={() => copyLink(drive.registrationUrl)} className="flex items-center gap-1 text-[10px] font-medium text-[#39c884] hover:text-[#2ea86e] bg-emerald-50/50 border border-emerald-100 px-3 py-1.5 rounded cursor-pointer">
                       <Copy size={12} /> Copy Link
                     </button>
+                    {drive.qrCodeUrl && (
+                      <button onClick={() => { if (!printDrivePoster(drive)) toast.error('Allow pop-ups to print the poster'); }} className="flex items-center gap-1 text-[10px] font-medium text-slate-700 hover:text-slate-900 bg-white border border-[#d9d9d9] px-3 py-1.5 rounded cursor-pointer">
+                        <Download size={12} /> Print poster
+                      </button>
+                    )}
                     <button onClick={() => window.open(drive.registrationUrl, '_blank')} className="flex items-center gap-1 text-[10px] font-medium text-blue-600 hover:text-blue-700 bg-blue-50/50 border border-blue-100 px-3 py-1.5 rounded cursor-pointer">
                       <ExternalLink size={12} /> Open
                     </button>
