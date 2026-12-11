@@ -259,6 +259,7 @@ const HomeGuest = () => {
                     { label: "I'm a college", to: '/for-colleges', audience: 'college' },
                     { label: 'Internships (free)', to: '/internships', audience: 'internships' },
                     { label: 'Walk-in drives', to: '/drives', audience: 'drives' },
+                    { label: 'Government jobs', to: '/government-jobs', audience: 'govt_jobs' },
                   ].map(item => (
                     <Link
                       key={item.audience}
