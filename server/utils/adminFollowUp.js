@@ -24,14 +24,17 @@ const planAutoAssign = (items = [], rules = [], owners = null) => {
 // `sent` is a Set of keys already sent, so each reminder goes out once.
 const planReminders = (items = [], sent = new Set()) => {
   const ownerReminders = [];
+  const ownerOverdue = []; // V2-03 T3: at 48 hours the owner is told once, besides the admins
   const escalations = [];
   (items || []).forEach((i) => {
     const lateKey = `late:${i.kind}:${i.id}`;
     const overdueKey = `overdue:${i.kind}:${i.id}`;
     if ((i.level === 'late' || i.level === 'overdue') && i.owner && !sent.has(lateKey)) ownerReminders.push({ item: i, key: lateKey });
     if (i.level === 'overdue' && !sent.has(overdueKey)) escalations.push({ item: i, key: overdueKey });
+    const ownerKey = `overdueowner:${i.kind}:${i.id}`;
+    if (i.level === 'overdue' && i.owner && !sent.has(ownerKey)) ownerOverdue.push({ item: i, key: ownerKey });
   });
-  return { ownerReminders, escalations };
+  return { ownerReminders, ownerOverdue, escalations };
 };
 
 const ageText = (h) => (h < 24 ? `${h}h` : `${Math.floor(h / 24)}d ${h % 24}h`);
@@ -50,4 +53,9 @@ const digestBody = ({ summary, items, failedPayments = 0, newUsers = 0, revenue 
 const paymentAlertBody = (rows) => `<p>${rows.length} payment${rows.length === 1 ? '' : 's'} failed:</p><ul style="padding-left:18px;margin:8px 0">${rows.map((p) =>
   `<li>₹${Number(p.amount || 0).toLocaleString('en-IN')} ${esc(p.email || p.user || '')} at ${esc(new Date(p.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }))}</li>`).join('')}</ul><p>A reply to the customer with a retry link recovers many of these.</p>`;
 
-module.exports = { planAutoAssign, planReminders, escalationBody, digestBody, paymentAlertBody };
+// V2-03 T1: the notice an owner gets when an item is given to them (auto or by an admin). One per item and owner.
+const assignedKey = (kind, id, ownerId) => `assigned:${kind}:${id}:${ownerId}`;
+const assignedText = (item) => ({ title: `New for you: ${item.label}`, message: `New for you: ${item.label}: ${item.title}` });
+const overdueOwnerText = (item) => ({ title: `Overdue: ${item.label}`, message: `Overdue: ${item.title}. The admin has been told.` });
+
+module.exports = { assignedKey, assignedText, overdueOwnerText, planAutoAssign, planReminders, escalationBody, digestBody, paymentAlertBody };
