@@ -1,18 +1,12 @@
-import { trackEvent, getUtm } from '../utils/analytics';
+import { trackSignUp, getUtm } from '../utils/analytics';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 
 const AuthContext = createContext();
 
-// Ad events for a completed sign-up: CompleteRegistration for everyone, plus StudentRegistration or
-// CompanyRegistration so each shows separately in Meta Events Manager.
+// A sign-up started in this browser, finished when its email code is verified (see verifyOtp).
 const PENDING_SIGNUP = 'vv_pending_signup';
-const trackSignUp = (role) => {
-  trackEvent('sign_up', { method: 'email', role });
-  if (role === 'jobseeker') trackEvent('student_registered', { role });
-  else if (role === 'company' || role === 'recruiter') trackEvent('company_registered', { role });
-};
 const API_URL = `${import.meta.env.VITE_API_BASE_URL}/auth`;
 
 const getRoleRoute = (role) => {

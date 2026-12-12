@@ -55,6 +55,15 @@ const META_CUSTOM = {
   job_posted: 'JobPosted',
 };
 
+// Ad events for a completed sign-up (once per sign-up): CompleteRegistration for everyone, plus
+// StudentRegistration or CompanyRegistration so each shows separately in Meta Events Manager.
+// Only the role and the method go with it: never a name, email or phone.
+export const trackSignUp = (role, method = 'email') => {
+  trackEvent('sign_up', { method, role });
+  if (role === 'jobseeker') trackEvent('student_registered', { role });
+  else if (role === 'company' || role === 'recruiter') trackEvent('company_registered', { role });
+};
+
 export const trackEvent = (name, params = {}) => {
   const payload = { ...params, ...getUtm() };
   if (GA_ID) safe(() => window.gtag?.('event', name, payload));
