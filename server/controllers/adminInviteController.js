@@ -30,7 +30,7 @@ const mailInvite = async (admin, token, invitedBy) => {
     <p>${esc(invitedBy || 'A Super Admin')} added you as an admin on Velaivaaipu. Choose your password with the button below. The link works once and expires in 24 hours.</p>
     <p style="margin:20px 0;"><a href="${link}" style="background:#10b981;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold;">Set my password</a></p>
     <p style="font-size:12px;color:#64748b;">Sign in later at ${esc(baseUrl())}/admin/login. A code will be mailed to this address each time you sign in. If you did not expect this, ignore this email.</p>`);
-  return sendEmail({ email: admin.email, subject: 'Set your Velaivaaipu admin password', html });
+  return sendEmail({ email: admin.email, kind: 'code', subject: 'Set your Velaivaaipu admin password', html });
 };
 
 const newInvite = () => {

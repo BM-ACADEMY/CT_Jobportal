@@ -9,7 +9,7 @@ const record = (type, purpose, user, ms) => {
 // Sends the mail and records "sent" (with how long the mail server took) or "send_failed".
 const sendTracked = async (sendEmail, purpose, user, options) => {
   const t0 = Date.now();
-  const ok = await sendEmail(options);
+  const ok = await sendEmail({ ...options, kind: 'code' }); // codes go from the code mailbox (CODE_USER_EMAIL)
   record(ok ? 'sent' : 'send_failed', purpose, user, Date.now() - t0);
   return ok;
 };

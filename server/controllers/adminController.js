@@ -58,6 +58,7 @@ const loginAdmin = async (req, res) => {
 
       await sendEmail({
         email: admin.email,
+        kind: 'code',
         subject: 'Admin Login Code',
         html: `<p>Your 6-digit admin login code is: <strong>${otp}</strong>. It expires in 10 minutes. If this was not you, change your password.</p>`
       });
@@ -626,6 +627,7 @@ const updateAdminProfile = async (req, res) => {
       
       await sendEmail({
         email: email.toLowerCase(),
+        kind: 'code',
         subject: 'Admin Email Change OTP',
         html: `<p>Your 4-digit OTP to confirm email change is: <strong>${otp}</strong>. Expires in 10 mins.</p>`
       });
