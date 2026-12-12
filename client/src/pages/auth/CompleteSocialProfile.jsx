@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import axios from 'axios';
+import { trackSignUp } from '../../utils/analytics';
 import { Briefcase, UserSearch, Building2, GraduationCap, Lock } from 'lucide-react';
 import {
   AuthShell, AuthPanel, PanelPoints, PanelImage, AuthHeading, AuthAlert, SubmitButton, EyeToggle,
@@ -49,6 +50,8 @@ const CompleteSocialProfile = () => {
       });
 
       const { user, token: newToken } = res.data;
+      // This page only appears for a new Google account, so finishing it is a sign-up.
+      trackSignUp(user?.role || role, 'google');
       const result = await completeSocialLogin(newToken, user);
       if (result.success) {
         navigate(result.redirect);
