@@ -170,6 +170,7 @@ router.get('/jobs', getJobs);
 router.get('/external-jobs', require('../controllers/externalJobController').listExternalJobs);
 router.get('/users/:id/usage', require('../controllers/adminUserUsageController').getUserUsage);
 router.post('/external-jobs', require('../controllers/externalJobController').createExternalJob);
+router.get('/jobs/:id/reports', require('../controllers/jobReportController').listJobReports);
 router.patch('/jobs/:id/scam-review', require('../controllers/jobScamReviewController').setJobScamReviewed);
 router.delete('/jobs/:id', deleteJob);
 router.post('/jobs/:id/sponsor', require('../controllers/jobPromotionController').sponsorJob);

@@ -59,6 +59,16 @@ const ManageJobs = () => {
     }
   };
 
+  // What reporters chose and wrote for one job (admin only, first names only). Opens under the "Needs review" row.
+  const [reportsOpen, setReportsOpen] = useState({ id: '', rows: [], loading: false });
+  const toggleReports = async (jobId) => {
+    if (reportsOpen.id === jobId) { setReportsOpen({ id: '', rows: [], loading: false }); return; }
+    setReportsOpen({ id: jobId, rows: [], loading: true });
+    try {
+      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/admin/jobs/${jobId}/reports`);
+      setReportsOpen({ id: jobId, rows: Array.isArray(res.data) ? res.data : [], loading: false });
+    } catch { toast.error('Could not load the reasons'); setReportsOpen({ id: '', rows: [], loading: false }); }
+  };
   const markChecked = async (jobId) => {
     try {
       await axios.patch(`${import.meta.env.VITE_API_BASE_URL}/admin/jobs/${jobId}/scam-review`, { reviewed: true });
@@ -212,7 +222,24 @@ const ManageJobs = () => {
                                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100">
                                   Needs review: {job.scamFlags.map((f) => ({ asks_for_money: 'asks for money', private_chat_or_otp: 'asks for OTP or private chat', pay_too_good: 'pay looks too good', inappropriate_content: 'vulgar or adult wording', reported_by_users: `reported by ${job.reportCount || 1} user${(job.reportCount || 1) > 1 ? 's' : ''}` }[f] || f)).join(', ')}
                                 </span>
+                                {job.scamFlags.includes('reported_by_users') && (
+                                  <button type="button" onClick={() => toggleReports(job._id)} className="min-h-9 px-2 text-[11px] font-bold text-indigo-600 hover:underline">
+                                    {reportsOpen.id === job._id ? 'Hide reasons' : 'See reasons'}
+                                  </button>
+                                )}
                                 <button type="button" onClick={() => markChecked(job._id)} className="text-[10px] font-bold text-emerald-600 hover:underline">Looks fine</button>
+                              </div>
+                            )}
+                            {reportsOpen.id === job._id && (
+                              <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 max-w-md">
+                                {reportsOpen.loading ? <p className="text-xs text-slate-400">Loading...</p>
+                                  : reportsOpen.rows.length === 0 ? <p className="text-xs text-slate-400">No reports found.</p>
+                                  : reportsOpen.rows.map((r) => (
+                                    <div key={r.id} className="text-xs text-slate-700">
+                                      <p className="font-bold">{r.reasonLabel} <span className="font-normal text-slate-400">· {r.reporter} · {new Date(r.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span></p>
+                                      {r.note && <p className="text-slate-600 break-words">{r.note}</p>}
+                                    </div>
+                                  ))}
                               </div>
                             )}
                           </div>

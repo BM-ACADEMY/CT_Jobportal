@@ -95,6 +95,10 @@ const submitFair = async (req, res) => {
     const { error, data } = u.cleanFairInput({ ...req.body, kind: 'own' });
     if (error) return res.status(400).json({ msg: error });
     if (new Date(data.date).getTime() < istDayStart().getTime()) return res.status(400).json({ msg: 'The fair date has already passed.' });
+    // Vulgar, abusive or adult wording gets its own reason (V2-19), before the money and OTP check.
+    if (require('../utils/contentFlags').inappropriateText(`${data.title} ${data.description} ${data.eligibility}`)) {
+      return res.status(400).json({ msg: 'This fair was not sent because the wording is vulgar, abusive or adult. Please remove it and send it again.', code: 'content_blocked' });
+    }
     const { jobScamFlags } = require('../utils/jobScamFlags');
     if (jobScamFlags({ title: data.title, description: `${data.description} ${data.eligibility}` }).length) {
       return res.status(400).json({ msg: 'A job fair must be free for job seekers. Remove any request for money, OTP or private chat and send it again.' });

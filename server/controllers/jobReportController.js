@@ -33,4 +33,17 @@ const reportJob = async (req, res) => {
   }
 };
 
-module.exports = { reportJob, REASONS };
+// @route GET /api/admin/jobs/:id/reports   Admin routes only (see routes/adminRoutes.js)
+// What each person chose and wrote, newest first. Reporter's first name only: no email, no phone.
+const listJobReports = async (req, res) => {
+  try {
+    if (!HEX.test(String(req.params.id))) return res.status(400).json({ msg: 'Invalid job id' });
+    const rows = await JobReport.find({ job: req.params.id }).sort({ createdAt: -1 }).limit(100).populate('reporter', 'name').lean();
+    res.json(require('../utils/jobReportView').shapeReports(rows));
+  } catch (err) {
+    console.error('List job reports error:', err.message);
+    res.status(500).json({ msg: 'Server error' });
+  }
+};
+
+module.exports = { reportJob, listJobReports, REASONS };
