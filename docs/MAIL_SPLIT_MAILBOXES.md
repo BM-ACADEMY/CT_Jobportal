@@ -30,6 +30,7 @@ UPDATES_USER_EMAIL=updates@velaivaaipu.in
 UPDATES_USER_PASS=<updates@ mailbox password>
 LIFECYCLE_MAX_PER_RUN=50
 FAIR_MAILS_MAX=50
+RECRUITER_NUDGE_MAX_PER_RUN=30
 ```
 
 Keep `MAIL_FROM="Velaivaaipu" <hello@velaivaaipu.in>` and `MAIL_REPLY_TO=hello@velaivaaipu.in` as they are.
