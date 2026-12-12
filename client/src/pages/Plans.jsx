@@ -106,7 +106,7 @@ const Plans = () => {
             Start free. <span className="text-[#34B678]">Pay only</span> for what you use.
           </h1>
           <p className="mt-5 text-zinc-600 text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
-            Every audience has a free plan. The paid plans below are the ones on sale right now, at the same prices you will see at checkout.
+            Every audience has a free plan. {paymentsEnabled ? 'Paid plans are on sale now, at the same prices you will see at checkout.' : 'Paid plans below show the prices you will see at checkout once online payments open.'}
           </p>
         </motion.div>
       </section>
