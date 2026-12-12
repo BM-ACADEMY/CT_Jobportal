@@ -64,6 +64,7 @@ const requestCode = async (rawPhone, deps) => {
   if (existing && existing.email && !isPlaceholderEmail(existing.email) && deps.sendEmail) {
     const mailed = await deps.sendEmail({
       email: existing.email,
+      kind: 'code',
       subject: 'Your Velaivaaipu login code',
       html: deps.otpEmail ? deps.otpEmail(existing.name, code) : `<p>Your login code is <b>${code}</b>. It expires in 5 minutes.</p>`,
     });
