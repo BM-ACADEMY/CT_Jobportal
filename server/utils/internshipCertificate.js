@@ -64,4 +64,11 @@ const buildCertificate = ({ application, applicant, job, company, college }) => 
   return cert;
 };
 
-module.exports = { RESPONSE_STATUSES, generateCertificateCode, isValidCode, statusUpdateExtras, buildCertificate, esc };
+// The public check page a printed certificate's QR opens. FRONTEND_URL may list several sites (comma separated):
+// the first one is the main site. Never a relative link, which a phone camera cannot open.
+const certificateUrl = (code, frontendUrl = process.env.FRONTEND_URL) => {
+  const base = String(frontendUrl || 'https://velaivaaipu.in').split(',')[0].trim().replace(/\/+$/, '') || 'https://velaivaaipu.in';
+  return `${base}/certificate/${encodeURIComponent(code)}`;
+};
+
+module.exports = { RESPONSE_STATUSES, generateCertificateCode, isValidCode, statusUpdateExtras, buildCertificate, certificateUrl, esc };

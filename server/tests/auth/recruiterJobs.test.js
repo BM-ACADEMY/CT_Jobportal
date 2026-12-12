@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { computeResponseTime, formatResponseTime } = require('../../utils/recruiterResponse');
-const { statusUpdateExtras, generateCertificateCode, isValidCode, buildCertificate } = require('../../utils/internshipCertificate');
+const { statusUpdateExtras, generateCertificateCode, isValidCode, buildCertificate, certificateUrl } = require('../../utils/internshipCertificate');
 const { cleanWalkIn } = require('../../utils/walkIn');
 const { runRecruiterNudge, groupUnread } = require('../../cron/recruiterNudge');
 
@@ -150,4 +150,11 @@ test('nudge sends once, and not again while the last one is under 3 days old', a
     assert.equal(r2.sent, 0);
     assert.equal(f2.calls.length, 0);
   } finally { delete process.env.RECRUITER_NUDGE_ENABLED; }
+});
+
+test('certificate QR opens the full public check page, whatever FRONTEND_URL looks like', () => {
+  assert.equal(certificateUrl('VV-ABCDEFGHJK', 'https://velaivaaipu.in'), 'https://velaivaaipu.in/certificate/VV-ABCDEFGHJK');
+  assert.equal(certificateUrl('VV-ABCDEFGHJK', 'https://velaivaaipu.in/, https://www.velaivaaipu.in'), 'https://velaivaaipu.in/certificate/VV-ABCDEFGHJK');
+  assert.equal(certificateUrl('VV-ABCDEFGHJK', ''), 'https://velaivaaipu.in/certificate/VV-ABCDEFGHJK');
+  assert.equal(certificateUrl('VV-ABCDEFGHJK', undefined), 'https://velaivaaipu.in/certificate/VV-ABCDEFGHJK');
 });
