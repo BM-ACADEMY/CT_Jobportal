@@ -1,3 +1,5 @@
+import NotFound from '../pages/system/NotFound';
+import DevScreens from '../pages/system/DevScreens';
 import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -805,7 +807,8 @@ const AppRoutes = () => {
       </Route>
 
       {/* Fallback */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {import.meta.env.DEV && <Route path="/dev/screens" element={<DevScreens />} />}
+      <Route path="*" element={<NotFound />} />
     </Routes>
     </Suspense>
   );

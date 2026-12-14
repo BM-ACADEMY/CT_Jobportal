@@ -7,17 +7,28 @@
 <meta name="robots" content="noindex" />
 <title>You are offline - Velaivaaipu</title>
 <style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8fafc;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;text-align:center;padding:24px}
-  main{max-width:360px}
-  img{width:96px;height:auto;margin-bottom:20px}
-  h1{font-size:22px;margin:0 0 8px}
-  p{font-size:15px;line-height:1.5;color:#475569;margin:0 0 20px}
-  button{background:#059669;color:#fff;border:0;padding:12px 22px;font-size:15px;font-weight:700;border-radius:10px;cursor:pointer}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ecfdf5,#fff 50%,#f0fdfa);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;text-align:center;padding:24px;overflow:hidden}
+  .glow{position:fixed;border-radius:50%;filter:blur(60px);pointer-events:none}
+  .g1{width:300px;height:300px;left:-90px;top:-90px;background:rgba(110,231,183,.35);animation:pulse 9s ease-in-out infinite}
+  .g2{width:340px;height:340px;right:-80px;bottom:-100px;background:rgba(94,234,212,.3);animation:pulse 11s ease-in-out infinite reverse}
+  main{position:relative;max-width:360px;animation:rise .5s ease-out both}
+  .badge{width:80px;height:80px;margin:0 auto 20px;border-radius:24px;background:#fff;box-shadow:0 12px 30px rgba(5,150,105,.18);display:flex;align-items:center;justify-content:center;animation:float 4s ease-in-out infinite}
+  .badge img{width:48px;height:auto}
+  h1{font-size:24px;margin:0 0 8px;font-weight:800}
+  p{font-size:15px;line-height:1.55;color:#475569;margin:0 0 24px}
+  button{background:#059669;color:#fff;border:0;padding:13px 26px;min-height:44px;font-size:15px;font-weight:700;border-radius:12px;cursor:pointer;box-shadow:0 8px 20px rgba(5,150,105,.25);transition:transform .15s,background .15s}
+  button:hover{background:#047857;transform:translateY(-2px)}
+  @keyframes float{50%{transform:translateY(-10px)}}
+  @keyframes pulse{50%{transform:scale(1.15)}}
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
+<div class="glow g1"></div><div class="glow g2"></div>
 <main>
-  <img src="/velaivaaipu-mark.png" alt="Velaivaaipu" />
+  <div class="badge"><img src="/velaivaaipu-mark.png" alt="Velaivaaipu" /></div>
   <h1>You are offline</h1>
   <p>Jobs and your account need an internet connection. Check your network and try again.</p>
   <button type="button" onclick="location.reload()">Try again</button>

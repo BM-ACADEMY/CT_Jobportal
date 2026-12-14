@@ -3,6 +3,7 @@ import { BrowserRouter as Router } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import AppRoutes from './routes/AppRoutes';
+import ErrorBoundary from './components/common/ErrorBoundary';
 import ScrollToTop from './components/common/ScrollToTop';
 import IntroLoader from './components/common/IntroLoader';
 import RouteTracker from './components/common/RouteTracker';
@@ -18,7 +19,9 @@ function App() {
         <Router>
           <ScrollToTop />
           <RouteTracker />
-          <AppRoutes />
+          <ErrorBoundary>
+            <AppRoutes />
+          </ErrorBoundary>
         </Router>
       </SocketProvider>
     </AuthProvider>
