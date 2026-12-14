@@ -95,7 +95,7 @@ export const AuthProvider = ({ children }) => {
       const res = await axios.post(`${API_URL}/login`, { email, password, ...(turnstileToken ? { turnstileToken } : {}) });
       
       if (res.data.requireOtp) {
-        return { success: true, requireOtp: true, email: res.data.email, msg: res.data.msg };
+        return { success: true, requireOtp: true, email: res.data.email, msg: res.data.msg, verifyVia: res.data.verifyVia, phone: res.data.phone };
       }
 
       const { user, token: resToken } = res.data;

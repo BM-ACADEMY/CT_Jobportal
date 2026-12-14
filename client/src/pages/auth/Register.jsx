@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { JOB_CATEGORIES } from '@/data/jobCategories';
 import { COLLEGE_DATA_SAFETY_LINE } from '@/data/collegePrivacy';
 import TurnstileWidget, { turnstileEnabled } from '@/components/common/TurnstileWidget';
-import WhatsAppLogin from '@/components/auth/WhatsAppLogin';
+import axios from 'axios';
+import { trackSignUp } from '@/utils/analytics';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -104,6 +105,7 @@ const PANELS = {
   },
 };
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 const iconCls = 'absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none';
 const msgCls = 'text-xs font-medium text-rose-600';
 
@@ -125,6 +127,17 @@ const RegisterPage = () => {
   const [step, setStep] = useState('form');
   const [registeredEmail, setRegisteredEmail] = useState('');
   const [otp, setOtp] = useState('');
+  // Job seekers choose which one to verify: the email code or a WhatsApp code to their mobile number.
+  const [verifyVia, setVerifyVia] = useState('email');
+  const [waEnabled, setWaEnabled] = useState(false);
+  const [codeVia, setCodeVia] = useState('email'); // how the code that is now on screen was sent
+  const [codePhone, setCodePhone] = useState('');
+  const { completeSocialLogin } = useAuth();
+  React.useEffect(() => {
+    let alive = true;
+    axios.get(`${API_BASE}/auth/whatsapp/status`).then((r) => { if (alive) setWaEnabled(!!r.data?.enabled); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   const form = useForm({
     resolver: zodResolver(registerSchema),
@@ -156,7 +169,17 @@ const RegisterPage = () => {
     if (timer > 0) return;
     setResending(true);
     setError('');
-    const result = await resendOtp(registeredEmail);
+    let result;
+    if (codeVia === 'whatsapp') {
+      try {
+        const { data } = await axios.post(`${API_BASE}/auth/whatsapp/resend-signup`, { email: registeredEmail });
+        result = { success: true, msg: data.sent === 'email' ? `We emailed the code to ${data.maskedEmail}.` : 'We sent a new code to your WhatsApp.' };
+      } catch (err) {
+        result = { success: false, msg: err.response?.data?.msg || 'Could not send the code. Please try again.' };
+      }
+    } else {
+      result = await resendOtp(registeredEmail);
+    }
     setResending(false);
     if (result.success) {
       setSuccessMsg(result.msg);
@@ -190,6 +213,7 @@ const RegisterPage = () => {
       phone: `${values.countryCode}${values.mobileNumber}`,
       password: values.password,
       role: selectedRole,
+      ...(selectedRole === 'jobseeker' && waEnabled && verifyVia === 'whatsapp' && values.countryCode === '+91' ? { verifyVia: 'whatsapp' } : {}),
       ...(botToken ? { turnstileToken: botToken } : {}),
       ...(searchParams.get('ref') ? { ref: searchParams.get('ref') } : {}),
       ...(brandConsent ? { brandConsent: true } : {}),
@@ -207,6 +231,9 @@ const RegisterPage = () => {
     if (result.success) {
       if (result.requireOtp) {
         setRegisteredEmail(result.email);
+        setCodeVia(result.verifyVia === 'whatsapp' ? 'whatsapp' : 'email');
+        setCodePhone(result.phone || '');
+        setOtp('');
         setSuccessMsg(result.msg || 'OTP sent to your email.');
         setStep('otp');
       } else {
@@ -226,7 +253,18 @@ const RegisterPage = () => {
     setLoading(true);
     setError('');
 
-    const result = await verifyOtp(registeredEmail, otp);
+    let result;
+    if (codeVia === 'whatsapp') {
+      try {
+        const { data } = await axios.post(`${API_BASE}/auth/whatsapp/verify`, { phone: codePhone, code: otp });
+        trackSignUp('jobseeker');
+        result = await completeSocialLogin(data.token, data.user);
+      } catch (err) {
+        result = { success: false, msg: err.response?.data?.msg || 'That code is not right. Please try again.' };
+      }
+    } else {
+      result = await verifyOtp(registeredEmail, otp);
+    }
     setLoading(false);
 
     if (result.success) {
@@ -375,6 +413,22 @@ const RegisterPage = () => {
                   </FormItem>
                 )}
               />
+
+              {selectedRole === 'jobseeker' && waEnabled && form.watch('countryCode') === '+91' && (
+                <fieldset className="space-y-2">
+                  <legend className={labelCls}>Verify your account with</legend>
+                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Verify with">
+                    {[['email', 'Email code', 'We email you a 6-digit code'], ['whatsapp', 'WhatsApp code', 'We message your mobile number']].map(([v, title, sub]) => (
+                      <button key={v} type="button" role="radio" aria-checked={verifyVia === v} onClick={() => setVerifyVia(v)}
+                        className={`rounded-xl px-3 py-2.5 text-left ring-1 transition ${verifyVia === v ? 'ring-2 ring-[#34B678] bg-[#f4faf7]' : 'ring-zinc-200 bg-white hover:bg-zinc-50'}`}>
+                        <span className="block text-sm font-bold text-zinc-900">{title}</span>
+                        <span className="block text-xs text-zinc-500">{sub}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="m-0 text-xs text-zinc-500">One of them is enough. Your email and mobile number can each be used on one account only.</p>
+                </fieldset>
+              )}
 
               {isCollege && (
                 <div className="rounded-2xl bg-[#f4faf7] ring-1 ring-[#34B678]/15 p-4 space-y-4">
@@ -528,7 +582,6 @@ const RegisterPage = () => {
               </p>
             </form>
           </Form>
-          {selectedRole === 'jobseeker' && <div className="mt-4"><WhatsAppLogin /></div>}
 
           <p className="mt-5 text-center text-sm text-zinc-500 m-0">
             Already have an account? <TextLink to="/login">Sign in</TextLink>
@@ -536,8 +589,10 @@ const RegisterPage = () => {
         </>
       ) : (
         <>
-          <AuthHeading title="Verify your email">
-            Enter the 6-digit code we sent to <span className="font-semibold text-[#10213D] break-all">{registeredEmail}</span>.
+          <AuthHeading title={codeVia === 'whatsapp' ? 'Verify your mobile number' : 'Verify your email'}>
+            {codeVia === 'whatsapp'
+              ? <>Enter the 6-digit code we sent to your WhatsApp number <span className="font-semibold text-[#10213D]">+{codePhone}</span>.</>
+              : <>Enter the 6-digit code we sent to <span className="font-semibold text-[#10213D] break-all">{registeredEmail}</span>.</>}
           </AuthHeading>
 
           {!error && <AuthAlert type="success">{successMsg}</AuthAlert>}
@@ -553,7 +608,7 @@ const RegisterPage = () => {
 
           <ResendLine timer={timer} resending={resending} onResend={handleResend} />
           <p className="mt-2 text-center text-sm text-zinc-500 m-0">
-            Wrong email?{' '}
+            {codeVia === 'whatsapp' ? 'Wrong number?' : 'Wrong email?'}{' '}
             <button
               type="button"
               onClick={() => { setStep('form'); setOtp(''); setError(''); }}

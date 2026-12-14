@@ -126,10 +126,25 @@ const registerUser = async (req, res) => {
       });
     }
 
+    // One mobile number = one account (and one email = one account). The person picks which one to verify.
+    const wa = require('../utils/whatsappLogin');
+    let waPhone = null;
+    if (role === 'jobseeker') {
+      if (await require('../utils/phoneUnique').findPhoneOwner(User, phone)) {
+        return res.status(400).json({ msg: 'This mobile number is already used by another account. Please sign in, or use a different number.' });
+      }
+      if (req.body.verifyVia === 'whatsapp') {
+        waPhone = wa.normalizeIndianMobile(phone);
+        if (!wa.isEnabled() || !waPhone) {
+          return res.status(400).json({ msg: 'WhatsApp codes work for Indian mobile numbers only. Please verify by email instead.' });
+        }
+      }
+    }
+
     let user = await User.findOne({ email: normalizedEmail });
     if (user) {
       if (user.isVerified) {
-        return res.status(400).json({ msg: 'User already exists and is verified' });
+        return res.status(400).json({ msg: 'This email is already registered. Please sign in, or use a different email.' });
       }
       // If user exists but NOT verified, we will overwrite their details (allow them to resend OTP)
       await User.deleteOne({ email: normalizedEmail });
@@ -160,6 +175,14 @@ const registerUser = async (req, res) => {
       },
       ...(role === 'college' && tpoPhone ? {} : {}), // Keep college-specific profile logic as needed or handle above
     });
+
+    if (waPhone) {
+      // An unfinished sign-up never keeps a number locked.
+      await User.deleteMany({ whatsappPhone: waPhone, isVerified: false });
+      user.whatsappPhone = waPhone;
+      user.otp = null;
+      user.otpExpiry = null;
+    }
 
     // Optional tick at sign-up: allow sister brands to contact about training and hiring.
     if (req.body.brandConsent === true) user.brandConsent = { contact: true, at: new Date(), withdrawnAt: null, source: 'signup' };
@@ -224,6 +247,26 @@ const registerUser = async (req, res) => {
         }).catch(err => console.error('College call notice failed:', err.message));
         require('../utils/requestOwnerAlert').alertRequestOwner({ io: req.io, title: 'New college: call within 24 hours', message: `${college.name} just registered (${name}). Please call them within 24 hours.`, requestType: 'college_call' });
       } catch (err) { console.error('College call task failed:', err.message); }
+    }
+
+    // Chose WhatsApp: send the code to the number instead of the email.
+    if (waPhone) {
+      try {
+        const { requestCode } = wa;
+        const { PhoneOtp } = { PhoneOtp: require('../models/PhoneOtp') };
+        const sent = await requestCode(waPhone, {
+          PhoneOtp, User, Role, sendEmail,
+          sendTemplate: require('../utils/whatsapp').sendWhatsAppTemplate,
+        });
+        return res.status(201).json({
+          requireOtp: true, verifyVia: 'whatsapp', email: user.email, phone: waPhone,
+          msg: sent.sent === 'email' ? `WhatsApp could not deliver, so we emailed the code to ${sent.maskedEmail}.` : 'We sent a 6-digit code to your WhatsApp.',
+        });
+      } catch (e) {
+        if (!e.status) console.error('Sign-up WhatsApp code error:', e.message);
+        // The account stays unverified; the person can resend or sign up again with email.
+        return res.status(e.status || 502).json({ msg: e.msg || 'We could not send the code. Please try again, or verify by email.' });
+      }
     }
 
     // Send OTP Email

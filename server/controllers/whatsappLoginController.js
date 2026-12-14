@@ -5,7 +5,8 @@ const sendEmail = require('../utils/sendEmail');
 const { sendWhatsAppTemplate } = require('../utils/whatsapp');
 const { requestCode, verifyCode, isEnabled } = require('../utils/whatsappLogin');
 
-const deps = () => ({ PhoneOtp, User, Role, sendTemplate: sendWhatsAppTemplate, sendEmail });
+const { findPhoneOwner } = require('../utils/phoneUnique');
+const deps = () => ({ PhoneOtp, User, Role, sendTemplate: sendWhatsAppTemplate, sendEmail, findPhoneOwner: (phone) => findPhoneOwner(User, phone) });
 
 // @route GET /api/auth/whatsapp/status  (lets the login page decide whether to show the button)
 const status = (req, res) => res.json({ enabled: isEnabled() });
@@ -53,4 +54,19 @@ const verify = async (req, res) => {
   }
 };
 
-module.exports = { status, request, verify };
+// @route POST /api/auth/whatsapp/resend-signup  { email }
+// New code for a sign-up that chose "verify by WhatsApp" (no bot check: the number and hourly limits still apply).
+const resendSignup = async (req, res) => {
+  try {
+    const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+    const user = email ? await User.findOne({ email, isVerified: false }) : null;
+    if (!user || !user.whatsappPhone) return res.json({ sent: 'whatsapp' });
+    res.set('Cache-Control', 'no-store');
+    res.json(await requestCode(user.whatsappPhone, deps()));
+  } catch (e) {
+    if (!e.status) console.error('WhatsApp sign-up resend error:', e.message);
+    res.status(e.status || 500).json({ msg: e.msg || 'Server error' });
+  }
+};
+
+module.exports = { status, request, verify, resendSignup };

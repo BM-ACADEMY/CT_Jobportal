@@ -36,6 +36,7 @@ router.post('/login', loginLimiter, turnstile(), loginUser);
 router.get('/whatsapp/status', whatsappLogin.status);
 router.post('/whatsapp/request', otpLimiter, turnstile(), whatsappLogin.request);
 router.post('/whatsapp/verify', loginLimiter, whatsappLogin.verify);
+router.post('/whatsapp/resend-signup', otpLimiter, perEmailOtp, whatsappLogin.resendSignup);
 router.post('/logout', verifyToken, logoutUser);
 router.post('/forgot-password', otpLimiter, perEmailOtp, forgotPassword);
 router.post('/reset-password', otpLimiter, resetPassword);

@@ -109,3 +109,27 @@ test('falls back to email only for a number already linked to a real email', asy
   await assert.rejects(() => w.requestCode('9876543211', d2), { status: 502 });
   await assert.rejects(() => w.requestCode('9876543299', makeDeps(base)), { status: 502 });
 });
+
+test('a sign-up that chose WhatsApp becomes verified by the right code', async () => {
+  const d = makeDeps();
+  const pending = { whatsappPhone: '919876543210', email: 'new@x.com', password: 'hash', isVerified: false, role: { name: 'jobseeker' }, save: async () => {} };
+  d.User.users.push(pending);
+  await w.requestCode('9876543210', d);
+  const code = d.sent[0].params[0];
+  const u = await w.verifyCode('9876543210', code, d);
+  assert.equal(u, pending);
+  assert.equal(u.isVerified, true);
+  assert.ok(u.whatsappVerifiedAt);
+  assert.equal(d.User.users.length, 1);
+});
+
+test('a number already on a verified email account links to it, no second account', async () => {
+  const owner = { _id: 'u1', email: 'a@b.com', isVerified: true, role: { name: 'jobseeker' }, save: async () => {} };
+  const d = makeDeps({ findPhoneOwner: async () => owner });
+  d.User.findOne = (q) => { const u = q._id ? owner : (d.User.users.find(x => x.whatsappPhone === q.whatsappPhone) || null); const p = Promise.resolve(u); p.populate = async () => u; return p; };
+  await w.requestCode('9876543210', d);
+  const u = await w.verifyCode('9876543210', d.sent[0].params[0], d);
+  assert.equal(u, owner);
+  assert.equal(owner.whatsappPhone, '919876543210');
+  assert.equal(d.User.users.length, 0);
+});

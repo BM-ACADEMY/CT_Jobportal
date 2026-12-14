@@ -101,6 +101,25 @@ const verifyCode = async (rawPhone, rawCode, deps) => {
   await deps.PhoneOtp.deleteMany({ phone });
 
   let user = await deps.User.findOne({ whatsappPhone: phone }).populate('role');
+  // A sign-up that chose "verify by WhatsApp": the right code proves the number, so the account becomes verified.
+  if (user && !user.isVerified && user.password) {
+    user.isVerified = true;
+    user.whatsappVerifiedAt = now;
+    user.otp = null;
+    user.otpExpiry = null;
+    await user.save();
+  }
+  // One number, one account: if a verified email account already has this number, the code proves it is the
+  // owner, so link the number to that account instead of creating a second one.
+  if (!user && deps.findPhoneOwner) {
+    const owner = await deps.findPhoneOwner(phone);
+    if (owner) {
+      owner.whatsappPhone = phone;
+      owner.whatsappVerifiedAt = now;
+      await owner.save();
+      user = await deps.User.findOne({ _id: owner._id }).populate('role');
+    }
+  }
   if (!user) {
     const role = await deps.Role.findOne({ name: 'jobseeker' });
     if (!role) throw err(500, 'Server error');
