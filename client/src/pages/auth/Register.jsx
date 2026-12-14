@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { JOB_CATEGORIES } from '@/data/jobCategories';
 import { COLLEGE_DATA_SAFETY_LINE } from '@/data/collegePrivacy';
 import TurnstileWidget, { turnstileEnabled } from '@/components/common/TurnstileWidget';
+import WhatsAppLogin from '@/components/auth/WhatsAppLogin';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -527,6 +528,7 @@ const RegisterPage = () => {
               </p>
             </form>
           </Form>
+          {selectedRole === 'jobseeker' && <div className="mt-4"><WhatsAppLogin /></div>}
 
           <p className="mt-5 text-center text-sm text-zinc-500 m-0">
             Already have an account? <TextLink to="/login">Sign in</TextLink>

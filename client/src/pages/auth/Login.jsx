@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import TurnstileWidget, { turnstileEnabled } from '@/components/common/TurnstileWidget';
+import WhatsAppLogin from '@/components/auth/WhatsAppLogin';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Mail, Lock, Building2 } from 'lucide-react';
@@ -178,6 +179,7 @@ const LoginPage = () => {
       >
         {bot.widget}
       </SignInForm>
+      <div className="mt-4"><WhatsAppLogin /></div>
       <p className="mt-6 text-center text-sm text-zinc-500 m-0">
         Don&apos;t have an account? <TextLink to="/register">Create one free</TextLink>
       </p>
