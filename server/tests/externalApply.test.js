@@ -36,7 +36,7 @@ test('in-portal apply refuses external jobs; search data says not direct apply',
 
 test('last date: empty keeps the 30-day default; a date stays live to the end of that day in India', () => {
   const now = new Date('2026-12-17T08:00:00Z');
-  assert.deepStrictEqual(lastDateToValidThrough('', now), { date: null });
+  assert.strictEqual(lastDateToValidThrough('', now).date.toISOString(), '2027-01-16T08:00:00.000Z');
   assert.strictEqual(lastDateToValidThrough('2026-12-20', now).date.toISOString(), '2026-12-20T18:29:59.999Z');
   assert.ok(lastDateToValidThrough('2026-12-17', now).date, 'today is still allowed until the end of the day');
   for (const bad of ['2026-12-16', '2026-02-30', '20-12-2026', 'abc', '2028-01-01']) assert.ok(lastDateToValidThrough(bad, now).error, bad);

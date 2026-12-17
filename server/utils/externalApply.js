@@ -27,12 +27,12 @@ const cleanExternalApply = ({ url, employerName, sourceName } = {}) => {
 };
 
 // "Last date" from the form (YYYY-MM-DD). The job stays live through the end of that day in India (23:59:59 IST),
-// then the hourly expiry job closes it. Empty means "use the 30-day default" (returns { date: null }).
+// then the hourly expiry job closes it. Empty means 30 days from now, including when a draft's date is cleared.
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const MAX_DAYS_AHEAD = 365;
 const lastDateToValidThrough = (raw, now = new Date()) => {
   const s = String(raw ?? '').trim();
-  if (!s) return { date: null };
+  if (!s) return { date: new Date(now.getTime() + 30 * 86400000) };
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
   if (!m) return { error: 'Write the last date as day, month and year.' };
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
