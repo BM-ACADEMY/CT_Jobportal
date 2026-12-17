@@ -26,6 +26,24 @@ const cleanExternalApply = ({ url, employerName, sourceName } = {}) => {
   return { data: { url: link.url, employerName: employer, sourceName: source, clicks: 0 } };
 };
 
+// "Last date" from the form (YYYY-MM-DD). The job stays live through the end of that day in India (23:59:59 IST),
+// then the hourly expiry job closes it. Empty means "use the 30-day default" (returns { date: null }).
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const MAX_DAYS_AHEAD = 365;
+const lastDateToValidThrough = (raw, now = new Date()) => {
+  const s = String(raw ?? '').trim();
+  if (!s) return { date: null };
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return { error: 'Write the last date as day, month and year.' };
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const check = new Date(Date.UTC(y, mo - 1, d));
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return { error: 'That date does not exist.' };
+  const date = new Date(Date.UTC(y, mo - 1, d, 23, 59, 59, 999) - IST_OFFSET_MS); // end of that day, India time
+  if (date.getTime() <= now.getTime()) return { error: 'The last date has already passed.' };
+  if (date.getTime() - now.getTime() > MAX_DAYS_AHEAD * 86400000) return { error: 'The last date is more than a year away. Check it.' };
+  return { date };
+};
+
 const isExternal = (job) => !!(job && job.externalApply && job.externalApply.url);
 
-module.exports = { cleanApplyUrl, cleanExternalApply, isExternal };
+module.exports = { cleanApplyUrl, cleanExternalApply, isExternal, lastDateToValidThrough };
