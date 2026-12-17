@@ -116,9 +116,13 @@ router.get('/logos', async (req, res) => {
 //        Real, aggregate platform counts for the public home page.
 //        No placement/success-rate figures are returned — the platform
 //        has no "hired" status to honestly back that claim.
-//        openJobs / companiesHiring / students leave out test accounts; the whole
-//        answer is cached in memory for about 10 minutes.
-const statsCache = createCache();
+//        openJobs / companiesHiring / students leave out test accounts.
+//        The answer is cached in memory for 2 minutes (STATS_CACHE_SECONDS to change) and the
+//        browser may keep it for 1 minute, so a new college or sign-up shows within about 3 minutes.
+//        activeJobsCount / companiesCount / jobseekersCount are the same clean numbers as
+//        openJobs / companiesHiring / students, so every home page shows one figure per label.
+const STATS_CACHE_SECONDS = Math.max(10, Number(process.env.STATS_CACHE_SECONDS) || 120);
+const statsCache = createCache(STATS_CACHE_SECONDS * 1000);
 router.get('/stats', async (req, res) => {
   try {
     const payload = await statsCache.get(async () => {
@@ -126,12 +130,7 @@ router.get('/stats', async (req, res) => {
     startOfToday.setHours(0, 0, 0, 0);
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-    const jobseekerRole = await Role.findOne({ name: 'jobseeker' });
-
     const [
-      activeJobsCount,
-      companiesCount,
-      jobseekersCount,
       jobsPostedToday,
       newJobsThisWeek,
       applicationsToday,
@@ -140,9 +139,6 @@ router.get('/stats', async (req, res) => {
       collegesOnboardedCount,
       placementHighlights,
     ] = await Promise.all([
-      Job.countDocuments({ status: 'active' }),
-      Company.countDocuments(),
-      jobseekerRole ? User.countDocuments({ role: jobseekerRole._id }) : 0,
       Job.countDocuments({ status: 'active', createdAt: { $gte: startOfToday } }),
       Job.countDocuments({ status: 'active', createdAt: { $gte: sevenDaysAgo } }),
       Application.countDocuments({ createdAt: { $gte: startOfToday } }),
@@ -171,9 +167,9 @@ router.get('/stats', async (req, res) => {
 
     return {
       ...hero,
-      activeJobsCount,
-      companiesCount,
-      jobseekersCount,
+      activeJobsCount: hero.openJobs,
+      companiesCount: hero.companiesHiring,
+      jobseekersCount: hero.students,
       jobsPostedToday,
       newJobsThisWeek,
       applicationsToday,
@@ -184,7 +180,7 @@ router.get('/stats', async (req, res) => {
       placementHighlights,
     };
     });
-    res.set('Cache-Control', 'public, max-age=600');
+    res.set('Cache-Control', 'public, max-age=60');
     res.json(payload);
   } catch (err) {
     console.error('Public Stats Error:', err.message);
