@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { cleanApplyUrl, cleanExternalApply, isExternal } = require('../utils/externalApply');
+const { cleanApplyUrl, cleanExternalApply, isExternal, lastDateToValidThrough } = require('../utils/externalApply');
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
 test('apply link must be a real https employer link', () => {
@@ -32,4 +32,24 @@ test('only admin routes create external jobs; recruiters cannot set the link', (
 test('in-portal apply refuses external jobs; search data says not direct apply', () => {
   assert.ok(/EXTERNAL_APPLY/.test(read('controllers/applicationController.js')));
   assert.ok(/directApply: !job\.externalApply\?\.url/.test(read('utils/seoPages.js')));
+});
+
+test('last date: empty keeps the 30-day default; a date stays live to the end of that day in India', () => {
+  const now = new Date('2026-12-17T08:00:00Z');
+  assert.strictEqual(lastDateToValidThrough('', now).date.toISOString(), '2027-01-16T08:00:00.000Z');
+  assert.strictEqual(lastDateToValidThrough('2026-12-20', now).date.toISOString(), '2026-12-20T18:29:59.999Z');
+  assert.ok(lastDateToValidThrough('2026-12-17', now).date, 'today is still allowed until the end of the day');
+  for (const bad of ['2026-12-16', '2026-02-30', '20-12-2026', 'abc', '2028-01-01']) assert.ok(lastDateToValidThrough(bad, now).error, bad);
+});
+
+test('web jobs: draft first, publish is a separate admin step, drafts can be edited or deleted', () => {
+  const ctl = read('controllers/externalJobController.js');
+  const admin = read('routes/adminRoutes.js');
+  assert.ok(/status: draft \? 'draft' : 'active'/.test(ctl), 'draft flag decides the status');
+  assert.ok(/b\.draft === true/.test(ctl), 'only an explicit draft flag makes a draft');
+  for (const r of ["router.patch('/external-jobs/:id'", "router.post('/external-jobs/:id/publish'", "router.delete('/external-jobs/:id'"]) {
+    assert.ok(admin.indexOf(r) > admin.indexOf("router.use(authorizeRoles('admin'))"), r + ' is admin only');
+  }
+  assert.ok(/job\.status !== 'draft'/.test(ctl), 'publish and edit only work on a draft');
+  assert.ok(/deleteOne\(\{ _id: req\.params\.id, status: 'draft'/.test(ctl), 'only a draft can be deleted here');
 });

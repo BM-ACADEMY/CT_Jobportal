@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { employerName } from '../../utils/jobEmployer';
 
 const API = import.meta.env.VITE_API_BASE_URL;
 const WHY = { match: 'Matched to you', field: 'In a field you chose', new: 'New on Velaivaaipu' };
@@ -55,7 +56,7 @@ const MatchesBoard = () => {
           <Link key={job._id} to={`/jobs/${job._id}`} className="block bg-white rounded-2xl border border-slate-100 p-4 hover:border-emerald-300">
             <p className="text-[10px] font-bold uppercase text-emerald-700">{WHY[why]}</p>
             <p className="font-black text-slate-900 mt-1">{job.title}</p>
-            <p className="text-xs text-slate-500">{job.company?.name || 'Employer on Velaivaaipu'} · {job.location}</p>
+            <p className="text-xs text-slate-500">{employerName(job, 'Employer on Velaivaaipu')} · {job.location}</p>
             {why === 'match' && job.relevance?.reasons?.length > 0 && <p className="text-xs text-slate-600 mt-1">{job.relevance.reasons.slice(0, 3).join(' · ')}</p>}
           </Link>
         ))}

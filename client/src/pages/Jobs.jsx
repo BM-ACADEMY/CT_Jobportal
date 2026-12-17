@@ -11,6 +11,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import VerifiedEmployerBadge from '@/components/shared/VerifiedEmployerBadge';
+import { employerName, employerLogo, isWebJob } from '../utils/jobEmployer';
 import { fuzzySearch, matchesForKey, tokenize } from '../utils/fuzzySearch';
 import HighlightText from '../components/shared/HighlightText';
 import WaveLines from '@/components/common/WaveLines';
@@ -821,11 +822,11 @@ const Jobs = () => {
                         <div className="flex items-start gap-4 md:gap-5">
                           {/* Logo */}
                           <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl ring-1 ring-zinc-200 bg-[#f4faf7] overflow-hidden shrink-0 transition-colors">
-                            {job.company?.logo ? (
-                              <img src={`${API_DOMAIN}${job.company.logo}`} alt="" className="w-full h-full object-cover" />
+                            {employerLogo(job) ? (
+                              <img src={`${API_DOMAIN}${employerLogo(job)}`} alt="" className="w-full h-full object-cover" />
                             ) : (
                               <div className="w-full h-full bg-emerald-50 flex items-center justify-center text-[#1f8a57] font-bold text-xl">
-                                {job.company?.name?.[0] || 'J'}
+                                {employerName(job)?.[0] || 'J'}
                               </div>
                             )}
                           </div>
@@ -849,8 +850,8 @@ const Jobs = () => {
                                 </div>
                                 <p className="text-slate-500 text-sm font-medium mt-0.5 flex items-center gap-1.5">
                                   <Building2 size={13} className="text-slate-400" />
-                                  <HighlightText text={job.company?.name || 'Employer on Velaivaaipu'} ranges={matchesForKey(job._fuzzyMatches, 'company.name')} />
-                                  <VerifiedEmployerBadge company={job.company} />
+                                  <HighlightText text={employerName(job, 'Employer on Velaivaaipu')} ranges={matchesForKey(job._fuzzyMatches, 'company.name')} />
+                                  {!isWebJob(job) && <VerifiedEmployerBadge company={job.company} />}
                                 </p>
                                 {Array.isArray(job.matchReasons) && job.matchReasons.length > 0 && (
                                   <div className="mt-3 flex flex-wrap gap-1.5">

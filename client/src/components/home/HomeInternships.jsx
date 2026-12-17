@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import { employerName, isWebJob } from '../../utils/jobEmployer';
 import { GraduationCap } from 'lucide-react';
 
 const API = import.meta.env.VITE_API_BASE_URL;
@@ -30,8 +31,8 @@ const HomeInternships = () => {
               return (
                 <Link key={j._id} to={`/jobs/${j._id}`} className="block bg-white text-slate-900 rounded-2xl p-4">
                   <p className="font-black">{j.title}</p>
-                  <p className="text-xs text-slate-500">{j.company?.name} · {j.location}</p>
-                  <p className="text-sm mt-1">{i.durationMonths} {i.durationMonths === 1 ? 'month' : 'months'} · {i.stipendType === 'paid' ? `₹${Number(i.stipendAmount).toLocaleString('en-IN')}/month` : 'Unpaid'}</p>
+                  <p className="text-xs text-slate-500">{employerName(j)} · {j.location}</p>
+                  {isWebJob(j) && !j.internship ? <p className="text-sm mt-1">Apply on the employer's site</p> : <p className="text-sm mt-1">{i.durationMonths} {i.durationMonths === 1 ? 'month' : 'months'} · {i.stipendType === 'paid' ? `₹${Number(i.stipendAmount).toLocaleString('en-IN')}/month` : 'Unpaid'}</p>}
                 </Link>
               );
             })}

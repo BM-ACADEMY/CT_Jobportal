@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { MapPin, IndianRupee, Briefcase, Loader2, ArrowRight } from 'lucide-react';
 import MotionIcon from './MotionIcon';
 import { jobPath } from '../../utils/jobUrl';
+import { employerName, employerLogo } from '../../utils/jobEmployer';
 
 const EASE = [0.22, 1, 0.36, 1];
 // Start as soon as a little of the target is on screen, so nothing feels late.
@@ -96,10 +97,10 @@ const JobCard = ({ job, badgeText, anim }) => {
       {/* Company, title, posted */}
       <div className="flex items-start gap-3">
         <div className="w-14 h-14 shrink-0 rounded-full border border-zinc-100 bg-white shadow-sm overflow-hidden flex items-center justify-center">
-          {job.company?.logo ? (
-            <img src={`${API_DOMAIN}${job.company.logo}`} alt="" className="w-full h-full object-cover" loading="lazy" />
+          {employerLogo(job) ? (
+            <img src={`${API_DOMAIN}${employerLogo(job)}`} alt="" className="w-full h-full object-cover" loading="lazy" />
           ) : (
-            <span className="text-lg font-bold text-[#138060]">{job.company?.name?.[0] || 'J'}</span>
+            <span className="text-lg font-bold text-[#138060]">{employerName(job)?.[0] || 'J'}</span>
           )}
         </div>
         <div className="flex-1 min-w-0">
@@ -113,7 +114,7 @@ const JobCard = ({ job, badgeText, anim }) => {
             <Link to={jobPath(job)} className="hover:text-[#138060] transition-colors focus-visible:outline-none focus-visible:underline">{job.title}</Link>
           </h3>
           <div className="mt-0.5 flex items-center justify-between gap-2 text-xs">
-            <span className="text-zinc-500 truncate">{job.company?.name}</span>
+            <span className="text-zinc-500 truncate">{employerName(job)}</span>
             <span className="shrink-0 text-zinc-400">{timeAgo(job.createdAt)}</span>
           </div>
         </div>
