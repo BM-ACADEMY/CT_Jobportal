@@ -128,19 +128,14 @@ router.get('/stats', async (req, res) => {
     const payload = await statsCache.get(async () => {
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
     const [
-      jobsPostedToday,
-      newJobsThisWeek,
       applicationsToday,
       ratingAgg,
       studentsPlacedCount,
       collegesOnboardedCount,
       placementHighlights,
     ] = await Promise.all([
-      Job.countDocuments({ status: 'active', createdAt: { $gte: startOfToday } }),
-      Job.countDocuments({ status: 'active', createdAt: { $gte: sevenDaysAgo } }),
       Application.countDocuments({ createdAt: { $gte: startOfToday } }),
       Review.aggregate([
         { $match: { status: 'approved' } },
@@ -170,8 +165,6 @@ router.get('/stats', async (req, res) => {
       activeJobsCount: hero.openJobs,
       companiesCount: hero.companiesHiring,
       jobseekersCount: hero.students,
-      jobsPostedToday,
-      newJobsThisWeek,
       applicationsToday,
       avgRating: ratingAgg[0]?.avgRating || 0,
       reviewsCount: ratingAgg[0]?.count || 0,

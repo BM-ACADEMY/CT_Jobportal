@@ -25,3 +25,21 @@ test('a 2 minute cache serves a number, then recounts after it expires', async (
   now = 119000; assert.strictEqual(await c.get(async () => ++n), 1);
   now = 121000; assert.strictEqual(await c.get(async () => ++n), 2);
 });
+
+test('jobs today and this week use the same public filter as open jobs', async () => {
+  const { computeHeroStats } = require('../utils/publicStats');
+  const filters = [];
+  const q = (v) => ({ select: () => ({ lean: async () => v }), lean: async () => v });
+  const Job = {
+    countDocuments: async (f) => { filters.push(f); return 3; },
+    distinct: async () => [],
+  };
+  const User = { find: () => q([]), countDocuments: async () => 0 };
+  const Role = { findOne: () => q(null) };
+  const r = await computeHeroStats({ User, Job, Role });
+  assert.strictEqual(r.jobsPostedToday, 3);
+  assert.strictEqual(r.newJobsThisWeek, 3);
+  assert.strictEqual(filters.length, 3);
+  assert.ok(filters.every((f) => f.status === 'active' && f.$and && f.recruiter));
+  assert.ok(filters[1].createdAt.$gte && filters[2].createdAt.$gte);
+});
