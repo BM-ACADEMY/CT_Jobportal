@@ -7,6 +7,7 @@ import { JOB_CATEGORIES } from '../data/jobCategories';
 import { CATEGORY_SKILL_TESTS } from '../data/jobCategorySkillTests';
 import { jobPath } from '../utils/jobUrl';
 import { walkInActive, walkInLabel } from '../utils/walkIn';
+import { employerName } from '../utils/jobEmployer';
 
 const API = import.meta.env.VITE_API_BASE_URL;
 
@@ -80,7 +81,7 @@ const CategoryJobs = () => {
                   <span className="font-bold text-slate-900">{j.title}</span>
                   {walkInActive(j) && <span className="text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-full uppercase">{walkInLabel(j)}</span>}
                 </div>
-                <p className="text-sm text-slate-500 mt-0.5 mb-0">{[j.company?.name, j.location, j.jobType].filter(Boolean).join(' · ')}</p>
+                <p className="text-sm text-slate-500 mt-0.5 mb-0">{[employerName(j), j.location, j.jobType].filter(Boolean).join(' · ')}</p>
               </Link>
             ))}
             <p className="pt-2 text-sm"><Link to={`/jobs?category=${category.key}`} className="font-bold text-emerald-700 hover:underline">Filter by pay, experience and more</Link></p>

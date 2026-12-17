@@ -4,6 +4,7 @@ import SEOHead from '../components/seo/SEOHead';
 import axios from 'axios';
 import { Loader2, GraduationCap } from 'lucide-react';
 import { JOB_CATEGORIES } from '@/data/jobCategories';
+import { employerName, employerLogo, isWebJob } from '../utils/jobEmployer';
 
 const API = import.meta.env.VITE_API_BASE_URL;
 const API_DOMAIN = import.meta.env.VITE_API_DOMAIN;
@@ -49,11 +50,11 @@ const Internships = () => {
           const i = j.internship || {};
           return (
             <Link key={j._id} to={`/jobs/${j._id}`} className="flex gap-3 bg-white rounded-2xl border border-slate-100 p-4 hover:border-emerald-300">
-              {j.company?.logo && <img src={`${API_DOMAIN}${j.company.logo}`} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" loading="lazy" />}
+              {employerLogo(j) && <img src={`${API_DOMAIN}${employerLogo(j)}`} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" loading="lazy" />}
               <div className="min-w-0">
                 <p className="font-black text-slate-900">{j.title}</p>
-                <p className="text-xs text-slate-500">{j.company?.name} · {j.location}</p>
-                <p className="text-sm text-slate-700 mt-1">{i.durationMonths} {i.durationMonths === 1 ? 'month' : 'months'} · {i.stipendType === 'paid' ? `₹${Number(i.stipendAmount).toLocaleString('en-IN')} per month` : 'Unpaid'} · {MODE[i.mode] || ''}</p>
+                <p className="text-xs text-slate-500">{employerName(j)} · {j.location}</p>
+                {isWebJob(j) && !j.internship ? <p className="text-sm text-slate-700 mt-1">Stipend and duration are on the employer's site · Apply on the employer's site</p> : <p className="text-sm text-slate-700 mt-1">{i.durationMonths} {i.durationMonths === 1 ? 'month' : 'months'} · {i.stipendType === 'paid' ? `₹${Number(i.stipendAmount).toLocaleString('en-IN')} per month` : 'Unpaid'} · {MODE[i.mode] || ''}</p>}
                 <p className="text-xs text-emerald-700 mt-1">{[i.certificate && 'Certificate', i.ppo && 'Job offer possible'].filter(Boolean).join(' · ')}</p>
               </div>
             </Link>
