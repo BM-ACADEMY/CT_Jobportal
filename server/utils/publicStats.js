@@ -49,7 +49,12 @@ async function computeHeroStats({ User, Job, Role, Company = null, now = new Dat
     ],
   };
 
-  const [openJobs, companyIds, students] = await Promise.all([
+  // "Today" and "this week" follow the same public rule as Open Jobs, so they can never be larger than it.
+  const startOfToday = new Date(now);
+  startOfToday.setHours(0, 0, 0, 0);
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+  const [openJobs, companyIds, students, jobsPostedToday, newJobsThisWeek] = await Promise.all([
     Job.countDocuments(openJobFilter),
     Job.distinct('company', openJobFilter),
     jobseekerRole
@@ -60,10 +65,14 @@ async function computeHeroStats({ User, Job, Role, Company = null, now = new Dat
         _id: { $nin: testUserIds },
       })
       : 0,
+    Job.countDocuments({ ...openJobFilter, createdAt: { $gte: startOfToday } }),
+    Job.countDocuments({ ...openJobFilter, createdAt: { $gte: sevenDaysAgo } }),
   ]);
 
   return {
     openJobs,
+    jobsPostedToday,
+    newJobsThisWeek,
     companiesHiring: companyIds.filter(Boolean).length,
     students,
   };
