@@ -198,6 +198,241 @@ main section {
   }
 }
 
+/* The theme toggle sets .dark on <html>. Map the fixed light surface utilities
+   used across existing pages to the shared dark palette without changing layouts. */
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+html.dark body,
+html.dark #root {
+  background-color: #0b1220;
+  color: #e2e8f0;
+}
+
+html.dark [class~="bg-white"],
+html.dark [class~="bg-white/95"],
+html.dark [class~="bg-white/90"],
+html.dark [class~="bg-white/80"],
+html.dark [class~="bg-white/70"],
+html.dark [class~="bg-slate-50"],
+html.dark [class~="bg-zinc-50"],
+html.dark [class~="bg-gray-50"],
+html.dark [class~="bg-[#f4faf7]"],
+html.dark [class~="bg-[#f8fffc]"] {
+  background-color: #111c30 !important;
+}
+
+html.dark [class~="bg-slate-100"],
+html.dark [class~="bg-zinc-100"],
+html.dark [class~="bg-gray-100"] {
+  background-color: #1e293b !important;
+}
+
+html.dark [class~="bg-emerald-50"],
+html.dark [class~="bg-teal-50"] {
+  background-color: #102b28 !important;
+}
+
+html.dark [class~="bg-emerald-100"],
+html.dark [class~="bg-teal-100"] {
+  background-color: #153b33 !important;
+}
+
+/* Keep colored status and journey cards tinted, but give every pale tint a
+   low-glare dark counterpart. Includes opacity variants such as bg-blue-50/40. */
+html.dark [class*="bg-sky-50"], html.dark [class*="bg-sky-100"],
+html.dark [class*="bg-blue-50"], html.dark [class*="bg-blue-100"],
+html.dark [class*="bg-cyan-50"], html.dark [class*="bg-cyan-100"],
+html.dark [class*="bg-indigo-50"], html.dark [class*="bg-indigo-100"] {
+  background-color: #102b3b !important;
+}
+
+html.dark [class*="bg-violet-50"], html.dark [class*="bg-violet-100"],
+html.dark [class*="bg-purple-50"], html.dark [class*="bg-purple-100"],
+html.dark [class*="bg-fuchsia-50"], html.dark [class*="bg-fuchsia-100"],
+html.dark [class*="bg-pink-50"], html.dark [class*="bg-pink-100"] {
+  background-color: #2b203b !important;
+}
+
+html.dark [class*="bg-orange-50"], html.dark [class*="bg-orange-100"],
+html.dark [class*="bg-amber-50"], html.dark [class*="bg-amber-100"],
+html.dark [class*="bg-yellow-50"], html.dark [class*="bg-yellow-100"] {
+  background-color: #332a1b !important;
+}
+
+html.dark [class*="bg-red-50"], html.dark [class*="bg-red-100"],
+html.dark [class*="bg-rose-50"], html.dark [class*="bg-rose-100"] {
+  background-color: #351f2a !important;
+}
+
+html.dark [class*="bg-lime-50"], html.dark [class*="bg-lime-100"],
+html.dark [class*="bg-green-50"], html.dark [class*="bg-green-100"] {
+  background-color: #203221 !important;
+}
+
+html.dark [class*="bg-slate-50"], html.dark [class*="bg-slate-100"],
+html.dark [class*="bg-zinc-50"], html.dark [class*="bg-zinc-100"],
+html.dark [class*="bg-gray-50"], html.dark [class*="bg-gray-100"],
+html.dark [class*="bg-stone-50"], html.dark [class*="bg-stone-100"],
+html.dark [class*="bg-neutral-50"], html.dark [class*="bg-neutral-100"] {
+  background-color: #1e293b !important;
+}
+
+html.dark [class~="border-slate-100"],
+html.dark [class~="border-slate-200"],
+html.dark [class~="border-zinc-100"],
+html.dark [class~="border-zinc-200"],
+html.dark [class~="border-gray-100"],
+html.dark [class~="border-gray-200"] {
+  border-color: #334155 !important;
+}
+
+html.dark [class~="border-white"] {
+  border-color: #334155 !important;
+}
+
+html.dark .site-hero-shell {
+  background-image:
+    radial-gradient(60% 55% at 85% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 70%),
+    radial-gradient(50% 50% at 10% 15%, rgba(0, 212, 146, 0.12) 0%, transparent 70%),
+    radial-gradient(45% 40% at 55% 100%, rgba(251, 191, 36, 0.06) 0%, transparent 70%),
+    linear-gradient(180deg, #0b1220 0%, #111c30 100%) !important;
+}
+
+html.dark .site-hero-dot-grid {
+  opacity: 0.35;
+}
+
+html.dark [class~="from-white"] {
+  --tw-gradient-from: #0b1220 !important;
+}
+
+html.dark [class~="via-white"] {
+  --tw-gradient-via: #111c30 !important;
+}
+
+html.dark [class~="via-slate-50"] {
+  --tw-gradient-via: #111c30 !important;
+}
+
+html.dark [class~="to-white"] {
+  --tw-gradient-to: #0b1220 !important;
+}
+
+html.dark [class~="via-[#fafafa]"] {
+  --tw-gradient-via: #111c30 !important;
+}
+
+/* Recolour text only inside surfaces that this sheet actually darkens. Tinted
+   illustrations/cards keep their original dark text for readable contrast. */
+html.dark :is(
+  .site-hero-shell,
+  [class~="bg-white"], [class~="bg-white/95"], [class~="bg-white/90"], [class~="bg-white/80"], [class~="bg-white/70"],
+  [class~="bg-slate-50"], [class~="bg-zinc-50"], [class~="bg-gray-50"],
+  [class~="bg-slate-100"], [class~="bg-zinc-100"], [class~="bg-gray-100"],
+  [class~="bg-[#f4faf7]"], [class~="bg-[#f8fffc]"], [class~="bg-emerald-50"], [class~="bg-teal-50"], [class~="bg-emerald-100"], [class~="bg-teal-100"],
+  [class~="from-white"], [class~="via-white"], [class~="to-white"], [class~="via-[#fafafa]"]
+)[class~="text-slate-900"],
+html.dark :is(
+  .site-hero-shell,
+  [class~="bg-white"], [class~="bg-white/95"], [class~="bg-white/90"], [class~="bg-white/80"], [class~="bg-white/70"],
+  [class~="bg-slate-50"], [class~="bg-zinc-50"], [class~="bg-gray-50"],
+  [class~="bg-slate-100"], [class~="bg-zinc-100"], [class~="bg-gray-100"],
+  [class~="bg-[#f4faf7]"], [class~="bg-[#f8fffc]"], [class~="bg-emerald-50"], [class~="bg-teal-50"], [class~="bg-emerald-100"], [class~="bg-teal-100"],
+  [class~="from-white"], [class~="via-white"], [class~="to-white"], [class~="via-[#fafafa]"]
+) :is([class~="text-slate-900"], [class~="text-slate-800"], [class~="text-zinc-900"], [class~="text-zinc-800"], [class~="text-gray-900"], [class~="text-gray-800"], [class~="text-[#10213D]"]) {
+  color: #f1f5f9 !important;
+}
+
+html.dark :is(
+  .site-hero-shell,
+  [class~="bg-white"], [class~="bg-white/95"], [class~="bg-white/90"], [class~="bg-white/80"], [class~="bg-white/70"],
+  [class~="bg-slate-50"], [class~="bg-zinc-50"], [class~="bg-gray-50"],
+  [class~="bg-slate-100"], [class~="bg-zinc-100"], [class~="bg-gray-100"],
+  [class~="bg-[#f4faf7]"], [class~="bg-[#f8fffc]"], [class~="bg-emerald-50"], [class~="bg-teal-50"], [class~="bg-emerald-100"], [class~="bg-teal-100"],
+  [class~="from-white"], [class~="via-white"], [class~="to-white"], [class~="via-[#fafafa]"]
+) :is([class~="text-slate-700"], [class~="text-slate-600"], [class~="text-zinc-700"], [class~="text-zinc-600"], [class~="text-gray-700"], [class~="text-gray-600"], [class~="text-emerald-800"], [class~="text-emerald-700"], [class~="text-teal-800"], [class~="text-teal-700"]) {
+  color: #cbd5e1 !important;
+}
+
+html.dark :is(
+  .site-hero-shell,
+  [class~="bg-white"], [class~="bg-white/95"], [class~="bg-white/90"], [class~="bg-white/80"], [class~="bg-white/70"],
+  [class~="bg-slate-50"], [class~="bg-zinc-50"], [class~="bg-gray-50"],
+  [class~="bg-slate-100"], [class~="bg-zinc-100"], [class~="bg-gray-100"],
+  [class~="bg-[#f4faf7]"], [class~="bg-[#f8fffc]"], [class~="bg-emerald-50"], [class~="bg-teal-50"], [class~="bg-emerald-100"], [class~="bg-teal-100"],
+  [class~="from-white"], [class~="via-white"], [class~="to-white"], [class~="via-[#fafafa]"]
+) :is([class~="text-slate-500"], [class~="text-zinc-500"], [class~="text-gray-500"]) {
+  color: #94a3b8 !important;
+}
+
+html.dark :is(
+  .site-hero-shell,
+  [class~="bg-white"], [class~="bg-white/95"], [class~="bg-white/90"], [class~="bg-white/80"], [class~="bg-white/70"],
+  [class~="bg-slate-50"], [class~="bg-zinc-50"], [class~="bg-gray-50"],
+  [class~="bg-slate-100"], [class~="bg-zinc-100"], [class~="bg-gray-100"],
+  [class~="bg-[#f4faf7]"], [class~="bg-[#f8fffc]"], [class~="bg-emerald-50"], [class~="bg-teal-50"], [class~="bg-emerald-100"], [class~="bg-teal-100"],
+  [class~="from-white"], [class~="via-white"], [class~="to-white"], [class~="via-[#fafafa]"]
+)[class~="text-[#10213D]"] {
+  color: #f1f5f9 !important;
+}
+
+/* Colored status cards also become dark above, so their copy must follow the
+   new surface color. The card tints remain distinct by hue. */
+html.dark :is(
+  [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-cyan-50"], [class*="bg-cyan-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"],
+  [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"], [class*="bg-pink-50"], [class*="bg-pink-100"],
+  [class*="bg-orange-50"], [class*="bg-orange-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"],
+  [class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-lime-50"], [class*="bg-lime-100"], [class*="bg-green-50"], [class*="bg-green-100"],
+  [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-zinc-50"], [class*="bg-zinc-100"], [class*="bg-gray-50"], [class*="bg-gray-100"], [class*="bg-stone-50"], [class*="bg-stone-100"], [class*="bg-neutral-50"], [class*="bg-neutral-100"]
+)[class~="text-slate-900"],
+html.dark :is(
+  [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-cyan-50"], [class*="bg-cyan-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"],
+  [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"], [class*="bg-pink-50"], [class*="bg-pink-100"],
+  [class*="bg-orange-50"], [class*="bg-orange-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"],
+  [class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-lime-50"], [class*="bg-lime-100"], [class*="bg-green-50"], [class*="bg-green-100"],
+  [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-zinc-50"], [class*="bg-zinc-100"], [class*="bg-gray-50"], [class*="bg-gray-100"], [class*="bg-stone-50"], [class*="bg-stone-100"], [class*="bg-neutral-50"], [class*="bg-neutral-100"]
+) :is([class~="text-slate-900"], [class~="text-slate-800"], [class~="text-zinc-900"], [class~="text-zinc-800"], [class~="text-gray-900"], [class~="text-gray-800"], [class~="text-[#10213D]"]) {
+  color: #f1f5f9 !important;
+}
+
+html.dark :is(
+  [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-cyan-50"], [class*="bg-cyan-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"],
+  [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"], [class*="bg-pink-50"], [class*="bg-pink-100"],
+  [class*="bg-orange-50"], [class*="bg-orange-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"],
+  [class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-lime-50"], [class*="bg-lime-100"], [class*="bg-green-50"], [class*="bg-green-100"],
+  [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-zinc-50"], [class*="bg-zinc-100"], [class*="bg-gray-50"], [class*="bg-gray-100"], [class*="bg-stone-50"], [class*="bg-stone-100"], [class*="bg-neutral-50"], [class*="bg-neutral-100"]
+) :is([class~="text-slate-700"], [class~="text-slate-600"], [class~="text-zinc-700"], [class~="text-zinc-600"], [class~="text-gray-700"], [class~="text-gray-600"], [class~="text-emerald-800"], [class~="text-emerald-700"], [class~="text-teal-800"], [class~="text-teal-700"]) {
+  color: #cbd5e1 !important;
+}
+
+html.dark :is(
+  [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-cyan-50"], [class*="bg-cyan-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"],
+  [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"], [class*="bg-pink-50"], [class*="bg-pink-100"],
+  [class*="bg-orange-50"], [class*="bg-orange-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"],
+  [class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-lime-50"], [class*="bg-lime-100"], [class*="bg-green-50"], [class*="bg-green-100"],
+  [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-zinc-50"], [class*="bg-zinc-100"], [class*="bg-gray-50"], [class*="bg-gray-100"], [class*="bg-stone-50"], [class*="bg-stone-100"], [class*="bg-neutral-50"], [class*="bg-neutral-100"]
+) :is([class~="text-slate-500"], [class~="text-zinc-500"], [class~="text-gray-500"]) {
+  color: #94a3b8 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark textarea,
+html.dark select {
+  color-scheme: dark;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #94a3b8;
+}
+
+@media (max-width: 767px) {
+  /* PublicHeader shows the brand icon and a separate wordmark on guest phones. */
+  [data-brand-logo] [role="img"] > span:last-child {
+    display: none;
+  }
+}
+
 
 /* Hide scrollbar */
 .no-scrollbar::-webkit-scrollbar { display: none; }

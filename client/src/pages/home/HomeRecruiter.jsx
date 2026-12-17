@@ -76,15 +76,15 @@ const HomeRecruiter = () => {
       <HeroShell>
         <div className="grid lg:grid-cols-12 gap-10 items-center">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-5 py-2 mb-8">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-emerald-400">For Recruiters & Companies</span>
+            <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-full px-5 py-2 mb-8 dark:bg-emerald-950/50 dark:border-emerald-800">
+              <span className="flex h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">For Recruiters & Companies</span>
             </div>
-            <h1 className="text-5xl lg:text-6xl xl:text-[4.8rem] font-black text-white leading-[0.98] mb-8 tracking-tighter">
+            <h1 className="text-5xl lg:text-6xl xl:text-[4.8rem] font-black text-black dark:text-white leading-[0.98] mb-8 tracking-tighter">
               Hire India's{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Best Talent</span>
             </h1>
-            <p className="text-slate-400 text-lg md:text-xl font-normal mb-10 max-w-xl leading-relaxed">
+            <p className="text-zinc-600 dark:text-slate-300 text-lg md:text-xl font-normal mb-10 max-w-xl leading-relaxed">
               Post a job in minutes and reach job seekers across Tamil Nadu and Puducherry.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
@@ -94,7 +94,7 @@ const HomeRecruiter = () => {
                 </Button>
               </Link>
               <Link to="/company/dashboard">
-                <Button variant="outline" className="h-14 px-10 rounded-2xl bg-transparent border-white/30 text-white hover:bg-white/10 font-bold text-base">
+                <Button variant="outline" className="h-14 px-10 rounded-2xl bg-white border-slate-300 text-black hover:bg-emerald-50 font-bold text-base shadow-sm dark:bg-slate-800 dark:border-slate-600 dark:text-white dark:hover:bg-slate-700">
                   Go to Dashboard
                 </Button>
               </Link>
@@ -108,18 +108,18 @@ const HomeRecruiter = () => {
             className="lg:col-span-5 flex flex-col gap-4 mt-10 lg:mt-0"
           >
             {[
-              { icon: Zap, text: 'Post in 5 minutes', color: 'bg-emerald-500 text-slate-900' },
-              { icon: Shield, text: 'Verified candidates', color: 'bg-white/10 text-emerald-400' },
-              { icon: Award, text: 'Top employer badge', color: 'bg-white/10 text-emerald-400' },
+              { icon: Zap, text: 'Post in 5 minutes', color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300' },
+              { icon: Shield, text: 'Verified candidates', color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300' },
+              { icon: Award, text: 'Top employer badge', color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300' },
             ].map((item, i) => (
               <motion.div
                 key={item.text}
                 animate={{ y: [0, -10, 0] }}
                 transition={{ duration: 4, delay: i * 0.8, repeat: Infinity, ease: 'easeInOut' }}
-                className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-5 flex items-center gap-4"
+                className="bg-white border border-slate-200 rounded-2xl px-6 py-5 flex items-center gap-4 shadow-sm dark:bg-slate-900 dark:border-slate-700"
               >
                 <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${item.color}`}><item.icon size={20} /></div>
-                <span className="text-white font-bold">{item.text}</span>
+                <span className="font-bold text-black dark:text-white">{item.text}</span>
               </motion.div>
             ))}
           </motion.div>

@@ -8,23 +8,26 @@ import ScrollToTop from './components/common/ScrollToTop';
 import IntroLoader from './components/common/IntroLoader';
 import RouteTracker from './components/common/RouteTracker';
 import { Toaster } from 'sonner';
+import { ThemeProvider } from 'next-themes';
 import './index.css';
 
 function App() {
   return (
-    <AuthProvider>
-      <SocketProvider>
-        <Toaster position="top-center" richColors />
-        <IntroLoader />
-        <Router>
-          <ScrollToTop />
-          <RouteTracker />
-          <ErrorBoundary>
-            <AppRoutes />
-          </ErrorBoundary>
-        </Router>
-      </SocketProvider>
-    </AuthProvider>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="velaivaaipu-theme">
+      <AuthProvider>
+        <SocketProvider>
+          <Toaster position="top-center" richColors />
+          <IntroLoader />
+          <Router>
+            <ScrollToTop />
+            <RouteTracker />
+            <ErrorBoundary>
+              <AppRoutes />
+            </ErrorBoundary>
+          </Router>
+        </SocketProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

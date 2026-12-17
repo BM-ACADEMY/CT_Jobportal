@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { AlertCircle, CheckCircle2, Check, Loader2, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import BrandLogo from '@/components/common/BrandLogo';
 import WaveLines from '@/components/common/WaveLines';
+import ThemeToggle from '@/components/common/ThemeToggle';
 
 // Shared look for every sign-in / sign-up page: mint page, one white card,
 // a coloured brand panel on the left (desktop only) and the form on the right.
@@ -39,6 +40,9 @@ const TONES = {
 
 export const AuthShell = ({ panel, children, id = 'auth' }) => (
   <div className="relative min-h-screen lg:h-screen lg:overflow-hidden bg-[#f4faf7] flex items-center justify-center px-4 py-8 sm:px-6">
+    <div className="fixed right-4 top-4 z-30 sm:right-6 sm:top-6">
+      <ThemeToggle compact />
+    </div>
     <WaveLines id={`${id}-page-waves`} />
 
     <motion.div

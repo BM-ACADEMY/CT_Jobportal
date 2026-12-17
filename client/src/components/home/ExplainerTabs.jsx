@@ -47,10 +47,10 @@ const FLOWS = [
 
 // One tint per step position (sky → peach → violet → mint). Full class strings so Tailwind sees them.
 const STEP_TINTS = [
-  { panel: 'bg-sky-50', chip: 'bg-sky-100/80 text-sky-800', badge: 'bg-sky-600', icon: 'text-sky-600', btn: 'group-hover:bg-sky-600', glow: 'hover:shadow-sky-500/15' },
-  { panel: 'bg-orange-50', chip: 'bg-orange-100/80 text-orange-800', badge: 'bg-orange-500', icon: 'text-orange-500', btn: 'group-hover:bg-orange-500', glow: 'hover:shadow-orange-500/15' },
-  { panel: 'bg-violet-50', chip: 'bg-violet-100/80 text-violet-800', badge: 'bg-violet-600', icon: 'text-violet-600', btn: 'group-hover:bg-violet-600', glow: 'hover:shadow-violet-500/15' },
-  { panel: 'bg-emerald-50', chip: 'bg-emerald-100/80 text-emerald-800', badge: 'bg-emerald-600', icon: 'text-emerald-600', btn: 'group-hover:bg-emerald-600', glow: 'hover:shadow-emerald-500/15' },
+  { panel: 'bg-sky-50 dark:bg-sky-950/70', chip: 'bg-sky-100/80 text-sky-800 dark:bg-sky-900 dark:text-sky-200', badge: 'bg-sky-600', icon: 'text-sky-600 dark:text-sky-300', btn: 'group-hover:bg-sky-600', glow: 'hover:shadow-sky-500/15' },
+  { panel: 'bg-orange-50 dark:bg-orange-950/70', chip: 'bg-orange-100/80 text-orange-800 dark:bg-orange-900 dark:text-orange-200', badge: 'bg-orange-500', icon: 'text-orange-500 dark:text-orange-300', btn: 'group-hover:bg-orange-500', glow: 'hover:shadow-orange-500/15' },
+  { panel: 'bg-violet-50 dark:bg-violet-950/70', chip: 'bg-violet-100/80 text-violet-800 dark:bg-violet-900 dark:text-violet-200', badge: 'bg-violet-600', icon: 'text-violet-600 dark:text-violet-300', btn: 'group-hover:bg-violet-600', glow: 'hover:shadow-violet-500/15' },
+  { panel: 'bg-emerald-50 dark:bg-emerald-950/70', chip: 'bg-emerald-100/80 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200', badge: 'bg-emerald-600', icon: 'text-emerald-600 dark:text-emerald-300', btn: 'group-hover:bg-emerald-600', glow: 'hover:shadow-emerald-500/15' },
 ];
 
 // Heading reveal: the side rules draw outward, each word rises from behind a mask,

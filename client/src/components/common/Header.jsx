@@ -16,6 +16,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import ThemeToggle from './ThemeToggle';
 
 const roleConfig = {
   jobseeker: {
@@ -220,6 +221,7 @@ const Header = ({ toggleMobileSidebar }) => {
 
         {/* Actions */}
         <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Notifications" className="relative h-10 w-10 text-zinc-500 hover:text-[#10213D] hover:bg-zinc-100 rounded-xl transition-all cursor-pointer">
