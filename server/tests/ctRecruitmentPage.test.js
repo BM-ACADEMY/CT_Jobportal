@@ -26,7 +26,7 @@ describe('CT Recruitment page', () => {
   });
   it('uses only the /ct API, read-only (GET), with no export or download', () => {
     assert.ok(!/axios\.(post|put|patch|delete)/.test(page));
-    const code = page.replace(/\/\/.*$/gm, '');
+    const code = page.replace(/\/\/.*$/gm, '').replace('export default CtRecruitment', '');
     assert.ok(!/export|csv|xlsx|download|window\.print/i.test(code));
     assert.match(page, /\/ct\/applications/);
   });
