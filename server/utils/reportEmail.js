@@ -5,12 +5,23 @@ const RESEND_GAP_MS = 5 * 60 * 1000;
 const reportRecipients = (college) =>
   [...new Set([college.principalEmail, ...(college.additionalReportRecipients || [])].map((e) => String(e || '').trim().toLowerCase()).filter((e) => /^\S+@\S+\.\S+$/.test(e)))];
 
+// The download link(s) for the format the college chose. Old reports have no format and show the PDF only.
+const reportLinks = ({ report, frontendUrl }) => {
+  const { wantsStandard } = require('./reportFormat');
+  const link = (url, text) => `<p><a href="${esc(frontendUrl)}${esc(url)}" style="color:#059669;">${text}</a></p>`;
+  const out = [];
+  if (report.reportFormat === 'naac' && report.naacReportUrl) { /* NAAC only: no PDF link */ }
+  else if (wantsStandard(report.reportFormat) || !report.naacReportUrl) out.push(link(report.reportUrl, 'Download the full report'));
+  if (report.naacReportUrl) out.push(link(report.naacReportUrl, 'Download the NAAC-format report (Excel)'));
+  return out.join('');
+};
+
 const reportHtml = ({ college, report, frontendUrl, emailWrapper }) => {
   const s = report.stats || {};
   return emailWrapper(`${esc(college.name)} Placement Report`, `
       <p>Dear ${esc(college.principalName || 'Principal')},</p>
       <p>The ${esc(report.frequency)} placement report for <strong>${esc(college.name)}</strong> is ready: <strong>${esc(s.placed)}/${esc(s.totalStudents)}</strong> students placed (${esc(s.successRate)}% success rate).</p>
-      <p><a href="${esc(frontendUrl)}${esc(report.reportUrl)}" style="color:#059669;">Download the full report</a></p>
+      ${reportLinks({ report, frontendUrl })}
     `);
 };
 
@@ -26,4 +37,4 @@ const sendReportAgain = async ({ college, report, sendEmail, emailWrapper, front
   return { ok: true, sentTo };
 };
 
-module.exports = { reportRecipients, reportHtml, sendReportAgain, RESEND_GAP_MS };
+module.exports = { reportRecipients, reportLinks, reportHtml, sendReportAgain, RESEND_GAP_MS };

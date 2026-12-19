@@ -324,6 +324,10 @@ const updateProfile = async (req, res) => {
   try {
     const college = await getCollegeForTPO(req.user.id);
     const allowed = ['name', 'code', 'university', 'location', 'logo', 'principalName', 'principalEmail', 'departments', 'collegeEmail', 'collegePhone', 'additionalReportRecipients'];
+    if (req.body.reportFormat !== undefined) {
+      if (!require('../utils/reportFormat').FORMATS.includes(req.body.reportFormat)) return res.status(400).json({ msg: 'Choose Standard, NAAC-format or Both.' });
+      college.reportFormat = req.body.reportFormat;
+    }
     allowed.forEach(field => { if (req.body[field] !== undefined) college[field] = req.body[field]; });
     await college.save();
     res.json(college);
@@ -2696,11 +2700,21 @@ const generatePlacementReportForCollege = async (college) => {
   const pdfBuffer = await generatePlacementReportPdf(college, stats, periodLabel);
   const reportUrl = savePdfToUploads(pdfBuffer, `report-${college.code || 'campus'}`);
 
+  // NAAC-format workbook, when the college chose NAAC or both. If it cannot be built the PDF report still goes out.
+  const reportFormat = require('../utils/reportFormat').cleanFormat(college.reportFormat);
+  let naacReportUrl = '';
+  if (require('../utils/reportFormat').wantsNaac(reportFormat)) {
+    try { naacReportUrl = saveBufferToUploads(await require('./accreditationController').buildNaacReportBuffer(college), `naac-${college.code || 'campus'}`, 'xlsx'); }
+    catch (e) { console.error('NAAC report failed:', e.message); }
+  }
+
   const report = await CollegePlacementReport.create({
     college: college._id,
     frequency,
     periodLabel,
     reportUrl,
+    reportFormat,
+    naacReportUrl,
     stats
   });
 
@@ -2709,7 +2723,7 @@ const generatePlacementReportForCollege = async (college) => {
     const html = emailWrapper(`${college.name} Placement Report`, `
       <p>Dear ${college.principalName || 'Principal'},</p>
       <p>The ${frequency} placement report for <strong>${college.name}</strong> is ready: <strong>${stats.placed}/${stats.totalStudents}</strong> students placed (${stats.successRate}% success rate).</p>
-      <p><a href="${FRONTEND_URL}${reportUrl}" style="color:#059669;">Download the full report</a></p>
+      ${require('../utils/reportEmail').reportLinks({ report, frontendUrl: FRONTEND_URL })}
     `);
     Promise.all(recipients.map(email => sendEmail({
       email,
