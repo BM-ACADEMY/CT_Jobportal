@@ -36,3 +36,24 @@ describe('CT Requirement page', () => {
     for (const s of ['maxLength={120}', 'maxLength={2000}', 'max="10000"', 'maxLength={100}']) assert.ok(code.includes(s), s);
   });
 });
+
+describe('Matches and Shortlisted inside a requirement', () => {
+  const cand = read('pages/admin/CtCandidates.jsx');
+  const code = cand.replace(/\/\/.*$/gm, '').replace('export default CtCandidates', '');
+  it('the requirement page opens them per requirement', () => {
+    const page = read('pages/admin/CtRequirement.jsx');
+    assert.match(page, /import CtCandidates from '\.\/CtCandidates'/);
+    assert.match(page, /<CtCandidates requirement=\{r\} \/>/);
+  });
+  it('has the two tabs and uses only the CT API: match, shortlist add and remove, resume link', () => {
+    for (const s of ["'Matches'", "'Shortlisted'", '/ct/match', '/shortlist`', '/ct/candidates/${userId}/resume']) assert.ok(code.includes(s), s);
+  });
+  it('the resume opens through a fresh signed link; the raw resume address is not used; no export', () => {
+    assert.ok(!/resumeUrl/.test(code));
+    assert.ok(!/href=/.test(code));
+    assert.ok(!/export|csv|xlsx|window\.print/i.test(code));
+  });
+  it('shows empty, loading and error states', () => {
+    for (const s of ['No matching profiles', 'Nobody shortlisted yet', 'Loader2', 'setError']) assert.ok(code.includes(s), s);
+  });
+});

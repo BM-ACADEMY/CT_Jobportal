@@ -7,6 +7,7 @@ const { requireAdminOr } = require('../middlewares/staffPermission');
 const recruitment = require('../controllers/ctRecruitmentController');
 const requirement = require('../controllers/ctRequirementController');
 const matcher = require('../controllers/ctMatchController');
+const shortlist = require('../controllers/ctShortlistController');
 
 router.use(verifyToken);
 
@@ -23,5 +24,11 @@ router.patch('/requirements/:id/status', requireAdminOr('ct_requirement_manage')
 
 // Resume match: read-only search of job seeker profiles. No export.
 router.get('/match', requireAdminOr('ct_requirement_manage'), matcher.match);
+
+// Shortlist (inside a requirement). Removing a shortlist entry is the only DELETE in this file.
+router.get('/requirements/:id/shortlist', requireAdminOr('ct_requirement_manage'), shortlist.list);
+router.post('/requirements/:id/shortlist', requireAdminOr('ct_requirement_manage'), shortlist.add);
+router.delete('/requirements/:id/shortlist/:candidateId', requireAdminOr('ct_requirement_manage'), shortlist.remove);
+router.get('/candidates/:userId/resume', requireAdminOr('ct_requirement_manage'), shortlist.resumeLink);
 
 module.exports = router;

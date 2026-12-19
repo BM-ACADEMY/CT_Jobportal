@@ -119,11 +119,12 @@ describe('routes', () => {
   const src = fs.readFileSync(path.join(SRV, 'routes', 'ctRoutes.js'), 'utf8');
   const routes = [...src.matchAll(/router\.(\w+)\('([^']+)'([^\n]*)/g)].filter((m) => m[2].startsWith('/requirements'));
   it('every requirement route needs ct_requirement_manage', () => {
-    assert.ok(routes.length === 5);
+    assert.ok(routes.length >= 5);
     for (const [, , p, rest] of routes) assert.match(rest, /requireAdminOr\('ct_requirement_manage'\)/, p);
   });
-  it('there is no delete route and no export route anywhere in the CT routes', () => {
-    assert.ok(!/router\.delete\(/.test(src));
+  it('a requirement cannot be deleted (the only DELETE is a shortlist entry) and there is no export route', () => {
+    const deletes = [...src.matchAll(/router\.delete\('([^']+)'/g)].map((m) => m[1]);
+    assert.deepEqual(deletes, ['/requirements/:id/shortlist/:candidateId']);
     assert.ok(!/export|csv|xlsx/i.test(src.replace(/\/\/.*$/gm, '').replace('module.exports', '')));
   });
   it('the model allows exactly the three statuses and requires createdBy', () => {
