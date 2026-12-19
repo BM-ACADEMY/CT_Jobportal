@@ -17,7 +17,7 @@ const College = require('../models/College');
 const sendEmail = require('../utils/sendEmail');
 const { emailWrapper } = require('../utils/emailTemplates');
 const { pickCollegesToAsk, keyFor: collegeAskKey, ROLE_ASK } = require('../utils/collegeReminder');
-const { planAutoAssign, planReminders, escalationBody, digestBody, paymentAlertBody } = require('../utils/adminFollowUp');
+const { planAutoAssign, planReminders, escalationBody, digestBody, paymentAlertBody, assignedKey, assignedText, overdueOwnerText } = require('../utils/adminFollowUp');
 const { loadOwners } = require('../utils/needsActionOwners');
 
 const enabled = () => process.env.ADMIN_FOLLOWUP_ENABLED !== 'false';
@@ -43,15 +43,35 @@ const runAutoAssignAndReminders = async () => {
         { upsert: true }
       ).catch(() => {});
     }
-    if (assignments.length) ({ items } = await loadNeedsAction(new Date()));
+    if (assignments.length) {
+      // V2-03 T1: tell each new owner once, by bell and push (no email), and open the item's own page.
+      const before = new Map(items.map((i) => [`${i.kind}:${i.id}`, i]));
+      const already = await alreadySent(assignments.map((a) => assignedKey(a.kind, a.id, a.ownerId)));
+      for (const a of assignments) {
+        const key = assignedKey(a.kind, a.id, a.ownerId); const item = before.get(`${a.kind}:${a.id}`);
+        if (already.has(key) || !item) continue;
+        const t = assignedText(item);
+        await notifyUser({ recipientId: a.ownerId, title: t.title, message: t.message, type: 'admin_assigned', link: item.link || LINK, email: false })
+          .catch((e) => console.error('[Admin follow-up] assigned notice failed:', e.message));
+        await remember([key]);
+      }
+      ({ items } = await loadNeedsAction(new Date()));
+    }
 
-    const { ownerReminders, escalations } = planReminders(items, await alreadySent(items.flatMap((i) => [`late:${i.kind}:${i.id}`, `overdue:${i.kind}:${i.id}`])));
+    const { ownerReminders, ownerOverdue, escalations } = planReminders(items, await alreadySent(items.flatMap((i) => [`late:${i.kind}:${i.id}`, `overdue:${i.kind}:${i.id}`, `overdueowner:${i.kind}:${i.id}`])));
 
     for (const { item, key } of ownerReminders) {
       await notifyUser({
         recipientId: item.owner.id, title: `Waiting more than 24 hours: ${item.label}`,
-        message: `${item.title} has been waiting ${item.ageHours} hours and is yours.`, type: 'admin_reminder', link: LINK
+        message: `${item.title} has been waiting ${item.ageHours} hours and is yours.`, type: 'admin_reminder', link: item.link || LINK
       }).catch((e) => console.error('[Admin follow-up] reminder failed:', e.message));
+      await remember([key]);
+    }
+
+    for (const { item, key } of ownerOverdue) {
+      const t = overdueOwnerText(item);
+      await notifyUser({ recipientId: item.owner.id, title: t.title, message: t.message, type: 'admin_reminder', link: item.link || LINK, email: false })
+        .catch((e) => console.error('[Admin follow-up] overdue notice failed:', e.message));
       await remember([key]);
     }
 
