@@ -13,6 +13,7 @@ export const TEAM_PERMISSIONS = [
   { key: 'bulk_applicant_management', label: 'Bulk Applicant Management', routes: ['/company/bulk-hiring'] },
   { key: 'interview_scheduling', label: 'Video Interview / Scheduling', routes: ['/company/video-interview', '/company/interview-scheduling'] },
   { key: 'ai_candidate_matching', label: 'AI Candidate Matching', routes: ['/company/ai-matching'] },
+  { key: 'walk_in_drives', label: 'Walk-in Drives and Job Fairs', routes: ['/company/drives', '/company/job-fairs'] },
 ];
 
 export const findPermissionKeyForPath = (path) => {
