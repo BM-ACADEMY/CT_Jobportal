@@ -164,4 +164,63 @@ const fromNotice = async (req, res) => {
   } catch (err) { fail(res, err); }
 };
 
-module.exports = { sendMail, myStall, requestStall, adminStalls, adminStallStatus, getStallPrice, setStallPrice, checkInList, checkIn, fromNotice };
+// ---- Post-fair report
+const loadReport = async (fairId) => {
+  const m = models(); const fr = require('../utils/fairReport');
+  const fair = await m.JobFair.findById(fairId).lean();
+  if (!fair) return null;
+  const [going, checkedIn, stalls] = await Promise.all([
+    m.FairInterest.countDocuments({ fair: fair._id }),
+    m.FairCheckIn.countDocuments({ fair: fair._id }),
+    m.FairStall.find({ fair: fair._id }).select('status checkedInAt').lean(),
+  ]);
+  return { fair, report: fr.buildReport(fair, {
+    going, checkedIn, stallsRequested: stalls.length,
+    stallsApproved: stalls.filter((s) => s.status === 'approved').length,
+    stallsCheckedIn: stalls.filter((s) => s.status === 'approved' && s.checkedInAt).length,
+  }) };
+};
+
+// GET /api/job-fairs/admin/:id/report
+const fairReport = async (req, res) => {
+  try {
+    if (!validId(req.params.id)) return res.status(400).json({ msg: 'Invalid id' });
+    const r = await loadReport(req.params.id);
+    if (!r) return res.status(404).json({ msg: 'Fair not found' });
+    res.json(r.report);
+  } catch (err) { fail(res, err); }
+};
+
+// PATCH /api/job-fairs/admin/:id/outcome   { interviews, offers, note }
+const saveOutcome = async (req, res) => {
+  try {
+    if (!validId(req.params.id)) return res.status(400).json({ msg: 'Invalid id' });
+    const c = require('../utils/fairReport').cleanOutcome(req.body);
+    if (c.error) return res.status(400).json({ msg: c.error });
+    const set = Object.fromEntries(Object.entries(c.data).map(([k, v]) => [`outcome.${k}`, v]));
+    if (!Object.keys(set).length) return res.status(400).json({ msg: 'Nothing to save.' });
+    const f = await models().JobFair.findByIdAndUpdate(req.params.id, { $set: set }, { new: true }).lean();
+    if (!f) return res.status(404).json({ msg: 'Fair not found' });
+    res.json((await loadReport(req.params.id)).report);
+  } catch (err) { fail(res, err); }
+};
+
+// POST /api/job-fairs/admin/:id/send-report   { email }   One mail to the organiser. Needs a typed, checked address.
+const sendReport = async (req, res) => {
+  try {
+    if (!validId(req.params.id)) return res.status(400).json({ msg: 'Invalid id' });
+    const fr = require('../utils/fairReport');
+    const to = String(req.body?.email || '').trim().toLowerCase();
+    if (!fr.okEmail(to)) return res.status(400).json({ msg: 'Type the organiser\'s email address.' });
+    const r = await loadReport(req.params.id);
+    if (!r) return res.status(404).json({ msg: 'Fair not found' });
+    if (new Date(r.fair.endDate || r.fair.date) > new Date()) return res.status(400).json({ msg: 'The fair has not ended yet. Send the report after the fair.' });
+    const { emailWrapper } = require('../utils/emailTemplates');
+    const ok = await require('../utils/sendEmail')({ email: to, subject: `[Velaivaaipu] How ${r.fair.title} went`, html: emailWrapper(`${r.fair.title}: fair report`, fr.reportHtml(r.report)) });
+    if (ok === false) return res.status(502).json({ msg: 'The email could not be sent right now. Please try again in a little while.' });
+    await models().JobFair.updateOne({ _id: r.fair._id }, { $set: { 'outcome.reportSentAt': new Date() } });
+    res.json({ msg: `Report sent to ${to}` });
+  } catch (err) { fail(res, err); }
+};
+
+module.exports = { fairReport, saveOutcome, sendReport, sendMail, myStall, requestStall, adminStalls, adminStallStatus, getStallPrice, setStallPrice, checkInList, checkIn, fromNotice };

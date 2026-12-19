@@ -17,6 +17,9 @@ router.get('/admin/:id/stalls', verifyToken, authorizeRoles('admin'), ops.adminS
 router.get('/admin/:id/checkin', verifyToken, authorizeRoles('admin'), ops.checkInList);
 router.post('/admin/:id/checkin', verifyToken, authorizeRoles('admin'), ops.checkIn);
 router.post('/admin/:id/send-mail', verifyToken, authorizeRoles('admin'), rateLimit({ windowMs: 3600000, max: 30 }), ops.sendMail);
+router.get('/admin/:id/report', verifyToken, authorizeRoles('admin'), ops.fairReport);
+router.patch('/admin/:id/outcome', verifyToken, authorizeRoles('admin'), ops.saveOutcome);
+router.post('/admin/:id/send-report', verifyToken, authorizeRoles('admin'), rateLimit({ windowMs: 3600000, max: 20 }), ops.sendReport);
 router.patch('/admin/:id', verifyToken, authorizeRoles('admin'), c.adminUpdate);
 
 // Organisers (company or recruiter). Fixed paths above ':slug'.
