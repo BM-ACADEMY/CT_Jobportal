@@ -460,6 +460,10 @@ router.post('/contact', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 
 
     await newContactMessage.save();
 
+    // Lead goes to Afra OS (brand Velaivaaipu). Fire and forget: off unless AFRA_OS_URL/KEY are set; never blocks the form.
+    const seg = String(req.body.segment || '').toLowerCase();
+    require('../utils/afraOsLead').logLead({ name, email, source: seg.includes('college') ? 'college-enquiry' : 'website', status: 'new', note: String(subject || '').slice(0, 120), externalId: `contact:${newContactMessage._id}` }).catch(() => {});
+
     // Send admin email
     const emailSubject =
       `New Contact Form Submission: ${subject || 'No Subject'}`;
