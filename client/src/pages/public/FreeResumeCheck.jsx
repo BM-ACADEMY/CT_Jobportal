@@ -19,6 +19,11 @@ const FreeResumeCheck = () => {
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const fileRef = useRef(null);
+  const [open, setOpen] = useState(null); // null while checking, then true/false
+
+  useEffect(() => {
+    axios.get(`${API}/public/resume-check/status`).then((r) => setOpen(r.data?.enabled === true)).catch(() => setOpen(true));
+  }, []);
 
   useEffect(() => { trackEvent('resume_check_view', { content_name: 'Free resume check' }); }, []);
 
@@ -65,7 +70,11 @@ const FreeResumeCheck = () => {
       <h1 className="text-3xl sm:text-4xl font-bold text-[#10213D] leading-tight">Check your resume</h1>
       <p className="mt-3 text-zinc-600">See your score and your top fix instantly. A free account unlocks the full result. We do not save your resume on our servers.</p>
 
-      {!result && (
+      {open === false && !result && (
+        <p className="mt-6 rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-600">The free resume check is not open yet. Please check back soon, or <Link to="/free-assessment" className="font-bold text-emerald-700">take a free skill test</Link> today.</p>
+      )}
+
+      {open && !result && (
         <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
           <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="How to add your resume">
             {[['upload', 'Upload PDF', Upload], ['paste', 'Paste text', FileText]].map(([key, label, Icon]) => (

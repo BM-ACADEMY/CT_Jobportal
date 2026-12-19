@@ -547,6 +547,8 @@ router.post('/contact', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 
 // @desc  POST /api/public/resume-check  (no login)
 //        Home page "Check my resume free". PDF upload or pasted text in, a short review out. Nothing is saved.
 //        Off unless PUBLIC_RESUME_CHECK_ENABLED=true. Limits per visitor and per day: see utils/publicResumeCheck.js.
+// GET: is the free check open? The home button and the page only show when it is.
+router.get('/resume-check/status', (req, res) => res.json({ enabled: require('../utils/publicResumeCheck').enabled() }));
 const resumeUpload = require('multer')({ storage: require('multer').memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } }).single('resume');
 router.post('/resume-check', rateLimit({ windowMs: 60 * 60 * 1000, max: 6, message: 'Too many checks from this connection. Please try again later.' }), (req, res, next) => {
   const rc = require('../utils/publicResumeCheck');

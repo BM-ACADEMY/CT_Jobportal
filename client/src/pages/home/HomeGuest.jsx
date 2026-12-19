@@ -74,6 +74,7 @@ const HomeGuest = () => {
   const [loading, setLoading] = useState(true);
   const [platformStats, setPlatformStats] = useState(null);
   const [skillTestCount, setSkillTestCount] = useState(0);
+  const [resumeCheckOpen, setResumeCheckOpen] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
   const postJobTo = postJobPath(user);
@@ -93,6 +94,11 @@ const HomeGuest = () => {
     // Number of free skill tests on offer (real count from the question bank).
     axios.get(`${API_BASE_URL}/assessments/skills`)
       .then(res => setSkillTestCount(Array.isArray(res.data) ? res.data.length : 0))
+      .catch(() => { });
+
+    // The free resume check button shows only while the check is switched on.
+    axios.get(`${API_BASE_URL}/public/resume-check/status`)
+      .then(res => setResumeCheckOpen(res.data?.enabled === true))
       .catch(() => { });
   }, [API_BASE_URL]);
 
@@ -242,13 +248,13 @@ const HomeGuest = () => {
                 >
                   <BadgeCheck size={16} /> Take a free skill test
                 </Link>
-                <Link
+                {resumeCheckOpen && <Link
                   to="/free-resume-check"
                   onClick={() => trackEvent('audience_click', { audience: 'resume_check' })}
                   className="inline-flex w-full sm:w-fit items-center justify-center gap-2 h-11 px-6 rounded-xl border border-emerald-300 bg-white text-emerald-800 text-sm font-bold hover:bg-emerald-50 transition-colors"
                 >
                   <FileText size={16} /> Check my resume free
-                </Link>
+                </Link>}
                 {/* Companies: a clear way in, without scrolling (visitors go to /for-companies) */}
                 {postJobTo && (
                   <Link
