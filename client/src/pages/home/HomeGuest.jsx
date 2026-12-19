@@ -5,7 +5,7 @@ import { motion, MotionConfig } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import {
   Search, Briefcase, Building2, Users, Star, ArrowRight, MapPin, CheckCircle2,
-  BadgeCheck, ClipboardCheck, GraduationCap,
+  BadgeCheck, ClipboardCheck, GraduationCap, FileText,
 } from 'lucide-react';
 
 import BackToTop from '@/components/home/BackToTop';
@@ -241,6 +241,13 @@ const HomeGuest = () => {
                   className="inline-flex w-full sm:w-fit items-center justify-center gap-2 h-11 px-6 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-sm font-bold hover:bg-emerald-100 transition-colors"
                 >
                   <BadgeCheck size={16} /> Take a free skill test
+                </Link>
+                <Link
+                  to="/free-resume-check"
+                  onClick={() => trackEvent('audience_click', { audience: 'resume_check' })}
+                  className="inline-flex w-full sm:w-fit items-center justify-center gap-2 h-11 px-6 rounded-xl border border-emerald-300 bg-white text-emerald-800 text-sm font-bold hover:bg-emerald-50 transition-colors"
+                >
+                  <FileText size={16} /> Check my resume free
                 </Link>
                 {/* Companies: a clear way in, without scrolling (visitors go to /for-companies) */}
                 {postJobTo && (
