@@ -72,7 +72,8 @@ const myPackStatus = async (req, res) => {
     if (!college) return res.status(404).json({ msg: 'No college linked' });
     const have = Math.round(activeExtra(college) / PACK.students);
     const pending = !!(await AdminRequest.exists({ type: 'student_pack', college: college._id, status: { $in: ['pending', 'approved'] } }));
-    res.json({ ...PACK, havePacks: have, canRequest: college.verificationStatus === 'verified' && (college.studentLimit || 100) < 100000 && have < PACK.maxPacks && !pending, pending, studentLimit: effectiveStudentLimit(college) });
+    const waiting = await require('../models/CollegeWaiting').countDocuments({ college: college._id });
+    res.json({ ...PACK, waiting, havePacks: have, canRequest: college.verificationStatus === 'verified' && (college.studentLimit || 100) < 100000 && have < PACK.maxPacks && !pending, pending, studentLimit: effectiveStudentLimit(college) });
   } catch (e) { res.status(500).json({ msg: 'Could not load' }); }
 };
 
