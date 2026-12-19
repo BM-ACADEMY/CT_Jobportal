@@ -63,3 +63,18 @@ test('every registered agent has a flag and a unique key', () => {
   assert.equal(new Set(g.keys()).size, g.AGENTS.length);
   for (const a of g.AGENTS) assert.match(a.flagEnv, /_ENABLED$/);
 });
+
+test('80% warning goes out once a month, with a log row and one mail', async () => {
+  const st = makeStore({ spent: 790 }); let alerted = false; const mails = [];
+  st.alertSentThisMonth = async () => alerted; st.notify = async (s) => { mails.push(s); };
+  const saveRun = st.saveRun; st.saveRun = async (d) => { if (d.agent === 'budget_alert') alerted = true; return saveRun(d); };
+  await g.guard('govt', async () => { g.beforeAiCall(); g.recordAiUse(100000); }, { env: { ...on, AGENT_COST_PER_1K_TOKENS_INR: '0.3' }, store: st });
+  await g.guard('govt', async () => { g.beforeAiCall(); g.recordAiUse(1000); }, { env: on, store: st });
+  assert.equal(mails.length, 1); assert.equal(st.runs.filter((r) => r.agent === 'budget_alert').length, 1);
+});
+
+test('no warning below 80%', async () => {
+  const st = makeStore({ spent: 100 }); const mails = []; st.notify = async (s) => { mails.push(s); };
+  await g.guard('govt', async () => { g.beforeAiCall(); g.recordAiUse(1000); }, { env: on, store: st });
+  assert.equal(mails.length, 0);
+});

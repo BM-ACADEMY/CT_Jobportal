@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 // One row per run of an AI agent: what happened and what the AI cost. Used by the Agents panel and the monthly spend limit.
 const agentRunSchema = new mongoose.Schema({
   agent: { type: String, required: true, index: true },
-  status: { type: String, enum: ['ok', 'error', 'paused', 'budget'], required: true },
+  status: { type: String, enum: ['ok', 'error', 'paused', 'budget', 'alert'], required: true },
   startedAt: { type: Date, default: Date.now, index: true },
   durationMs: { type: Number, default: 0 },
   aiCalls: { type: Number, default: 0 },
