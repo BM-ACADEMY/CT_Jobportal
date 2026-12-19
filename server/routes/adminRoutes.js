@@ -128,6 +128,13 @@ router.get('/agents', require('../controllers/agentsController').overview);
 router.put('/agents/budget', require('../controllers/agentsController').setBudget);
 router.put('/agents/:key/paused', require('../controllers/agentsController').setPaused);
 
+// Autopilot agents (API only): daily post drafts, flagged jobs, college enquiry replies and demo booking
+router.get('/daily-posts', require('../controllers/autopilotController').listPosts);
+router.put('/daily-posts/:id', require('../controllers/autopilotController').updatePost);
+router.get('/autopilot/flagged', require('../controllers/autopilotController').flaggedJobs);
+router.get('/autopilot/enquiries', require('../controllers/autopilotController').enquiries);
+router.put('/autopilot/enquiries/:id/demo', require('../controllers/autopilotController').bookDemo);
+
 // Admin Settings
 router.put('/profile', updateAdminProfile);
 router.patch('/change-password', changeAdminPassword);

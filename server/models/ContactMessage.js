@@ -25,7 +25,10 @@ const contactMessageSchema = new mongoose.Schema({
     type: String,
     enum: ['new', 'read', 'resolved'],
     default: 'new'
-  }
+  },
+  // Autopilot: a draft reply for Kamar to approve, and the demo slot once the college picks one.
+  replyDraft: { subject: String, body: String, slots: [String], needsKamar: Boolean, draftedAt: Date },
+  demo: { slot: String, status: { type: String, enum: ['offered', 'booked', 'done'], default: undefined } }
 }, { timestamps: true });
 
 module.exports = mongoose.model('ContactMessage', contactMessageSchema);

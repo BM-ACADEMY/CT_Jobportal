@@ -9,6 +9,8 @@ const runDriveReminders = require('./driveReminders');
 const { runGovtWatch } = require('./govtWatch');
 const { runGovtAgent } = require('./govtAgent');
 const { runActivationAgent } = require('./activationAgent');
+const { runJobReview, runEnquiryDrafts, runDailyReport } = require('./autopilot');
+const { runDailyPostDraft } = require('./dailyPost');
 const { runSubscriberAgent } = require('./subscriberAgent');
 const { runWhatsAppJobAlerts } = require('./whatsappJobAlerts');
 const runWeeklyAdvisor = require('./advisorWeekly');
@@ -69,6 +71,12 @@ const startCronJobs = () => {
   cron.schedule('35 10 * * *', () => guard('activation', () => runActivationAgent()), { timezone: 'Asia/Kolkata' });
   // Subscriber success agent: nudges paying customers who are not using what they bought, and lists who needs a call. 11:00 India time. Off unless SUBSCRIBER_AGENT_ENABLED=true.
   cron.schedule('0 11 * * *', () => guard('subscriber', () => runSubscriberAgent()), { timezone: 'Asia/Kolkata' });
+
+  // Autopilot: job review and college reply drafts at 07:00, daily report to Kamar at 21:00 India time. Off unless AUTOPILOT_AGENT_ENABLED=true.
+  cron.schedule('0 7 * * *', () => guard('autopilot', async () => ({ review: await runJobReview(), drafts: await runEnquiryDrafts() })), { timezone: 'Asia/Kolkata' });
+  cron.schedule('0 21 * * *', () => guard('autopilot', () => runDailyReport()), { timezone: 'Asia/Kolkata' });
+  // Daily post drafts (Instagram caption, WhatsApp Channel text, government digest), 07:30 India time. Off unless DAILY_POST_AGENT_ENABLED=true.
+  cron.schedule('30 7 * * *', () => guard('daily_post', () => runDailyPostDraft()), { timezone: 'Asia/Kolkata' });
 
   // Spike alerts to the Super Admin (sign-ups, OTP requests, job reports per hour). On unless SPIKE_ALERTS_ENABLED=false.
   cron.schedule('*/10 * * * *', () => runSpikeAlerts());

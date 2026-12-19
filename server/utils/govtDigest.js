@@ -5,7 +5,7 @@ const sources = require('../config/govtSources');
 
 const FIXED_LINE = 'Apply only on the official website.';
 // Railways are in the brief but not yet in govtSources.js; these two are official. Add more only with Kamar.
-const EXTRA_OFFICIAL = ['rrbcdg.gov.in', 'indianrailways.gov.in'];
+const EXTRA_OFFICIAL = ['rrbchennai.gov.in', 'rrbcdg.gov.in', 'indianrailways.gov.in'];
 
 const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } };
 const baseOf = (host) => host.split('.').slice(-3).join('.'); // e.g. tn.gov.in, py.gov.in, upsc.gov.in
