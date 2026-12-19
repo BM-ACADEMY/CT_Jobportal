@@ -15,6 +15,8 @@ import PricingCard from '../../components/subscription/PricingCard';
 import { buildPlanFeatures as buildSharedPlanFeatures, sortPlans } from '../../data/planFeatures';
 import CheckoutModal from '../../components/subscription/CheckoutModal';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
+import StudentPackLine from '@/components/college/StudentPackLine';
+import StudentPackRequestModal from '@/components/college/StudentPackRequestModal';
 
 const STATUS_CONFIG = {
   completed:  { label: 'Active',       badge: 'bg-emerald-50 text-emerald-600', icon: CheckCircle2 },
@@ -198,8 +200,25 @@ const SubscriptionPage = () => {
   const [savingAutoRenew, setSavingAutoRenew] = useState(false);
   const [payments, setPayments] = useState([]);
   const [downgradePlan, setDowngradePlan] = useState(null);
+  const [studentPack, setStudentPack] = useState(null);
+  const [packOpen, setPackOpen] = useState(false);
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+  // College student pack (requested, then recorded by hand by our team; not a Razorpay checkout).
+  useEffect(() => {
+    if (user?.role !== 'college') return;
+    const token = localStorage.getItem('token');
+    axios.get(`${API_BASE_URL}/college/me/student-pack`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => setStudentPack(r.data)).catch(() => setStudentPack(null));
+  }, [user?.role]);
+
+  const packHint = (p) => {
+    if (p.pending) return 'Request sent. Our team will contact you within 24 hours.';
+    if (p.havePacks >= p.maxPacks) return `You already have the most packs allowed (${p.maxPacks}).`;
+    if (!p.canRequest) return 'You can request a pack once your college is verified.';
+    return `For one year, up to ${p.maxPacks} packs. Our team sends payment details and adds the students after payment.`;
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -695,10 +714,26 @@ const SubscriptionPage = () => {
                     ))}
                   </div>
                 )}
+                {user?.role === 'college' && studentPack && studentPack.studentLimit < 100000 && (
+                  <StudentPackLine
+                    pack={studentPack}
+                    disabled={!studentPack.canRequest}
+                    onRequest={() => setPackOpen(true)}
+                    hint={packHint(studentPack)}
+                  />
+                )}
               </TabsContent>
             </>
           )}
         </Tabs>
+        {user?.role === 'college' && (
+          <StudentPackRequestModal
+            open={packOpen}
+            onClose={() => setPackOpen(false)}
+            pack={studentPack}
+            onSent={() => setStudentPack(p => (p ? { ...p, pending: true, canRequest: false } : p))}
+          />
+        )}
       </div>
 
       <PaymentTrust note="Instant activation" />

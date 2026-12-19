@@ -7,6 +7,7 @@ import SEOHead from '../components/seo/SEOHead';
 import WaveLines from '@/components/common/WaveLines';
 import Footer from '@/components/home/Footer';
 import PricingCard from '../components/subscription/PricingCard';
+import StudentPackLine from '@/components/college/StudentPackLine';
 import { useAuth } from '../context/AuthContext';
 import { PLAN_AUDIENCES, buildPlanFeatures, sortPlans } from '../data/planFeatures';
 
@@ -38,6 +39,7 @@ const Plans = () => {
   // Server switch PAYMENTS_ENABLED: until Razorpay approves the live account, paid plans show "Opening soon".
   const [paymentsEnabled, setPaymentsEnabled] = useState(false);
   const [status, setStatus] = useState('loading'); // loading | ready | error
+  const [studentPack, setStudentPack] = useState(null);
 
   const requested = searchParams.get('for');
   const userAudience = PLAN_AUDIENCES.find((a) => a.roles.includes(user?.role))?.key;
@@ -59,6 +61,10 @@ const Plans = () => {
       setPaymentsEnabled(settingsRes.data?.paymentsEnabled === true);
       setStatus('ready');
     }).catch(() => { if (!cancelled) setStatus('error'); });
+    // College student pack (shown on the Colleges tab). Requested, then recorded by hand; no Razorpay.
+    axios.get(`${API}/college/public/student-pack-info`)
+      .then((r) => { if (!cancelled) setStudentPack(r.data); })
+      .catch(() => {});
     return () => { cancelled = true; };
   }, []);
 
@@ -200,6 +206,13 @@ const Plans = () => {
                 </motion.div>
               ))}
             </motion.div>
+            {current.key === 'college' && (
+              <StudentPackLine
+                pack={studentPack}
+                onRequest={choose}
+                hint={`For one year, up to ${studentPack?.maxPacks} packs, for verified colleges. Our team sends payment details and adds the students after payment.`}
+              />
+            )}
             {hasPaid && !paymentsEnabled && (
               <p className="mx-auto max-w-2xl text-center text-sm text-[#10213D] bg-[#f4faf7] ring-1 ring-emerald-100 rounded-xl px-4 py-3 mt-10 m-0">
                 Paid plans open soon, once online payments are switched on. Free plans are available today.
