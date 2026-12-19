@@ -1,10 +1,11 @@
 const mongoose = require('mongoose');
 
 const teamActivityLogSchema = new mongoose.Schema({
+  // Required for company team activity. Staff views of the CT panels (action starts with ct_) have no company.
   company: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Company',
-    required: true,
+    required: function () { return !String(this.action || '').startsWith('ct_'); },
     index: true
   },
   actor: {
@@ -20,7 +21,12 @@ const teamActivityLogSchema = new mongoose.Schema({
   },
   action: {
     type: String,
-    enum: ['job_posted', 'application_status_changed', 'message_sent', 'interview_scheduled'],
+    enum: [
+      'job_posted', 'application_status_changed', 'message_sent', 'interview_scheduled',
+      // CT panels (staff-only views and changes; see utils/ctAccessLog.js)
+      'ct_applications_view', 'ct_resume_view', 'ct_requirement_view', 'ct_requirement_change',
+      'ct_match_search', 'ct_shortlist_view', 'ct_shortlist_change'
+    ],
     required: true
   },
   description: {
