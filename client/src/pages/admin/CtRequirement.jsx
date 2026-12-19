@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { Loader2, ClipboardList } from 'lucide-react';
+import CtCandidates from './CtCandidates';
 
 const API = import.meta.env.VITE_API_BASE_URL;
 const STATUSES = ['Open', 'In Progress', 'Closed'];
@@ -20,6 +21,7 @@ const CtRequirement = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [openId, setOpenId] = useState(null); // requirement whose Matches and Shortlisted tabs are open
   const [editing, setEditing] = useState(null); // null = closed, 'new' = add, or a requirement
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -148,7 +150,7 @@ const CtRequirement = () => {
         <>
           <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
             {data.requirements.map((r) => (
-              <div key={r._id} className="p-3 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+              <div key={r._id} className="p-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-start sm:justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-slate-900 break-words">{r.title} <span className="text-slate-500 font-normal">· {r.openings} opening{r.openings === 1 ? '' : 's'}</span></p>
                   <p className="text-xs text-slate-500 break-words">{[r.location, expLabel(r.experience), (r.skills || []).join(', ')].filter(Boolean).join(' · ')}</p>
@@ -160,7 +162,9 @@ const CtRequirement = () => {
                     {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
                   <button type="button" onClick={() => openForm(r)} className="px-3 py-2 rounded-md border border-slate-300 text-sm min-h-[40px]">Edit</button>
+                  <button type="button" onClick={() => setOpenId(openId === r._id ? null : r._id)} className="px-3 py-2 rounded-md border border-emerald-700 text-emerald-700 text-sm min-h-[40px]">Candidates</button>
                 </div>
+                {openId === r._id && <div className="sm:basis-full w-full"><CtCandidates requirement={r} /></div>}
               </div>
             ))}
           </div>
