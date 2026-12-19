@@ -38,7 +38,7 @@ const MyDrives = () => {
   return (
     <div className="space-y-5 max-w-3xl">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-black text-slate-900 flex items-center gap-2"><CalendarDays size={20} className="text-emerald-600" /> Walk-in Drives</h1>
+        <h1 className="text-xl font-black text-slate-900 flex items-center gap-2"><CalendarDays size={20} className="text-emerald-600" /> My Walk-in Drives</h1>
         <button onClick={() => setOpen(!open)} className="h-10 px-4 rounded-xl bg-emerald-600 text-white text-sm font-bold">{open ? 'Close' : 'New drive'}</button>
       </div>
 

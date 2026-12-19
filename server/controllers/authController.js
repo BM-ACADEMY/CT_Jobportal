@@ -636,8 +636,8 @@ const getUserProfile = async (req, res) => {
     // A small summary for the employer notices (verification banner, first-steps checklist). Employers only.
     let companyStatus = null;
     if (['company', 'recruiter'].includes(roleName) && user.company) {
-      const c = await Company.findById(user.company).select('is_verified logo logo_url description').lean();
-      if (c) companyStatus = { verified: !!c.is_verified, limitedTier: require('../utils/companyTier').isLimitedTier(user), hasLogo: !!(c.logo || c.logo_url), hasDescription: !!String(c.description || '').trim() };
+      const c = await Company.findById(user.company).select('name is_verified logo logo_url description').lean();
+      if (c) companyStatus = { name: c.name || null, verified: !!c.is_verified, limitedTier: require('../utils/companyTier').isLimitedTier(user), hasLogo: !!(c.logo || c.logo_url), hasDescription: !!String(c.description || '').trim() };
     }
 
     res.json({
