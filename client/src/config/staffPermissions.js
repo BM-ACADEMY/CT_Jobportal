@@ -12,7 +12,7 @@ export const STAFF_PERMISSIONS = [
   { key: 'whatsapp_inbox', label: 'Use the WhatsApp inbox (read and reply)', area: 'WhatsApp', path: '/admin/whatsapp' },
   // CT (manpower agencies) panels. The menu paths are added with the pages (CT Recruitment, CT Requirement).
   { key: 'ct_recruitment_view', label: 'See all applications and resumes (CT Recruitment)', area: 'CT Recruitment', path: '/admin/ct-recruitment' },
-  { key: 'ct_requirement_manage', label: 'Manage CT requirements, match resumes and shortlist', area: 'CT Requirement' },
+  { key: 'ct_requirement_manage', label: 'Manage CT requirements, match resumes and shortlist', area: 'CT Requirement', path: '/admin/ct-requirement' },
 ];
 
 export const STAFF_ROLES = {

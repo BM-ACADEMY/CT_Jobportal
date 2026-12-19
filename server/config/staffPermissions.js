@@ -14,7 +14,7 @@ const STAFF_PERMISSIONS = [
   { key: 'whatsapp_inbox', label: 'Use the WhatsApp inbox (read and reply)', area: 'WhatsApp', path: '/admin/whatsapp' },
   // CT (manpower agencies) panels. The menu path is added with each page.
   { key: 'ct_recruitment_view', label: 'See all applications and resumes (CT Recruitment)', area: 'CT Recruitment', path: '/admin/ct-recruitment' },
-  { key: 'ct_requirement_manage', label: 'Manage CT requirements, match resumes and shortlist', area: 'CT Requirement' },
+  { key: 'ct_requirement_manage', label: 'Manage CT requirements, match resumes and shortlist', area: 'CT Requirement', path: '/admin/ct-requirement' },
 ];
 const STAFF_PERMISSION_KEYS = STAFF_PERMISSIONS.map(p => p.key);
 
