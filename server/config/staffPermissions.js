@@ -12,8 +12,8 @@ const STAFF_PERMISSIONS = [
   { key: 'colleges_view', label: 'See colleges awaiting verification', area: 'College verification', path: '/admin/colleges' },
   { key: 'colleges_verify', label: 'Approve or reject a college', area: 'College verification' },
   { key: 'whatsapp_inbox', label: 'Use the WhatsApp inbox (read and reply)', area: 'WhatsApp', path: '/admin/whatsapp' },
-  // CT (manpower agencies) panels. The menu paths are added with the pages (CT Recruitment, CT Requirement).
-  { key: 'ct_recruitment_view', label: 'See all applications and resumes (CT Recruitment)', area: 'CT Recruitment' },
+  // CT (manpower agencies) panels. The menu path is added with each page.
+  { key: 'ct_recruitment_view', label: 'See all applications and resumes (CT Recruitment)', area: 'CT Recruitment', path: '/admin/ct-recruitment' },
   { key: 'ct_requirement_manage', label: 'Manage CT requirements, match resumes and shortlist', area: 'CT Requirement' },
 ];
 const STAFF_PERMISSION_KEYS = STAFF_PERMISSIONS.map(p => p.key);
