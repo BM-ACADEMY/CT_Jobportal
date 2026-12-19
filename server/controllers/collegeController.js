@@ -1913,6 +1913,7 @@ const publicRegister = async (req, res) => {
     // Check if already registered for this college
     let collegeStudent = await CollegeStudent.findOne({ user: user._id, college: drive.college._id });
     if (collegeStudent) {
+      await require('../utils/collegeWaiting').clearWaiting(require('../models/CollegeWaiting'), { college: drive.college._id, user: user._id });
       return res.json({
         msg: 'Already registered for this college',
         alreadyRegistered: true,
@@ -1949,6 +1950,7 @@ const publicRegister = async (req, res) => {
       placementStatus: 'registered'
     });
     await collegeStudent.save();
+    await require('../utils/collegeWaiting').clearWaiting(require('../models/CollegeWaiting'), { college: drive.college._id, user: user._id });
 
     res.status(201).json({
       msg: 'Registration successful',

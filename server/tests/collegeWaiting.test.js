@@ -23,3 +23,16 @@ test('a failed note never breaks joining', async () => {
   assert.equal(await recordWaiting(Waiting, { college: 'c1', user: 'u1' }), false);
   assert.equal(await recordWaiting(Waiting, { college: null, user: 'u1' }), false);
 });
+
+test('a student who joins is taken off the waiting list, and a failed clear never breaks joining', async () => {
+  const { clearWaiting } = require('../utils/collegeWaiting');
+  const calls = [];
+  assert.equal(await clearWaiting({ deleteOne: async (f) => { calls.push(f); } }, { college: 'c1', user: 'u1' }), true);
+  assert.deepEqual(calls[0], { college: 'c1', user: 'u1' });
+  assert.equal(await clearWaiting({ deleteOne: async () => { throw new Error('db down'); } }, { college: 'c1', user: 'u1' }), false);
+  assert.equal(await clearWaiting({ deleteOne: async () => {} }, { college: null, user: 'u1' }), false);
+});
+
+test('the student message does not claim anyone was messaged', () => {
+  assert.ok(!/we have told/i.test(FULL_MESSAGE('ABC College')));
+});
