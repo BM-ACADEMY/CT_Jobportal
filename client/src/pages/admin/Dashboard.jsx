@@ -249,6 +249,14 @@ const AdminDashboard = () => {
           </div>
         </div>
 
+        {stats.needsAction?.inbox && (
+          <Link to="/admin/needs-action" className="mb-3 p-4 bg-emerald-50/60 rounded-xl flex items-center justify-between border border-emerald-100">
+            <p className="text-sm font-bold text-slate-800">Waiting for you: {stats.needsAction.inbox.total}</p>
+            <p className="text-xs font-bold text-slate-500">
+              <span className={stats.needsAction.inbox.overdue ? 'text-red-600' : ''}>{stats.needsAction.inbox.overdue} overdue</span> · {stats.needsAction.inbox.unassigned} with no owner
+            </p>
+          </Link>
+        )}
         <div className="space-y-3">
           {[
             { label: 'Colleges waiting for verification', count: stats.needsAction?.collegesPending, to: '/admin/colleges' },

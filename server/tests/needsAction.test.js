@@ -27,3 +27,16 @@ test('one list from several sources, most overdue first, with owner and counts',
 test('empty or missing input gives an empty list', () => {
   assert.deepEqual(buildNeedsAction().summary, { total: 0, overdue: 0, late: 0, unassigned: 0 });
 });
+
+test('V2-01: pending fairs and new government notices are in the list; a college row opens that college', () => {
+  const { items } = buildNeedsAction({
+    fairs: [{ _id: 'f1', title: 'Villupuram Job Fair', organiserName: 'District Office', createdAt: hoursAgo(3) }],
+    govt: [{ _id: 'g1', title: 'TNPSC notice', createdAt: hoursAgo(2) }],
+    colleges: [{ _id: 'c9', name: 'Christ College', createdAt: hoursAgo(1) }],
+  }, [], now);
+  const by = Object.fromEntries(items.map((i) => [i.kind, i]));
+  assert.equal(by.fair.link, '/admin/job-fairs');
+  assert.equal(by.fair.detail, 'District Office');
+  assert.equal(by.govt.link, '/admin/govt-jobs');
+  assert.equal(by.college.link, '/admin/colleges/c9');
+});
