@@ -131,6 +131,7 @@ const AdminSkillTests = page('admin/SkillTests');
 const AdminNeedsAction = page('admin/NeedsAction');
 const AdminWhatsAppInbox = page('admin/WhatsAppInbox');
 const AdminCtRecruitment = page('admin/CtRecruitment');
+const AdminCtRequirement = page('admin/CtRequirement');
 const AdminManageBlog = page('admin/ManageBlog');
 const AdminSpendIncome = page('admin/SpendIncome');
 const AdminFeedback = page('admin/ManageFeedback');
@@ -763,6 +764,14 @@ const AppRoutes = () => {
           element={
             <PrivateRoute roles={['admin', 'subadmin']} staffPermission="ct_recruitment_view">
               <AdminCtRecruitment />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/admin/ct-requirement"
+          element={
+            <PrivateRoute roles={['admin', 'subadmin']} staffPermission="ct_requirement_manage">
+              <AdminCtRequirement />
             </PrivateRoute>
           }
         />
