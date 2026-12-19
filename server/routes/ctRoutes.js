@@ -6,6 +6,7 @@ const { verifyToken } = require('../middlewares/authMiddleware');
 const { requireAdminOr } = require('../middlewares/staffPermission');
 const recruitment = require('../controllers/ctRecruitmentController');
 const requirement = require('../controllers/ctRequirementController');
+const matcher = require('../controllers/ctMatchController');
 
 router.use(verifyToken);
 
@@ -19,5 +20,8 @@ router.get('/requirements/:id', requireAdminOr('ct_requirement_manage'), require
 router.post('/requirements', requireAdminOr('ct_requirement_manage'), requirement.create);
 router.patch('/requirements/:id', requireAdminOr('ct_requirement_manage'), requirement.update);
 router.patch('/requirements/:id/status', requireAdminOr('ct_requirement_manage'), requirement.setStatus);
+
+// Resume match: read-only search of job seeker profiles. No export.
+router.get('/match', requireAdminOr('ct_requirement_manage'), matcher.match);
 
 module.exports = router;
