@@ -10,6 +10,9 @@ export const STAFF_PERMISSIONS = [
   { key: 'colleges_view', label: 'See colleges awaiting verification', area: 'College verification', path: '/admin/colleges' },
   { key: 'colleges_verify', label: 'Approve or reject a college', area: 'College verification' },
   { key: 'whatsapp_inbox', label: 'Use the WhatsApp inbox (read and reply)', area: 'WhatsApp', path: '/admin/whatsapp' },
+  // CT (manpower agencies) panels. The menu paths are added with the pages (CT Recruitment, CT Requirement).
+  { key: 'ct_recruitment_view', label: 'See all applications and resumes (CT Recruitment)', area: 'CT Recruitment' },
+  { key: 'ct_requirement_manage', label: 'Manage CT requirements, match resumes and shortlist', area: 'CT Requirement' },
 ];
 
 export const STAFF_ROLES = {
@@ -17,6 +20,7 @@ export const STAFF_ROLES = {
   counsellor: { label: 'Counsellor', permissions: ['requests_view', 'requests_update', 'requests_assign'] },
   college_verifier: { label: 'College verifier', permissions: ['colleges_view', 'colleges_verify'] },
   sales: { label: 'Sales', permissions: ['whatsapp_inbox'] },
+  telecaller: { label: 'Telecaller', permissions: ['ct_recruitment_view', 'ct_requirement_manage'] },
 };
 
 // Menu entries a staff member gets, from their permissions.
