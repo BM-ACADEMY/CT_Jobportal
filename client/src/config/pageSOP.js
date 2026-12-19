@@ -292,7 +292,7 @@ export const PAGE_SOP = {
     ]
   },
   driveRequests: {
-    title: 'Campus Drive Requests',
+    title: 'College Drive Invites',
     whatItIs: 'Invitations from colleges asking your company to participate in a campus placement drive.',
     howItWorks: [
       'Review each invite\'s drive details, then Accept or Reject.',

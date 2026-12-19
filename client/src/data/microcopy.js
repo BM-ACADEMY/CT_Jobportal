@@ -46,7 +46,7 @@ const COMPANY = {
   'Hiring Reports': 'Numbers that make you look smart in meetings.',
   'Message Candidates': 'Say hi to many, politely.',
   Interviews: 'Schedule it, show up, hire.',
-  'Campus Drives': 'Fresh talent, straight from campus.',
+  'College Drive Invites': 'Fresh talent, straight from campus.',
   'My Team': 'Your hiring crew.',
   'My Plan': "What's included in your plan.",
   'Payment History': 'Every rupee, neatly noted.',

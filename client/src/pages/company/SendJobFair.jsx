@@ -41,7 +41,7 @@ const SendJobFair = () => {
   return (
     <div className="max-w-3xl mx-auto p-4 md:p-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-black text-slate-900 m-0 flex items-center gap-2"><CalendarDays size={28} /> Send in a job fair</h1>
+        <h1 className="text-3xl font-black text-slate-900 m-0 flex items-center gap-2"><CalendarDays size={28} /> List a job fair</h1>
         <p className="text-slate-500 mt-1 m-0">Running a hiring event? Tell us the details. We review it and, if it is free for job seekers, list it on the Job Fairs page.</p>
       </div>
 

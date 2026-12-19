@@ -18,6 +18,13 @@ const CompanyDashboard = () => {
   const [stats, setStats] = useState({ totalJobs: 0, activeJobs: 0, totalApplicants: 0, shortlisted: 0 });
   const [loading, setLoading] = useState(true);
 
+  // A company account is greeted by its company name; a recruiter by their own name.
+  const isCompany = user?.role === 'company';
+  const welcomeName = (isCompany && user?.companyStatus?.name) || user?.name || (isCompany ? 'there' : 'Recruiter');
+  const welcomeLine = isCompany
+    ? 'See your company’s jobs, applicants and team in one place.'
+    : 'See your jobs, applicants and next steps in one place.';
+
   const token = localStorage.getItem('token');
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -68,13 +75,15 @@ const CompanyDashboard = () => {
                    <Tag style={{ background: 'rgba(52, 182, 120, 0.2)', borderColor: 'rgba(52, 182, 120, 0.3)', color: '#34b678', fontWeight: 'bold', letterSpacing: 1, textTransform: 'uppercase', fontSize: 9, padding: '2px 8px', borderRadius: 0 }}>
                      Recruitment Hub
                    </Tag>
-                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest m-0">
-                     ID: <span className="text-[#34b678]">{user?.display_id || 'Pending Generate'}</span>
-                   </p>
+                   {user?.display_id && (
+                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest m-0">
+                       ID: <span className="text-[#34b678]">{user.display_id}</span>
+                     </p>
+                   )}
                  </div>
-                 <h2 className="text-2xl font-black text-white tracking-tight m-0">Welcome back, {user?.name || 'Recruiter'}</h2>
+                 <h2 className="text-2xl font-black text-white tracking-tight m-0">Welcome back, {welcomeName}</h2>
                  <p className="text-xs text-slate-400 font-medium max-w-xl leading-relaxed mt-1 m-0">
-                   Monitor your active postings, analyze candidate funnels, and discover top-tier talent tailored to your organizational needs.
+                   {welcomeLine}
                  </p>
               </div>
             </div>

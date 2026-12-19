@@ -76,9 +76,9 @@ const DriveRequests = () => {
       <PageSOPBanner pageKey="driveRequests" />
       <div>
         <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-          <ClipboardList size={22} className="text-emerald-600" /> Campus Drive Requests
+          <ClipboardList size={22} className="text-emerald-600" /> College Drive Invites
         </h1>
-        <p className="text-sm text-slate-500 mt-1">Colleges inviting your company to participate in a campus placement drive.</p>
+        <p className="text-sm text-slate-500 mt-1">Colleges that have invited your company to their campus placement drive.</p>
       </div>
 
       {requests.length === 0 ? (
