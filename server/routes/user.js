@@ -35,6 +35,10 @@ router.delete('/me', deleteMyAccount);
 
 router.post('/generate-resume', freeAiLimit('resume_build'), aiDailyCap('other'), generateAIResume);
 router.post('/analyze-resume', freeAiLimit('resume_check'), aiDailyCap('other'), upload.single('resume'), analyzeResume);
+router.post('/resume-prefill', aiDailyCap('other'), (req, res, next) => {
+  const m = require('multer')({ storage: require('multer').memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } }).single('resume');
+  m(req, res, (err) => (err ? res.status(400).json({ msg: err.code === 'LIMIT_FILE_SIZE' ? 'That file is too big. Please use a PDF under 2 MB.' : 'Could not read that upload.' }) : next()));
+}, require('../controllers/resumePrefillController').resumePrefill);
 router.put('/profile', updateProfile);
 router.put('/whatsapp-optin', setWhatsAppOptIn);
 router.get('/free-ai-status', require('../controllers/freeAiController').myStatus);

@@ -112,6 +112,40 @@ router.get('/logos', async (req, res) => {
   catch (err) { console.error('Public logos:', err.message); res.json({ hiring: [], colleges: [] }); }
 });
 
+// @desc  GET /api/public/govt-jobs?q=&dept=&page=
+//        Government jobs an admin approved from an official notice. Same visibility rules as the main Jobs page.
+router.get('/govt-jobs', async (req, res) => {
+  try {
+    const gj = require('../utils/publicGovtJobs');
+    const GovtSource = require('../models/GovtSource');
+    const { publicJobConditions, hideUnverified } = require('../utils/publicVisibility');
+    const f = gj.cleanFilters(req.query);
+    const names = (await GovtSource.find({}).select('name').lean()).map((x) => x.name);
+    const strict = hideUnverified();
+    const companyIds = (await Company.find(strict ? publicCompanyConditions() : { hiddenFromPublic: true }).select('_id').lean()).map((x) => x._id);
+    const now = new Date();
+    const where = {
+      status: 'active',
+      // closed notices (last date passed) are not listed
+      $and: [
+        ...gj.buildConditions(f, names),
+        ...publicJobConditions(strict ? { verifiedCompanyIds: companyIds } : { hiddenCompanyIds: companyIds }),
+        { $or: [{ validThrough: null }, { validThrough: { $exists: false } }, { validThrough: { $gte: now } }] },
+      ],
+    };
+    const [total, rows] = await Promise.all([
+      Job.countDocuments(where),
+      Job.find(where).select('title location vacancies validThrough createdAt description externalApply.employerName externalApply.sourceName')
+        .sort({ createdAt: -1 }).skip((f.page - 1) * gj.PAGE_SIZE).limit(gj.PAGE_SIZE).lean(),
+    ]);
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({ total, page: f.page, pageSize: gj.PAGE_SIZE, departments: names.sort(), jobs: rows.map(gj.shapeJob) });
+  } catch (err) {
+    console.error('Public govt jobs:', err.message);
+    res.status(500).json({ msg: 'Could not load government jobs. Please try again.' });
+  }
+});
+
 // @desc  GET /api/public/stats
 //        Real, aggregate platform counts for the public home page.
 //        No placement/success-rate figures are returned — the platform
@@ -506,6 +540,57 @@ router.post('/contact', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 
     return res.status(500).json({
       msg: 'Server Error'
     });
+  }
+});
+
+
+// @desc  POST /api/public/resume-check  (no login)
+//        Home page "Check my resume free". PDF upload or pasted text in, a short review out. Nothing is saved.
+//        Off unless PUBLIC_RESUME_CHECK_ENABLED=true. Limits per visitor and per day: see utils/publicResumeCheck.js.
+// GET: is the free check open? The home button and the page only show when it is.
+router.get('/resume-check/status', (req, res) => res.json({ enabled: require('../utils/publicResumeCheck').enabled() }));
+const resumeUpload = require('multer')({ storage: require('multer').memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } }).single('resume');
+router.post('/resume-check', rateLimit({ windowMs: 60 * 60 * 1000, max: 6, message: 'Too many checks from this connection. Please try again later.' }), (req, res, next) => {
+  const rc = require('../utils/publicResumeCheck');
+  if (!rc.enabled()) return res.status(503).json({ msg: 'The free resume check is not open yet. Please check back soon.' });
+  resumeUpload(req, res, (err) => {
+    if (err) return res.status(400).json({ msg: err.code === 'LIMIT_FILE_SIZE' ? 'That file is too big. Please use a PDF under 2 MB, or paste your resume text.' : 'Could not read that upload.' });
+    next();
+  });
+}, async (req, res) => {
+  const rc = require('../utils/publicResumeCheck');
+  try {
+    let raw = '';
+    if (req.file) {
+      const isPdf = req.file.buffer?.slice(0, 5).toString('latin1') === '%PDF-';
+      if (!isPdf) return res.status(400).json({ msg: 'Please upload a PDF, or paste your resume text.' });
+      try { raw = (await require('pdf-parse')(req.file.buffer)).text; }
+      catch (e) { return res.status(400).json({ msg: 'Could not read that PDF. Please paste your resume text instead.' }); }
+    } else {
+      raw = typeof req.body?.text === 'string' ? req.body.text : '';
+    }
+    const text = rc.cleanText(raw);
+    if (!text) return res.status(400).json({ msg: 'We could not find enough text. Please paste your full resume (at least a few lines).' });
+
+    const taken = await rc.takePublicCheck(require('../models/AssistantUsage'), { ip: req.ip || req.socket?.remoteAddress });
+    if (!taken.ok) {
+      return res.status(429).json({
+        msg: taken.reason === 'person'
+          ? 'You have used today\'s free checks. Create a free account to check more, or come back tomorrow.'
+          : 'The free resume check is very busy today. Please try again tomorrow, or create a free account.',
+        reason: taken.reason,
+      });
+    }
+
+    const { GoogleGenerativeAI } = require('../utils/aiHelper');
+    const model = new GoogleGenerativeAI(process.env.OPENROUTER_API_KEY).getGenerativeModel({ model: 'gemini-2.5-flash', generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } });
+    const out = await model.generateContent(rc.buildPrompt(text));
+    const result = rc.normaliseResult(rc.parseModelJson(out.response.text()));
+    res.set('Cache-Control', 'no-store');
+    return res.json(result);
+  } catch (err) {
+    console.error('Public resume check failed:', err.message); // never log the resume
+    return res.status(502).json({ msg: 'The check did not work this time. Please try again in a minute.' });
   }
 });
 
