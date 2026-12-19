@@ -40,6 +40,7 @@ const registerSchema = z.object({
     message: "1 uppercase, 1 number, and 1 symbol required"
   }),
   confirmPassword: z.string(),
+  collegeRole: z.string().optional(),
   collegeName: z.string().optional(),
   collegeEmail: z.string().optional(),
   collegePhone: z.string().optional(),
@@ -148,6 +149,7 @@ const RegisterPage = () => {
       mobileNumber: "",
       password: "",
       confirmPassword: "",
+      collegeRole: "",
       collegeName: "",
       collegeEmail: "",
       collegePhone: "",
@@ -200,6 +202,10 @@ const RegisterPage = () => {
   const onSubmit = async (values) => {
     if (turnstileEnabled() && !botToken) { setError('Please complete the "I am human" check.'); return; }
     if (isCollege) {
+      if (!values.collegeRole) {
+        setError('Please choose who you are: TPO or Principal.');
+        return;
+      }
       if (!values.collegeName?.trim() || !values.collegeEmail?.trim() || !values.collegePhone?.trim()) {
         setError('Please fill in College Name, College Email, and College Phone.');
         return;
@@ -219,6 +225,7 @@ const RegisterPage = () => {
       ...(brandConsent ? { brandConsent: true } : {}),
       ...(selectedRole === 'jobseeker' && interests.length ? { interestedCategories: interests } : {}),
       ...(isCollege ? {
+        collegeRole: values.collegeRole,
         collegeName: values.collegeName,
         collegeEmail: values.collegeEmail,
         collegePhone: values.collegePhone,
@@ -314,18 +321,45 @@ const RegisterPage = () => {
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
+              {isCollege && (
+                <FormField
+                  control={form.control}
+                  name="collegeRole"
+                  render={({ field }) => (
+                    <FormItem className="space-y-2">
+                      <FormLabel className={labelCls}>Your role</FormLabel>
+                      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Your role">
+                        {[['tpo', 'TPO', 'Placement officer'], ['principal', 'Principal', 'Head of the college']].map(([value, label, hint]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            role="radio"
+                            aria-checked={field.value === value}
+                            onClick={() => field.onChange(value)}
+                            className={`rounded-xl border px-4 py-3 text-left transition ${field.value === value ? 'border-[#34B678] bg-[#f4faf7] ring-1 ring-[#34B678]/40' : 'border-zinc-200 bg-white hover:border-zinc-300'}`}
+                          >
+                            <span className="block text-sm font-bold text-[#10213D]">{label}</span>
+                            <span className="block text-xs text-zinc-500">{hint}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <FormMessage className={msgCls} />
+                    </FormItem>
+                  )}
+                />
+              )}
               <FormField
                 control={form.control}
                 name="name"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className={labelCls}>{isCollege ? 'TPO name' : 'Full name'}</FormLabel>
+                    <FormLabel className={labelCls}>{isCollege ? 'Your name' : 'Full name'}</FormLabel>
                     <div className="relative">
                       <User size={17} className={iconCls} />
                       <FormControl>
                         <input
                           autoComplete="name"
-                          placeholder={isCollege ? 'TPO name' : 'Your full name'}
+                          placeholder={isCollege ? 'Your name' : 'Your full name'}
                           {...field}
                           onChange={(e) => field.onChange(e.target.value.replace(/[^a-zA-Z\s]/g, ''))}
                           className={`${inputCls} pr-4`}
@@ -342,14 +376,14 @@ const RegisterPage = () => {
                 name="email"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className={labelCls}>{isCollege ? 'TPO email' : isRecruiter ? 'Company email (best)' : 'Email address'}</FormLabel>
+                    <FormLabel className={labelCls}>{isCollege ? 'Your email' : isRecruiter ? 'Company email (best)' : 'Email address'}</FormLabel>
                     <div className="relative">
                       <Mail size={17} className={iconCls} />
                       <FormControl>
                         <input
                           type="email"
                           autoComplete="email"
-                          placeholder={isCollege ? 'TPO email address' : isRecruiter ? 'name@yourcompany.com' : 'you@example.com'}
+                          placeholder={isCollege ? 'Your email address' : isRecruiter ? 'name@yourcompany.com' : 'you@example.com'}
                           {...field}
                           onChange={(e) => field.onChange(e.target.value.toLowerCase())}
                           className={`${inputCls} pr-4`}
@@ -371,7 +405,7 @@ const RegisterPage = () => {
                 name="mobileNumber"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className={labelCls}>{isCollege ? 'TPO number' : 'Mobile number'}</FormLabel>
+                    <FormLabel className={labelCls}>{isCollege ? 'Your number' : 'Mobile number'}</FormLabel>
                     <FormControl>
                       <div className="relative">
                         <PhoneInput
@@ -400,7 +434,7 @@ const RegisterPage = () => {
                             name: 'mobileNumber',
                             required: true,
                             autoComplete: 'tel-national',
-                            placeholder: isCollege ? 'TPO number' : 'Mobile number'
+                            placeholder: isCollege ? 'Your number' : 'Mobile number'
                           }}
                           containerClass="!w-full"
                           inputClass="!w-full !h-12 !pl-[58px] !rounded-xl !border-none !ring-1 !ring-zinc-200 !bg-white !text-sm !font-medium !text-zinc-900 focus:!ring-2 focus:!ring-[#34B678] focus:!outline-none transition"

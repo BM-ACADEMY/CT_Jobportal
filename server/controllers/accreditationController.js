@@ -80,17 +80,20 @@ const computeMetrics = (records, progression) => {
   total.medianPackage = median(allPackages);
   return { departments: rows, total };
 };
-const loadData = async (req) => {
-  const college = await getCollege(req.user.id);
-  const academicYear = req.query.academic_year || `${new Date().getFullYear() - 1}-${String(new Date().getFullYear()).slice(-2)}`;
+const loadDataFor = async (college, q = {}) => {
+  const academicYear = q.academic_year || `${new Date().getFullYear() - 1}-${String(new Date().getFullYear()).slice(-2)}`;
   const passingYear = academicYearToPassingYear(academicYear);
-  const departments = String(req.query.departments || '').split(',').map(v => v.trim()).filter(Boolean);
+  const departments = String(q.departments || '').split(',').map(v => v.trim()).filter(Boolean);
   const query = { college: college._id, ...(passingYear ? { batchYear: passingYear } : {}), ...(departments.length ? { department: { $in: departments } } : {}) };
   const students = await CollegeStudent.find(query).populate('user', 'name profile.qualification').populate('accreditation.placement.verifiedBy', 'name').sort({ department: 1, rollNumber: 1 });
   const records = buildRecords(students);
   const progression = buildProgression(students);
   return { college, academicYear, departments, records, progression, metrics: computeMetrics(records, progression) };
 };
+const loadData = async (req) => loadDataFor(await getCollege(req.user.id), req.query);
+
+// The NAAC-format workbook for the latest academic year, as a file in memory (used by the scheduled and one-tap reports).
+const buildNaacReportBuffer = async (college) => Buffer.from(await (await buildWorkbook(await loadDataFor(college))).xlsx.writeBuffer());
 
 const getOverview = async (req, res) => {
   try {
@@ -293,4 +296,4 @@ const importProgressionCsv = async (req, res) => {
   } catch (error) { res.status(error.status || 500).json({ msg: error.message }); }
 };
 
-module.exports={getOverview,updateAccreditationRecord,exportAccreditation,searchEmployers,getImportTemplate,importPlacementCsv,importProgressionCsv,_test:{buildWorkbook,computeMetrics}};
+module.exports={buildNaacReportBuffer,getOverview,updateAccreditationRecord,exportAccreditation,searchEmployers,getImportTemplate,importPlacementCsv,importProgressionCsv,_test:{buildWorkbook,computeMetrics}};

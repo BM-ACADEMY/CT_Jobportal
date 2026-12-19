@@ -324,6 +324,10 @@ const updateProfile = async (req, res) => {
   try {
     const college = await getCollegeForTPO(req.user.id);
     const allowed = ['name', 'code', 'university', 'location', 'logo', 'principalName', 'principalEmail', 'departments', 'collegeEmail', 'collegePhone', 'additionalReportRecipients'];
+    if (req.body.reportFormat !== undefined) {
+      if (!require('../utils/reportFormat').FORMATS.includes(req.body.reportFormat)) return res.status(400).json({ msg: 'Choose Standard, NAAC-format or Both.' });
+      college.reportFormat = req.body.reportFormat;
+    }
     allowed.forEach(field => { if (req.body[field] !== undefined) college[field] = req.body[field]; });
     await college.save();
     res.json(college);
@@ -1909,6 +1913,7 @@ const publicRegister = async (req, res) => {
     // Check if already registered for this college
     let collegeStudent = await CollegeStudent.findOne({ user: user._id, college: drive.college._id });
     if (collegeStudent) {
+      await require('../utils/collegeWaiting').clearWaiting(require('../models/CollegeWaiting'), { college: drive.college._id, user: user._id });
       return res.json({
         msg: 'Already registered for this college',
         alreadyRegistered: true,
@@ -1922,7 +1927,9 @@ const publicRegister = async (req, res) => {
     const currentStudentCount = await CollegeStudent.countDocuments({ college: drive.college._id });
     const studentLimit = require('../utils/collegePack').effectiveStudentLimit(drive.college);
     if (currentStudentCount >= studentLimit) {
-      return res.status(403).json({ msg: 'This college has reached its student capacity for the current plan. Please contact your placement officer.' });
+      const cw = require('../utils/collegeWaiting');
+      await cw.recordWaiting(require('../models/CollegeWaiting'), { college: drive.college._id, user: user._id, drive: drive._id });
+      return res.status(403).json({ code: 'COLLEGE_FULL', msg: cw.FULL_MESSAGE(drive.college.name) });
     }
 
     collegeStudent = new CollegeStudent({
@@ -1943,6 +1950,7 @@ const publicRegister = async (req, res) => {
       placementStatus: 'registered'
     });
     await collegeStudent.save();
+    await require('../utils/collegeWaiting').clearWaiting(require('../models/CollegeWaiting'), { college: drive.college._id, user: user._id });
 
     res.status(201).json({
       msg: 'Registration successful',
@@ -2696,11 +2704,21 @@ const generatePlacementReportForCollege = async (college) => {
   const pdfBuffer = await generatePlacementReportPdf(college, stats, periodLabel);
   const reportUrl = savePdfToUploads(pdfBuffer, `report-${college.code || 'campus'}`);
 
+  // NAAC-format workbook, when the college chose NAAC or both. If it cannot be built the PDF report still goes out.
+  const reportFormat = require('../utils/reportFormat').cleanFormat(college.reportFormat);
+  let naacReportUrl = '';
+  if (require('../utils/reportFormat').wantsNaac(reportFormat)) {
+    try { naacReportUrl = saveBufferToUploads(await require('./accreditationController').buildNaacReportBuffer(college), `naac-${college.code || 'campus'}`, 'xlsx'); }
+    catch (e) { console.error('NAAC report failed:', e.message); }
+  }
+
   const report = await CollegePlacementReport.create({
     college: college._id,
     frequency,
     periodLabel,
     reportUrl,
+    reportFormat,
+    naacReportUrl,
     stats
   });
 
@@ -2709,7 +2727,7 @@ const generatePlacementReportForCollege = async (college) => {
     const html = emailWrapper(`${college.name} Placement Report`, `
       <p>Dear ${college.principalName || 'Principal'},</p>
       <p>The ${frequency} placement report for <strong>${college.name}</strong> is ready: <strong>${stats.placed}/${stats.totalStudents}</strong> students placed (${stats.successRate}% success rate).</p>
-      <p><a href="${FRONTEND_URL}${reportUrl}" style="color:#059669;">Download the full report</a></p>
+      ${require('../utils/reportEmail').reportLinks({ report, frontendUrl: FRONTEND_URL })}
     `);
     Promise.all(recipients.map(email => sendEmail({
       email,

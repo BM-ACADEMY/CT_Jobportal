@@ -19,6 +19,8 @@ const collegePlacementReportSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  reportFormat: { type: String, enum: ['standard', 'naac', 'both'], default: 'standard' },
+  naacReportUrl: { type: String, default: '' }, // the NAAC-format .xlsx, when the college chose NAAC or both
   stats: {
     type: mongoose.Schema.Types.Mixed,
     default: {}
