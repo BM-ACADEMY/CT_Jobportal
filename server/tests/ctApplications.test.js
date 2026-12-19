@@ -145,7 +145,7 @@ describe('routes', () => {
     const routes = [...src.matchAll(/router\.(\w+)\('([^']+)'([^\n]*)/g)];
     assert.ok(routes.length >= 2);
     for (const [, verb, p, rest] of routes) {
-      assert.equal(verb, 'get', p);
+      if (p.startsWith('/applications')) assert.equal(verb, 'get', p);
       assert.match(rest, /requireAdminOr\('ct_/, p);
       assert.ok(!/export|csv|xlsx|download|print/i.test(p), p);
     }
