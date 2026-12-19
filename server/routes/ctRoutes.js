@@ -5,11 +5,19 @@ const router = express.Router();
 const { verifyToken } = require('../middlewares/authMiddleware');
 const { requireAdminOr } = require('../middlewares/staffPermission');
 const recruitment = require('../controllers/ctRecruitmentController');
+const requirement = require('../controllers/ctRequirementController');
 
 router.use(verifyToken);
 
 // CT Recruitment: read-only
 router.get('/applications', requireAdminOr('ct_recruitment_view'), recruitment.listApplications);
 router.get('/applications/:id/resume', requireAdminOr('ct_recruitment_view'), recruitment.resumeLink);
+
+// CT Requirement: records the telecallers work on. No delete route.
+router.get('/requirements', requireAdminOr('ct_requirement_manage'), requirement.list);
+router.get('/requirements/:id', requireAdminOr('ct_requirement_manage'), requirement.getOne);
+router.post('/requirements', requireAdminOr('ct_requirement_manage'), requirement.create);
+router.patch('/requirements/:id', requireAdminOr('ct_requirement_manage'), requirement.update);
+router.patch('/requirements/:id/status', requireAdminOr('ct_requirement_manage'), requirement.setStatus);
 
 module.exports = router;
