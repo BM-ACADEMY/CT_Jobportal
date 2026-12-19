@@ -76,6 +76,9 @@ router.post('/admins', require('../controllers/adminInviteController').inviteAdm
 router.post('/admins/:id/resend-invite', require('../controllers/adminInviteController').resendInvite);
 router.delete('/admins/:id', require('../controllers/adminInviteController').removeAdmin);
 // Government jobs watcher: official pages checked daily, new notices wait here for approval.
+router.get('/fair-organisers', require('../controllers/fairOrganiserController').list);
+router.post('/fair-organisers', require('../controllers/fairOrganiserController').create);
+router.patch('/fair-organisers/:id', require('../controllers/fairOrganiserController').update);
 router.get('/govt-notices', require('../controllers/govtNoticeController').overview);
 router.post('/govt-notices/sources', require('../controllers/govtNoticeController').addSource);
 router.patch('/govt-notices/sources/:id', require('../controllers/govtNoticeController').setSource);
