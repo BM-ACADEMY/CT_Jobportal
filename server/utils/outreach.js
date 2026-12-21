@@ -47,4 +47,15 @@ const buildMail = (step, p = {}, env = process.env) => {
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;color:#1e293b"><p>Hi ${esc(hi)},</p><p>${esc(line)}</p><p><a href="${esc(site)}" style="background:#10b981;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;display:inline-block">Post a job free</a></p><p style="color:#94a3b8;font-size:11px;line-height:1.5">${esc(entity)}, ${esc(address)}<br/>You got this because your hiring contact is listed publicly. ${unsub ? `<a href="${esc(unsub)}" style="color:#94a3b8">Unsubscribe</a>` : ''}</p></div>`;
   return { subject, html, unsub };
 };
-module.exports = { STEP_DAYS, sign, verify, unsubUrl, cleanProspect, stepDue, buildMail };
+// Shared by the admin import and the Afra OS intake: clean, save, report. `by` says who added them.
+const importMany = async (list, by, Model = require('../models/OutreachProspect')) => {
+  let added = 0; const skipped = [];
+  for (const r of (Array.isArray(list) ? list : []).slice(0, 200)) {
+    const c = cleanProspect(r); if (!c.ok) { skipped.push({ email: String((r && r.email) || ''), why: c.why }); continue; }
+    try { await Model.create({ ...c.row, addedBy: String(by || '').slice(0, 80) }); added += 1; }
+    catch (e) { if (e.code === 11000) skipped.push({ email: c.row.email, why: 'already_added' }); else throw e; }
+  }
+  return { added, skipped };
+};
+const keyOk = (given, env = process.env) => { const k = env.OUTREACH_INTAKE_KEY || ''; if (k.length < 24 || !given) return false; const a = Buffer.from(k); const b = Buffer.from(String(given)); return a.length === b.length && crypto.timingSafeEqual(a, b); };
+module.exports = { importMany, keyOk, STEP_DAYS, sign, verify, unsubUrl, cleanProspect, stepDue, buildMail };

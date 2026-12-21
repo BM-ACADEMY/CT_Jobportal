@@ -39,17 +39,7 @@ const bookDemo = async (req, res) => {
 
 // POST /api/admin/outreach/prospects  { prospects: [{ email, company, contactName, sourceUrl }] }  (max 200, a public source link is required for each)
 const importProspects = async (req, res) => {
-  try {
-    const OutreachProspect = require('../models/OutreachProspect'); const { cleanProspect } = require('../utils/outreach');
-    const list = Array.isArray(req.body && req.body.prospects) ? req.body.prospects.slice(0, 200) : [];
-    let added = 0; const skipped = [];
-    for (const r of list) {
-      const c = cleanProspect(r); if (!c.ok) { skipped.push({ email: String((r && r.email) || ''), why: c.why }); continue; }
-      try { await OutreachProspect.create({ ...c.row, addedBy: String((req.user && (req.user.email || req.user._id)) || '') }); added += 1; }
-      catch (e) { if (e.code === 11000) skipped.push({ email: c.row.email, why: 'already_added' }); else throw e; }
-    }
-    res.json({ added, skipped });
-  } catch (e) { fail(res, e); }
+  try { res.json(await require('../utils/outreach').importMany(req.body && req.body.prospects, (req.user && (req.user.email || req.user._id)) || 'admin')); } catch (e) { fail(res, e); }
 };
 // GET /api/admin/outreach  counts and the latest rows
 const outreachList = async (req, res) => {

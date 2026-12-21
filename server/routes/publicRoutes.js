@@ -46,6 +46,13 @@ const outreachUnsub = async (req, res) => {
   try { await require('../models/OutreachProspect').updateOne({ _id: id }, { $set: { stopped: 'unsubscribed' } }); return page('You have been unsubscribed. No more mails.'); }
   catch (e) { console.error('Outreach unsubscribe:', e.message); return page('Something went wrong. Please write to hello@velaivaaipu.in.'); }
 };
+// Intake for Afra OS: it posts public hiring contacts (each with its source link). Needs the key in OUTREACH_INTAKE_KEY; off when unset.
+router.post('/outreach/intake', rateLimit({ windowMs: 60000, max: 20 }), async (req, res) => {
+  const o = require('../utils/outreach');
+  const given = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!o.keyOk(given)) return res.status(401).json({ msg: 'Unauthorized' });
+  try { res.json(await o.importMany(req.body && req.body.prospects, 'afra-os')); } catch (e) { console.error('Outreach intake:', e.message); res.status(500).json({ msg: 'Server Error' }); }
+});
 router.get('/outreach/unsubscribe', outreachUnsub);
 router.post('/outreach/unsubscribe', express.urlencoded({ extended: false }), outreachUnsub);
 

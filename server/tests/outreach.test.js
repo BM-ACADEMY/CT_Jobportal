@@ -39,3 +39,10 @@ test('free trial: one per college, bounded, ends by itself', async () => {
   College.findById = orig;
   assert.ok(saved); assert.equal(c.extraStudents, 500); assert.ok(c.extraUntil - Date.now() <= 30 * 86400000 + 1000); assert.ok(c.trialUsedAt);
 });
+test('Afra OS intake: needs the key, off when unset, same source-link rule', async () => {
+  assert.equal(o.keyOk('x', {}), false); assert.equal(o.keyOk('short', { OUTREACH_INTAKE_KEY: 'short' }), false);
+  const K = 'k'.repeat(30); assert.equal(o.keyOk(K, { OUTREACH_INTAKE_KEY: K }), true); assert.equal(o.keyOk('j'.repeat(30), { OUTREACH_INTAKE_KEY: K }), false);
+  const made = []; const M = { create: async (r) => { made.push(r); } };
+  const r = await o.importMany([{ email: 'hr@a.in', sourceUrl: 'https://a.in/jobs' }, { email: 'x@b.in' }], 'afra-os', M);
+  assert.equal(r.added, 1); assert.equal(r.skipped[0].why, 'no_source_link'); assert.equal(made[0].addedBy, 'afra-os');
+});
