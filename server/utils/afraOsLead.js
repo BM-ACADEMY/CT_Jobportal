@@ -5,7 +5,7 @@
 // Snega: check the real endpoint with Kamar and adjust `buildBody` only.
 const BRAND = 'Velaivaaipu';
 const STATUSES = ['new', 'replied', 'demo_booked', 'trial', 'converted', 'lost'];
-const SOURCES = ['college-enquiry', 'govt-alert', 'instagram', 'whatsapp-channel', 'campus-trial', 'autopilot', 'website'];
+const SOURCES = ['college-enquiry', 'govt-alert', 'instagram', 'whatsapp-channel', 'campus-trial', 'autopilot', 'outreach', 'website'];
 
 const enabled = (env = process.env) => !!(env.AFRA_OS_URL && env.AFRA_OS_KEY);
 const clean = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);

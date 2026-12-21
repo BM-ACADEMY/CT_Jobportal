@@ -133,6 +133,10 @@ router.put('/agents/:key/paused', require('../controllers/agentsController').set
 router.get('/daily-posts', require('../controllers/autopilotController').listPosts);
 router.put('/daily-posts/:id', require('../controllers/autopilotController').updatePost);
 router.get('/autopilot/flagged', require('../controllers/autopilotController').flaggedJobs);
+router.post('/colleges/:id/trial', require('../controllers/autopilotController').startTrial);
+router.post('/outreach/prospects', require('../controllers/autopilotController').importProspects);
+router.get('/outreach', require('../controllers/autopilotController').outreachList);
+router.put('/outreach/:id/replied', require('../controllers/autopilotController').outreachReplied);
 router.get('/autopilot/enquiries', require('../controllers/autopilotController').enquiries);
 router.put('/autopilot/enquiries/:id/demo', require('../controllers/autopilotController').bookDemo);
 

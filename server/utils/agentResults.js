@@ -3,7 +3,7 @@
 const LABELS = {
   job_approved: 'Job posts checked and cleared', job_flagged: 'Job posts flagged for a person', job_held: 'Job posts held automatically',
   reply_drafted: 'College replies drafted', reply_sent: 'College replies sent', demo_booked: 'Demos booked', lead_logged: 'Leads logged in Afra OS',
-  post_drafted: 'Daily posts drafted', mail_sent: 'Sales mails sent', converted: 'Free users who became paid',
+  post_drafted: 'Daily posts drafted', mail_sent: 'Mails sent', converted: 'Free users who became paid', trial_started: 'College trials started', signed_up: 'Outreach contacts who signed up',
 };
 const sinceOf = (days, now = new Date()) => new Date(now.getTime() - Math.min(Math.max(Number(days) || 30, 1), 365) * 86400000);
 

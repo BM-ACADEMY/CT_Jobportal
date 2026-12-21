@@ -94,6 +94,8 @@ const collegeSchema = new mongoose.Schema({
   // Student packs bought on top of the plan (see utils/collegePack.js). They count only until extraUntil.
   extraStudents: { type: Number, default: 0 },
   extraUntil: { type: Date, default: null },
+  // Free trial of more student places (admin grants it once; it ends by itself on extraUntil).
+  trialUsedAt: { type: Date, default: null },
   subscriptionExpiry: {
     type: Date
   },

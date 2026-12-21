@@ -37,6 +37,18 @@ const handleUnsubscribe = async (req, res) => {
 router.get('/unsubscribe', handleUnsubscribe);
 router.post('/unsubscribe', handleUnsubscribe);
 
+// Outreach unsubscribe. GET only shows a confirm button (mail scanners open links); POST (button or Gmail one-click) does it.
+const outreachUnsub = async (req, res) => {
+  const q = { ...req.query, ...(req.body || {}) }; const id = String(q.p || ''); const t = String(q.t || '');
+  const page = (m, btn) => res.status(200).type('html').send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Velaivaaipu</title><body style="font-family:Arial,sans-serif;max-width:480px;margin:15vh auto;padding:0 20px;color:#1e293b;text-align:center"><h2>${m}</h2>${btn || ''}</body>`);
+  if (!mongoose.isValidObjectId(id) || !require('../utils/outreach').verify(id, t)) return page('This link is not valid.');
+  if (req.method === 'GET') return page('Stop these mails?', `<form method="post" action="?p=${id}&t=${t}"><button style="padding:10px 20px;border-radius:8px;border:0;background:#0f172a;color:#fff">Unsubscribe</button></form>`);
+  try { await require('../models/OutreachProspect').updateOne({ _id: id }, { $set: { stopped: 'unsubscribed' } }); return page('You have been unsubscribed. No more mails.'); }
+  catch (e) { console.error('Outreach unsubscribe:', e.message); return page('Something went wrong. Please write to hello@velaivaaipu.in.'); }
+};
+router.get('/outreach/unsubscribe', outreachUnsub);
+router.post('/outreach/unsubscribe', express.urlencoded({ extended: false }), outreachUnsub);
+
 // @desc  GET /api/public/payment-feedback?token=...&met=yes|partly|no  (one tap from the mail: saves the answer, shows a short form)
 //       POST /api/public/payment-feedback  { token, rating, text }  (refines the score and adds a comment)
 const { verifyFeedbackToken, MET, MET_RATING } = require('../utils/paymentFeedback');
