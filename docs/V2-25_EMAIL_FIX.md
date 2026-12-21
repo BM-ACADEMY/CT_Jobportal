@@ -2,7 +2,26 @@
 
 Status: spec and tasks (7 Dec 2026). Must-have for the V2 launch (scope approved by Kamar, 5 Dec). DNS, mail account and server settings are done by hand.
 
-## Finding: most of it is already done
+## Update 21 Dec 2026: re-check before the proof (T1, T2)
+
+Live DNS checked again through Google DNS:
+
+| Record | State |
+|---|---|
+| SPF | One record, `v=spf1 include:_spf.mail.hostinger.com include:spf.brevo.com ~all`. Covers both Hostinger and Brevo. |
+| DKIM, Brevo | `brevo1` and `brevo2` resolve to live RSA keys (`brevo15`, `brevo16.dkim.brevo.com`). |
+| DKIM, Hostinger | `hostingermail-a` has a live key. `-b` and `-c` are empty (`p=`), which is how Hostinger marks retired keys. |
+| DMARC | `v=DMARC1; p=none; rua=mailto:hello@velaivaaipu.in` |
+| `brevo-code` | **Still two:** `47b2cadac640fe3f1240a74c75387fec` and `2741c837b1404d440d57f0ad80123feb`. T2 is not done. |
+| Bounce webhook | `POST https://api.velaivaaipu.in/api/webhooks/email/brevo` answers 401 without the secret (as designed). Whether Brevo reaches it with 200 is checked in Brevo. |
+
+**This spec changed on 12 Dec.** `docs/MAIL_SPLIT_MAILBOXES.md` (commit b306a96) moved app mail to Hostinger mailboxes: codes come from `verify@velaivaaipu.in`, other mail from `updates@velaivaaipu.in`, replies go to hello@. Where those env pairs are set, mail does **not** go through Brevo. So for T1 and T2:
+
+1. On the server, first check which path is live: is `CODE_USER_EMAIL` set, and what is `EMAIL_HOST`? Also check that the running code includes b306a96 (the server can lag main).
+2. T1 proof: the code mail should be From `verify@velaivaaipu.in`. In Show original, SPF, DKIM and DMARC should be PASS, with DKIM `d=velaivaaipu.in`. Hostinger signs with `hostingermail-a`; Brevo would sign with `brevo1`/`brevo2`. Either passes DMARC because both sign as velaivaaipu.in. Check Gmail, Outlook (message source) and Yahoo (View raw message). Write down which selector signed it.
+3. T2 then depends on step 1. If Brevo still carries mail (`EMAIL_HOST=smtp-relay.brevo.com`, or the overflow through hello@), do the clean-up as written. If nothing is sent through Brevo any more, Kamar decides whether to keep one Brevo account as a standby or close it. Either way, remove the `brevo-code` TXT of the account that is not kept, and clear or cancel the held resends.
+
+## Finding (7 Dec): most of it is already done
 
 Checked on 7 Dec, in the code and in the live DNS (Google DNS, `nslookup`):
 
