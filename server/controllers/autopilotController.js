@@ -26,16 +26,14 @@ const updatePost = async (req, res) => {
 const flaggedJobs = async (req, res) => { try { res.json(await Job.find({ 'autopilot.decision': 'flag' }).sort({ 'autopilot.at': -1 }).limit(100).select('title location autopilot company').populate('company', 'name').lean()); } catch (e) { fail(res, e); } };
 // GET /api/admin/autopilot/enquiries: enquiries with a drafted reply
 const enquiries = async (req, res) => { try { res.json(await ContactMessage.find({ 'replyDraft.draftedAt': { $exists: true } }).sort({ createdAt: -1 }).limit(100).lean()); } catch (e) { fail(res, e); } };
-// PUT /api/admin/autopilot/enquiries/:id/demo { slot } : Kamar books a demo slot for the college
+// PUT /api/admin/autopilot/enquiries/:id/demo { slot } : an admin books a demo slot for the college (same steps as the mail link)
 const bookDemo = async (req, res) => {
   try {
     const m = await ContactMessage.findById(req.params.id);
     if (!m) return res.status(404).json({ msg: 'Not found' });
     const slot = String(req.body && req.body.slot || '').slice(0, 40);
     if (!slot) return res.status(400).json({ msg: 'Slot required' });
-    m.demo = { slot, status: 'booked' }; await m.save();
-    require('../utils/afraOsLead').logLead({ name: m.name, email: m.email, source: 'college-enquiry', status: 'demo_booked', note: slot, externalId: `contact:${m._id}` }).catch(() => {});
-    res.json(m);
+    res.json({ ...(await require('../utils/demoBooking').bookDemo(m, slot)) });
   } catch (e) { fail(res, e); }
 };
 module.exports = { listPosts, updatePost, flaggedJobs, enquiries, bookDemo };

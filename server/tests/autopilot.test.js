@@ -38,3 +38,27 @@ test('templates carry the salary unit and the no-fee line', () => {
   assert.match(p.instagramCaption(j), /Rs 15,000 to 20,000 a month/);
   assert.match(p.channelText([j]), /Never pay anyone to get a job/); assert.match(p.channelText([j]), /https:\/\/velaivaaipu\.in\/job\//);
 });
+
+test('serious reasons are held, mild ones only flagged', () => {
+  assert.equal(a.reviewJob({ job: { ...good, description: 'Pay Rs 500 registration fee to join. ' + good.description }, company: { is_verified: true } }).hold, true);
+  const mild = a.reviewJob({ job: good, company: { is_verified: false } });
+  assert.equal(mild.decision, 'flag'); assert.equal(mild.hold, false);
+});
+test('demo owner alternates between the listed people', () => {
+  assert.equal(a.pickDemoOwner('k@x.in, d@x.in', 0), 'k@x.in'); assert.equal(a.pickDemoOwner('k@x.in, d@x.in', 1), 'd@x.in'); assert.equal(a.pickDemoOwner('', 3), '');
+});
+test('demo links are signed and cannot be forged', () => {
+  const t = require('../utils/demoToken'); const env = { JWT_SECRET: 'x', API_PUBLIC_URL: 'https://api.test' };
+  const tok = t.sign('a'.repeat(24), 1, env);
+  assert.equal(t.verify('a'.repeat(24), 1, tok, env), true);
+  assert.equal(t.verify('a'.repeat(24), 2, tok, env), false); assert.equal(t.verify('b'.repeat(24), 1, tok, env), false); assert.equal(t.verify('a'.repeat(24), 1, 'bad', env), false);
+  assert.match(t.link('a'.repeat(24), 0, env), /^https:\/\/api\.test\/api\/public\/demo\/book\?c=/);
+});
+test('booking assigns the owner, tells both sides, logs the lead, and is idempotent', async () => {
+  const { bookDemo } = require('../utils/demoBooking'); const mails = []; const leads = [];
+  const m = { name: 'Ravi K', email: 'r@c.edu', message: 'demo', save: async () => {} };
+  const deps = { env: { DEMO_OWNER_EMAILS: 'k@x.in,d@x.in' }, sendEmail: async (o) => { mails.push(o.email); }, logLead: async (l) => { leads.push(l.status); }, count: 1 };
+  const r = await bookDemo(m, '2026-12-22 11:00 IST', deps);
+  assert.equal(r.owner, 'd@x.in'); assert.deepEqual(mails.sort(), ['d@x.in', 'r@c.edu']); assert.deepEqual(leads, ['demo_booked']);
+  assert.equal((await bookDemo(m, 'other', deps)).already, true); assert.equal(mails.length, 2);
+});

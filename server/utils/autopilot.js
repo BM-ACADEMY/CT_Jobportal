@@ -3,6 +3,8 @@
 const { jobScamFlags } = require('./jobScamFlags');
 const plain = (s) => String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
+const HOLD_REASONS = ['asks_for_money', 'private_chat_or_otp', 'pay_too_good', 'inappropriate_content', 'duplicate_post'];
+
 // job: { title, description, salary, location }, company: { is_verified }, dupCount: same title + company already live
 const reviewJob = ({ job = {}, company = {}, dupCount = 0 } = {}) => {
   const reasons = [...jobScamFlags({ title: job.title, description: job.description })];
@@ -12,7 +14,9 @@ const reviewJob = ({ job = {}, company = {}, dupCount = 0 } = {}) => {
   if (/\b[6-9]\d{9}\b/.test(text) && !/walk-?in|contact|hr/i.test(text)) reasons.push('phone_only_contact');
   if (/https?:\/\/(?!velaivaaipu\.in)/i.test(text)) reasons.push('external_link_in_text');
   if (dupCount > 0) reasons.push('duplicate_post');
-  return { decision: reasons.length ? 'flag' : 'approve', reasons };
+  // Serious reasons are held automatically (hidden from public lists, admins and the company are told). The rest are only flagged.
+  const hold = reasons.some((r) => HOLD_REASONS.includes(r));
+  return { decision: reasons.length ? 'flag' : 'approve', reasons, hold };
 };
 
 // College enquiry: a draft reply from approved facts only. It never states a price (the plans page is the source).
@@ -27,12 +31,12 @@ const demoSlots = ({ now = new Date(), env = process.env, count = 3 } = {}) => {
   }
   return out;
 };
-const buildEnquiryReply = (e = {}, { slots = demoSlots() } = {}) => {
+const buildEnquiryReply = (e = {}, { slots = demoSlots(), links = [] } = {}) => {
   const name = String(e.name || 'there').split(/\s+/)[0].slice(0, 40);
   return {
     needsKamar: !isCollege(e),
     subject: 'Velaivaaipu for your college: free demo',
-    body: `Hi ${name},\n\nThank you for writing to Velaivaaipu. We help colleges get students job-ready: a skill test, certificates and company drives, all in one place.\n\nThe quickest way to see it is a free 20-minute demo with Kamar. Pick a slot and reply with the number:\n${slots.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\nCurrent college plans and prices are on https://velaivaaipu.in/plans.\n\nRegards,\nVelaivaaipu team`,
+    body: `Hi ${name},\n\nThank you for writing to Velaivaaipu. We help colleges get students job-ready: a skill test, certificates and company drives, all in one place.\n\nThe quickest way to see it is a free 20-minute demo with Kamar. Pick a slot (tap Book, or reply with the number):\n${slots.map((s, i) => `${i + 1}. ${s}${links[i] ? `\n   Book: ${links[i]}` : ''}`).join('\n')}\n\nCurrent college plans and prices are on https://velaivaaipu.in/plans.\n\nRegards,\nVelaivaaipu team`,
     slots,
   };
 };
@@ -49,4 +53,7 @@ const buildDailyReport = (c = {}) => {
   return { subject: 'Velaivaaipu autopilot: daily report', text: lines.join('\n') };
 };
 
-module.exports = { reviewJob, isCollege, demoSlots, buildEnquiryReply, buildDailyReport };
+// Demo owner: Karthika or Kamar, in turn. DEMO_OWNER_EMAILS is a comma list; the lead's number decides whose turn it is.
+const pickDemoOwner = (list, n = 0) => { const o = String(list || '').split(',').map((s) => s.trim()).filter(Boolean); return o.length ? o[Math.abs(n) % o.length] : ''; };
+
+module.exports = { HOLD_REASONS, pickDemoOwner, reviewJob, isCollege, demoSlots, buildEnquiryReply, buildDailyReport };

@@ -598,4 +598,31 @@ router.post('/resume-check', rateLimit({ windowMs: 60 * 60 * 1000, max: 6, messa
   }
 });
 
+// Demo booking from the link in the reply mail. GET only shows a confirm button (mail scanners open links); POST books.
+const demoPage = (body) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Velaivaaipu demo</title><body style="font-family:sans-serif;max-width:420px;margin:15vh auto;padding:0 16px;text-align:center">${body}</body>`;
+const demoCheck = async (q) => {
+  const demoToken = require('../utils/demoToken'); const { demoSlots } = require('../utils/autopilot');
+  const i = Number(q.s);
+  if (!/^[a-f0-9]{24}$/.test(String(q.c || '')) || !Number.isInteger(i) || i < 0 || i > 4 || !demoToken.verify(q.c, i, q.t)) return null;
+  const m = await ContactMessage.findById(q.c);
+  const slot = m && m.replyDraft && m.replyDraft.slots && m.replyDraft.slots[i];
+  return m && slot ? { m, slot, i } : null;
+};
+router.get('/demo/book', rateLimit({ windowMs: 15 * 60 * 1000, max: 30 }), async (req, res) => {
+  try {
+    const r = await demoCheck(req.query);
+    if (!r) return res.status(400).send(demoPage('<h3>This link is not valid.</h3><p>Please reply to our mail and we will book it for you.</p>'));
+    if (r.m.demo && r.m.demo.status === 'booked') return res.send(demoPage(`<h3>Your demo is already booked.</h3><p>${esc(r.m.demo.slot)}</p>`));
+    res.send(demoPage(`<h3>Book your free demo</h3><p>${esc(r.slot)}</p><form method="post" action="/api/public/demo/book"><input type="hidden" name="c" value="${esc(req.query.c)}"><input type="hidden" name="s" value="${esc(req.query.s)}"><input type="hidden" name="t" value="${esc(req.query.t)}"><button style="padding:12px 24px;font-size:16px">Confirm this slot</button></form>`));
+  } catch (e) { res.status(500).send(demoPage('<h3>Something went wrong. Please try again.</h3>')); }
+});
+router.post('/demo/book', rateLimit({ windowMs: 15 * 60 * 1000, max: 20 }), express.urlencoded({ extended: false }), async (req, res) => {
+  try {
+    const r = await demoCheck(req.body || {});
+    if (!r) return res.status(400).send(demoPage('<h3>This link is not valid.</h3>'));
+    const out = await require('../utils/demoBooking').bookDemo(r.m, r.slot);
+    res.send(demoPage(`<h3>${out.already ? 'Already booked' : 'Demo booked'}</h3><p>${esc(out.slot)}</p><p>Our team will call you then.</p>`));
+  } catch (e) { console.error('[Demo booking]', e.message); res.status(500).send(demoPage('<h3>Something went wrong. Please try again.</h3>')); }
+});
+
 module.exports = router;

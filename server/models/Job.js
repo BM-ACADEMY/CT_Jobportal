@@ -36,7 +36,7 @@ const jobSchema = new mongoose.Schema({
   renewedAt: { type: Date, default: null }, // the company pressed Renew: keeps an old job on the public list for 45 more days
   hiddenFromPublic: { type: Boolean, default: false }, // Super Admin switch
   // Autopilot review (utils/autopilot.js). Only a note for admins; it never hides a job.
-  autopilot: { decision: { type: String, enum: ['approve', 'flag'] }, reasons: [{ type: String }], at: { type: Date } },
+  autopilot: { decision: { type: String, enum: ['approve', 'flag'] }, reasons: [{ type: String }], held: { type: Boolean, default: false }, at: { type: Date } },
   // Job found on the web: candidates apply on the employer's own site. Set only by an admin (utils/externalApply.js).
   externalApply: {
     url: { type: String, default: undefined },

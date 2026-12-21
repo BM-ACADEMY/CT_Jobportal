@@ -7,19 +7,31 @@ const { reviewJob, isCollege, buildEnquiryReply, demoSlots, buildDailyReport } =
 const enabled = (env = process.env) => env.AUTOPILOT_AGENT_ENABLED === 'true';
 const DAY = 86400000;
 
+// A held job: the company is told why, and the admins (Kamar) get a mail. Never throws.
+const tellAboutHold = async (job, reasons, env = process.env) => {
+  try {
+    const n = require('../utils/inAppNotifications');
+    const why = reasons.join(', ').replace(/_/g, ' ');
+    if (job.recruiter) await n.notifyUser({ recipientId: job.recruiter, title: 'Your job post is on hold', message: `"${job.title}" is on hold because it looks like: ${why}. Please edit it, or contact support.`, type: 'job_hold', link: '/recruiter/my-jobs' });
+    await n.notifyRoles({ roles: ['admin'], title: 'Autopilot held a job post', message: `"${job.title}" was held (${why}). Un-hide it in Admin > Jobs if it is fine.`, type: 'admin_digest', link: '/admin/jobs' });
+  } catch (e) { console.error('[Autopilot] hold notice failed:', e.message); }
+};
+
 const runJobReview = async ({ env = process.env, limit = 200 } = {}) => {
   if (!enabled(env)) return { skipped: true };
   const Job = require('../models/Job');
   const jobs = await Job.find({ status: 'active', 'autopilot.decision': { $exists: false }, createdAt: { $gte: new Date(Date.now() - 3 * DAY) } }).populate('company', 'is_verified name').limit(limit);
-  let approved = 0; let flagged = 0;
+  let approved = 0; let flagged = 0; let held = 0;
   for (const job of jobs) {
     const dupCount = await Job.countDocuments({ _id: { $ne: job._id }, title: job.title, company: job.company && (job.company._id || job.company), status: 'active' });
     const r = reviewJob({ job, company: job.company, dupCount });
-    job.autopilot = { decision: r.decision, reasons: r.reasons, at: new Date() };
+    job.autopilot = { decision: r.decision, reasons: r.reasons, held: !!r.hold, at: new Date() };
+    if (r.hold) job.hiddenFromPublic = true; // held automatically; an admin can un-hide it
     await job.save();
     if (r.decision === 'approve') approved += 1; else flagged += 1;
+    if (r.hold) { held += 1; await tellAboutHold(job, r.reasons, env); }
   }
-  return { checked: jobs.length, approved, flagged };
+  return { checked: jobs.length, approved, flagged, held };
 };
 
 const runEnquiryDrafts = async ({ env = process.env, limit = 20 } = {}) => {
@@ -29,9 +41,17 @@ const runEnquiryDrafts = async ({ env = process.env, limit = 20 } = {}) => {
   const slots = demoSlots({ env });
   let drafted = 0;
   for (const m of msgs) {
-    const d = buildEnquiryReply({ name: m.name, subject: m.subject, message: m.message }, { slots });
+    const links = slots.map((_, i) => require('../utils/demoToken').link(m._id, i, env));
+    const d = buildEnquiryReply({ name: m.name, subject: m.subject, message: m.message }, { slots, links });
     m.replyDraft = { ...d, draftedAt: new Date() };
     if (isCollege(m)) m.demo = { status: 'offered' };
+    // College enquiries get the reply by mail at once when AUTOPILOT_AUTO_REPLY=true. Others wait for Kamar.
+    if (env.AUTOPILOT_AUTO_REPLY === 'true' && !d.needsKamar) {
+      try {
+        const ok = await require('../utils/sendEmail')({ email: m.email, subject: d.subject, html: `<p>${d.body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</p>` });
+        if (ok !== false) { m.replyDraft.sentAt = new Date(); m.status = 'read'; }
+      } catch (e) { console.error('[Autopilot] reply not sent:', e.message); }
+    }
     await m.save(); drafted += 1;
   }
   return { drafted };
