@@ -14,6 +14,7 @@ const bookDemo = async (m, slot, { env = process.env, sendEmail = require('./sen
   if (owner) sendEmail({ email: owner, subject: `Demo booked: ${m.name}, ${m.demo.slot}`, html: `<p>A college demo is booked for <b>${esc(m.demo.slot)}</b>.</p><p>Lead: ${lead}</p><p>Message: ${esc(m.message)}</p><p>Please call or meet them at that time.</p>` }).catch(() => {});
   sendEmail({ email: m.email, subject: 'Your Velaivaaipu demo is booked', html: `<p>Hi ${esc(String(m.name || '').split(/\s+/)[0])},</p><p>Your free demo is booked for <b>${esc(m.demo.slot)}</b>. Our team will call you then.</p><p>Velaivaaipu team</p>` }).catch(() => {});
   logLead({ name: m.name, email: m.email, source: 'college-enquiry', status: 'demo_booked', note: `${m.demo.slot} owner ${owner || 'unassigned'}`, externalId: `contact:${m._id}` }).catch(() => {});
+  require('./agentEvents').record('autopilot', 'demo_booked', String(m._id));
   return { booked: true, slot: m.demo.slot, owner };
 };
 module.exports = { bookDemo };

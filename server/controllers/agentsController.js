@@ -74,4 +74,7 @@ const setBudget = async (req, res) => {
   }
 };
 
-module.exports = { overview, setPaused, setBudget };
+// @route GET /api/admin/agents/results?days=30
+const results = async (req, res) => { try { res.json(await require('../utils/agentResults').results({ days: req.query.days })); } catch (e) { console.error('[Agents results]', e.message); res.status(500).json({ msg: 'Server Error' }); } };
+
+module.exports = { results, overview, setPaused, setBudget };

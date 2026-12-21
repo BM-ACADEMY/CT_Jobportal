@@ -11,6 +11,7 @@ const { runGovtAgent } = require('./govtAgent');
 const { runActivationAgent } = require('./activationAgent');
 const { runJobReview, runEnquiryDrafts, runDailyReport } = require('./autopilot');
 const { runDailyPostDraft } = require('./dailyPost');
+const { runSalesAgent } = require('./salesAgent');
 const { runSubscriberAgent } = require('./subscriberAgent');
 const { runWhatsAppJobAlerts } = require('./whatsappJobAlerts');
 const runWeeklyAdvisor = require('./advisorWeekly');
@@ -69,6 +70,8 @@ const startCronJobs = () => {
   cron.schedule('20 8 * * *', () => guard('govt', () => runGovtAgent()), { timezone: 'Asia/Kolkata' });
   // Activation agent: private draft first job for companies that never posted, 10:35 India time. Off unless ACTIVATION_AGENT_ENABLED=true.
   cron.schedule('35 10 * * *', () => guard('activation', () => runActivationAgent()), { timezone: 'Asia/Kolkata' });
+  // Sales agent: mails free users who hit a limit (day 0, 3, 7), 11:30 India time. Off unless SALES_AGENT_ENABLED=true.
+  cron.schedule('30 11 * * *', () => guard('sales', () => runSalesAgent()), { timezone: 'Asia/Kolkata' });
   // Subscriber success agent: nudges paying customers who are not using what they bought, and lists who needs a call. 11:00 India time. Off unless SUBSCRIBER_AGENT_ENABLED=true.
   cron.schedule('0 11 * * *', () => guard('subscriber', () => runSubscriberAgent()), { timezone: 'Asia/Kolkata' });
 

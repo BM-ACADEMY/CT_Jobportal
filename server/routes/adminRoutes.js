@@ -125,6 +125,7 @@ router.get('/recommendations/summary', require('../controllers/recommendationCon
 
 // AI agents panel: status, pause/resume, monthly AI limit
 router.get('/agents', require('../controllers/agentsController').overview);
+router.get('/agents/results', require('../controllers/agentsController').results);
 router.put('/agents/budget', require('../controllers/agentsController').setBudget);
 router.put('/agents/:key/paused', require('../controllers/agentsController').setPaused);
 

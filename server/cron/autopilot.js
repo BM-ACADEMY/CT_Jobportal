@@ -4,6 +4,7 @@
 //  - runDailyReport: one message to the admins: counts, flagged posts, AI spend. Counts only.
 // Models are loaded lazily so the rules can be tested without a database.
 const { reviewJob, isCollege, buildEnquiryReply, demoSlots, buildDailyReport } = require('../utils/autopilot');
+const events = require('../utils/agentEvents');
 const enabled = (env = process.env) => env.AUTOPILOT_AGENT_ENABLED === 'true';
 const DAY = 86400000;
 
@@ -28,7 +29,7 @@ const runJobReview = async ({ env = process.env, limit = 200 } = {}) => {
     job.autopilot = { decision: r.decision, reasons: r.reasons, held: !!r.hold, at: new Date() };
     if (r.hold) job.hiddenFromPublic = true; // held automatically; an admin can un-hide it
     await job.save();
-    if (r.decision === 'approve') approved += 1; else flagged += 1;
+    if (r.decision === 'approve') { approved += 1; events.record('autopilot', 'job_approved'); } else { flagged += 1; events.record('autopilot', r.hold ? 'job_held' : 'job_flagged'); }
     if (r.hold) { held += 1; await tellAboutHold(job, r.reasons, env); }
   }
   return { checked: jobs.length, approved, flagged, held };
@@ -49,10 +50,10 @@ const runEnquiryDrafts = async ({ env = process.env, limit = 20 } = {}) => {
     if (env.AUTOPILOT_AUTO_REPLY === 'true' && !d.needsKamar) {
       try {
         const ok = await require('../utils/sendEmail')({ email: m.email, subject: d.subject, html: `<p>${d.body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</p>` });
-        if (ok !== false) { m.replyDraft.sentAt = new Date(); m.status = 'read'; }
+        if (ok !== false) { m.replyDraft.sentAt = new Date(); m.status = 'read'; events.record('autopilot', 'reply_sent'); }
       } catch (e) { console.error('[Autopilot] reply not sent:', e.message); }
     }
-    await m.save(); drafted += 1;
+    await m.save(); drafted += 1; events.record('autopilot', 'reply_drafted');
   }
   return { drafted };
 };

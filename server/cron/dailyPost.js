@@ -17,12 +17,12 @@ const runDailyPostDraft = async ({ env = process.env, now = new Date() } = {}) =
   const jobs = pickJobs(await Job.find({ status: 'active', createdAt: { $gte: new Date(now.getTime() - 86400000) } }).populate('company', 'name is_verified').sort({ createdAt: -1 }).limit(40).lean(), { now });
   if (jobs.length) {
     const row = await save('jobs', day, { instagram: instagramCaption(jobs[0]), channel: channelText(jobs, now), jobIds: jobs.map((j) => j._id) });
-    out.jobs = row ? jobs.length : 'exists';
+    out.jobs = row ? jobs.length : 'exists'; if (row) require('../utils/agentEvents').record('daily_post', 'post_drafted', 'jobs');
   } else out.jobs = 0; // nothing good today: nothing is posted
   const notices = await GovtNotice.find({ status: 'new', kind: 'recruitment', createdAt: { $gte: new Date(now.getTime() - 86400000) } }).limit(10).lean();
   if (notices.length) {
     const d = buildDigest(notices, { date: now });
-    if (d.items.length) { const row = await save('govt', day, { channel: d.text, note: d.dropped.length ? `${d.dropped.length} non-official link(s) dropped` : '' }); out.govt = row ? d.items.length : 'exists'; }
+    if (d.items.length) { const row = await save('govt', day, { channel: d.text, note: d.dropped.length ? `${d.dropped.length} non-official link(s) dropped` : '' }); out.govt = row ? d.items.length : 'exists'; if (row) require('../utils/agentEvents').record('daily_post', 'post_drafted', 'govt'); }
   }
   return out;
 };

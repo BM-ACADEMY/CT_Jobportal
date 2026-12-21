@@ -27,6 +27,7 @@ const logLead = async (lead, { env = process.env, fetchImpl = globalThis.fetch }
   if (!body.email && !body.phone) return { skipped: 'no_contact' };
   try {
     const res = await fetchImpl(env.AFRA_OS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.AFRA_OS_KEY}` }, body: JSON.stringify(body) });
+    if (res.ok) require('./agentEvents').record('autopilot', 'lead_logged', body.source);
     return res.ok ? { ok: true } : { ok: false, status: res.status };
   } catch (e) { console.error('[AfraOS] lead not sent:', e.message); return { ok: false, error: e.message }; }
 };
