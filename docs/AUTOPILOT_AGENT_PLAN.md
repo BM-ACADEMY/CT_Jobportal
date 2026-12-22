@@ -1,7 +1,25 @@
 # Admin-panel autopilot agent: plan, tools and monthly cost
 
-For: Kamar, to approve or change. Written 21 Dec 2026.
-Status: **plan only**. Nothing is built or switched on. Staging first; nothing goes live until Kamar approves.
+For: Kamar, to approve or change. Written 21 Dec 2026. Kamar's decisions added 22 Dec 2026.
+Status: **approved with changes (22 Dec), build by 31 Dec.** Nothing is switched on yet. Staging first; each part goes live only after Kamar sees the staging test. Do not disturb the sales push. Aakash splits the tasks.
+
+## Kamar's decisions (22 Dec 2026)
+
+These replace the matching parts of the plan below.
+
+1. **Doubtful job posts: flag and hide** until a person reviews. New: a **daily review queue** in the admin panel (Needs action > Job review), listing hidden jobs with the reason, oldest first, with Approve (goes live) and Reject (stays hidden, the company is told why).
+2. **College enquiry replies are sent automatically**, with these safeguards:
+   - at most **50 replies a day**; **100 a day after one week with no complaints** (Kamar or Karthika raises it, it does not raise itself)
+   - reply **only to colleges that wrote to us first** (a saved enquiry), never cold mail
+   - a STOP or unsubscribe message gets **one confirmation**, then nothing ever again
+   - anything about **price, a complaint or legal** is not answered by the agent; it goes to **Karthika**
+   - **every reply is logged** (who, when, what was sent, why)
+   - **one pause switch** stops all autopilot sending (mail and WhatsApp) at once
+3. **WhatsApp job alerts: ON**, only for students who opted in. **Daily cap 150 messages, monthly limit Rs 500.** First step: submit the job-alert template to Meta for approval.
+4. **Demo booking calendar: Karthika owns it.** The agent sends Karthika's booking link.
+5. **Build by 31 Dec.**
+
+**Check before building (WhatsApp):** at about Rs 0.9 a message (Meta marketing rate, to be confirmed), Rs 500 buys about 550 messages a month, about 18 a day. A cap of 150 a day would use Rs 500 in about 4 days. Both limits will be built: sending stops at whichever comes first, so the Rs 500 is never passed, but alerts would stop early in the month. Kamar to choose: keep Rs 500 (about 18 a day), or raise the monthly limit to match 150 a day (about Rs 4,000). If Meta classes the template as utility (about Rs 0.12), Rs 500 covers about 140 a day.
 
 ## In one paragraph
 
@@ -75,11 +93,7 @@ Prices to check on openrouter.ai and Meta's rate card before approval. Rate used
 
 ## Decisions for Kamar
 
-1. Doubtful job posts: **flag only** (stays live until an admin looks; recommended), or **hide until reviewed** (safer for seekers, slower for companies).
-2. College enquiry replies: a person presses Send for the first 2 weeks (recommended), or send automatically from day 1.
-3. WhatsApp job matches: leave off (Rs 0), or on for opted-in seekers with a 300 a month cap.
-4. Demo booking link: who owns the calendar (Kamar or Durga)?
-5. Timing: the sales push runs until 19 Jan. Build now as internal admin work, or after 19 Jan?
+Decided on 22 Dec, see the top of this page. Still open: the WhatsApp monthly limit against the daily cap.
 
 ## Risks
 
