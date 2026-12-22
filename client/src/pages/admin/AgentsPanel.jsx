@@ -16,6 +16,8 @@ const AgentsPanel = () => {
   const [data, setData] = useState(null);
   const [limit, setLimit] = useState('');
   const [saving, setSaving] = useState(false);
+  const [res, setRes] = useState(null);
+  const [days, setDays] = useState(30);
 
   const load = async () => {
     try {
@@ -25,6 +27,7 @@ const AgentsPanel = () => {
     } catch { toast.error('Could not load the agents'); }
   };
   useEffect(() => { load(); }, []);
+  useEffect(() => { axios.get(`${API}/admin/agents/results`, { params: { days } }).then((r) => setRes(r.data)).catch(() => setRes(null)); }, [days]);
 
   const setPaused = async (a, paused) => {
     try { await axios.put(`${API}/admin/agents/${a.key}/paused`, { paused }); toast.success(paused ? `${a.label} paused` : `${a.label} resumed`); load(); }
@@ -64,6 +67,34 @@ const AgentsPanel = () => {
           <Button disabled={saving || limit === ''}>{saving ? 'Saving…' : 'Save limit'}</Button>
         </form>
       </div>
+
+      {res && (
+        <div className="rounded-xl border bg-white p-4 space-y-3" data-testid="agent-results">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="m-0 font-semibold text-[#091C3D]">What the agents achieved (last {res.days} days)</p>
+            <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="text-sm border rounded px-2 py-1">
+              <option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option>
+            </select>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div><p className="m-0 text-xs text-zinc-500">Revenue from sales agent mails</p><p className="m-0 text-lg font-bold text-[#091C3D]">{rupees(res.sales.revenueInr)}</p></div>
+            <div><p className="m-0 text-xs text-zinc-500">Free users who paid</p><p className="m-0 text-lg font-bold text-[#091C3D]">{res.sales.buyers} of {res.sales.usersMailed} mailed</p></div>
+            <div><p className="m-0 text-xs text-zinc-500">AI cost</p><p className="m-0 text-lg font-bold text-[#091C3D]">{rupees(res.agents.reduce((a, x) => a + x.aiCostInr, 0))}</p></div>
+            <div><p className="m-0 text-xs text-zinc-500">Agent runs (failed)</p><p className="m-0 text-lg font-bold text-[#091C3D]">{res.agents.reduce((a, x) => a + x.runs, 0)} ({res.agents.reduce((a, x) => a + x.failedRuns, 0)})</p></div>
+          </div>
+          <p className="m-0 text-xs text-zinc-500">{res.sales.note}</p>
+          {res.agents.length === 0 ? <p className="m-0 text-sm text-zinc-500">Nothing yet. Results appear after the agents start running.</p> : (
+            <div className="space-y-2">
+              {res.agents.map((a) => (
+                <div key={a.agent} className="border-t pt-2">
+                  <p className="m-0 text-sm font-semibold text-[#091C3D]">{agentLabel(data.agents, a.agent)} <span className="font-normal text-zinc-500">· {a.runs} runs · {rupees(a.aiCostInr)} AI</span></p>
+                  <p className="m-0 text-sm text-zinc-600">{a.achievements.length ? a.achievements.map((x) => `${x.label}: ${x.count}`).join(' · ') : 'No results recorded yet'}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="grid gap-3 md:grid-cols-2">
         {data.agents.map((a) => (

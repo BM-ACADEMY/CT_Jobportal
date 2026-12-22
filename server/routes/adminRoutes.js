@@ -125,8 +125,20 @@ router.get('/recommendations/summary', require('../controllers/recommendationCon
 
 // AI agents panel: status, pause/resume, monthly AI limit
 router.get('/agents', require('../controllers/agentsController').overview);
+router.get('/agents/results', require('../controllers/agentsController').results);
 router.put('/agents/budget', require('../controllers/agentsController').setBudget);
 router.put('/agents/:key/paused', require('../controllers/agentsController').setPaused);
+
+// Autopilot agents (API only): daily post drafts, flagged jobs, college enquiry replies and demo booking
+router.get('/daily-posts', require('../controllers/autopilotController').listPosts);
+router.put('/daily-posts/:id', require('../controllers/autopilotController').updatePost);
+router.get('/autopilot/flagged', require('../controllers/autopilotController').flaggedJobs);
+router.post('/colleges/:id/trial', require('../controllers/autopilotController').startTrial);
+router.post('/outreach/prospects', require('../controllers/autopilotController').importProspects);
+router.get('/outreach', require('../controllers/autopilotController').outreachList);
+router.put('/outreach/:id/replied', require('../controllers/autopilotController').outreachReplied);
+router.get('/autopilot/enquiries', require('../controllers/autopilotController').enquiries);
+router.put('/autopilot/enquiries/:id/demo', require('../controllers/autopilotController').bookDemo);
 
 // Admin Settings
 router.put('/profile', updateAdminProfile);

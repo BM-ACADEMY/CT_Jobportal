@@ -9,6 +9,10 @@ const AGENTS = [
   { key: 'verify', label: 'Company verification', flagEnv: 'PROOF_AGENT_ENABLED', schedule: 'When a company sends proof', description: 'Checks a company’s proof and suggests approve or reject. People decide.' },
   { key: 'govt', label: 'Government jobs', flagEnv: 'GOVT_AGENT_ENABLED', schedule: 'Daily 08:20', description: 'Sorts new recruitment notices and prepares draft jobs for admin.' },
   { key: 'activation', label: 'Company activation', flagEnv: 'ACTIVATION_AGENT_ENABLED', schedule: 'Daily 10:35', description: 'Prepares a private draft first job for companies that never posted.' },
+  { key: 'autopilot', label: 'Autopilot', flagEnv: 'AUTOPILOT_AGENT_ENABLED', schedule: 'Daily 07:00 and 21:00', description: 'Checks new job posts, drafts college replies, sends Kamar a daily report.' },
+  { key: 'daily_post', label: 'Daily job post', flagEnv: 'DAILY_POST_AGENT_ENABLED', schedule: 'Daily 07:30', description: 'Drafts one Instagram caption and one WhatsApp Channel update from new jobs, and the government jobs digest.' },
+  { key: 'sales', label: 'Sales agent', flagEnv: 'SALES_AGENT_ENABLED', schedule: 'Daily 11:30', description: 'Mails free users who hit a limit and shows them the plan that fixes it. Counts what they pay afterwards.' },
+  { key: 'outreach', label: 'Outreach agent', flagEnv: 'OUTREACH_AGENT_ENABLED', schedule: 'Daily 12:30', description: 'Mails business hiring contacts that admin added from public listings: two mails, free job post and free demo, then stops.' },
   { key: 'subscriber', label: 'Subscriber success', flagEnv: 'SUBSCRIBER_AGENT_ENABLED', schedule: 'Daily 11:00', description: 'Nudges paying customers who are not using what they bought.' },
 ];
 const keys = () => AGENTS.map((a) => a.key);
@@ -36,6 +40,12 @@ const realStore = () => {
       return r[0] ? r[0].c : 0;
     },
     saveRun: (doc) => AgentRun.create(doc),
+    alertSentThisMonth: async (now) => !!(await AgentRun.exists({ agent: 'budget_alert', startedAt: { $gte: monthStart(now) } })),
+    notify: async (subject, text) => {
+      const to = process.env.ADMIN_EMAIL;
+      if (!to) return;
+      await require('./sendEmail')({ email: to, subject, html: `<p>${text}</p>` });
+    },
   };
 };
 
@@ -56,6 +66,21 @@ const recordAiUse = (tokens) => {
   if (!ctx) return;
   const t = Number(tokens) || 0;
   ctx.calls += 1; ctx.tokens += t; ctx.remainingInr -= tokensToInr(t, ctx.env);
+};
+
+const ALERT_AT = 0.8; // warn once a month when AI spend passes 80% of the limit
+
+// After a run: if this month's spend crossed 80% of the limit and no warning went out yet, log one row and tell the admin once.
+const maybeAlert = async (st, { spent, cost, budget, now }) => {
+  try {
+    if (!(budget > 0) || spent + cost < budget * ALERT_AT) return false;
+    if (st.alertSentThisMonth && await st.alertSentThisMonth(now)) return false;
+    const used = Math.round((spent + cost) * 100) / 100;
+    const text = `AI agents have used about ₹${used} of the ₹${budget} monthly limit (80% reached). At 100% the agents stop using AI.`;
+    await st.saveRun({ agent: 'budget_alert', status: 'alert', startedAt: now, summary: text });
+    if (st.notify) await st.notify('Velaivaaipu agents: 80% of the monthly AI limit used', text);
+    return true;
+  } catch (e) { console.error('[Agents] budget alert failed:', e.message); return false; }
 };
 
 const summarize = (r) => {
@@ -80,7 +105,9 @@ const guard = async (key, fn, { env = process.env, store, now = new Date() } = {
   const ctx = { calls: 0, tokens: 0, remainingInr: budget - spent, env };
   try {
     const result = await als.run(ctx, () => fn());
-    await record({ status: 'ok', aiCalls: ctx.calls, tokens: ctx.tokens, costInr: tokensToInr(ctx.tokens, env), summary: summarize(result) });
+    const cost = tokensToInr(ctx.tokens, env);
+    await record({ status: 'ok', aiCalls: ctx.calls, tokens: ctx.tokens, costInr: cost, summary: summarize(result) });
+    await maybeAlert(st, { spent, cost, budget, now });
     return result;
   } catch (e) {
     console.error(`[Agent ${key}] failed:`, e.message);
@@ -89,4 +116,4 @@ const guard = async (key, fn, { env = process.env, store, now = new Date() } = {
   }
 };
 
-module.exports = { AGENTS, keys, guard, beforeAiCall, recordAiUse, tokensToInr, budgetOf, monthStart, DEFAULT_BUDGET_INR, realStore };
+module.exports = { maybeAlert, ALERT_AT, AGENTS, keys, guard, beforeAiCall, recordAiUse, tokensToInr, budgetOf, monthStart, DEFAULT_BUDGET_INR, realStore };

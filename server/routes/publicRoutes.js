@@ -37,6 +37,25 @@ const handleUnsubscribe = async (req, res) => {
 router.get('/unsubscribe', handleUnsubscribe);
 router.post('/unsubscribe', handleUnsubscribe);
 
+// Outreach unsubscribe. GET only shows a confirm button (mail scanners open links); POST (button or Gmail one-click) does it.
+const outreachUnsub = async (req, res) => {
+  const q = { ...req.query, ...(req.body || {}) }; const id = String(q.p || ''); const t = String(q.t || '');
+  const page = (m, btn) => res.status(200).type('html').send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Velaivaaipu</title><body style="font-family:Arial,sans-serif;max-width:480px;margin:15vh auto;padding:0 20px;color:#1e293b;text-align:center"><h2>${m}</h2>${btn || ''}</body>`);
+  if (!mongoose.isValidObjectId(id) || !require('../utils/outreach').verify(id, t)) return page('This link is not valid.');
+  if (req.method === 'GET') return page('Stop these mails?', `<form method="post" action="?p=${id}&t=${t}"><button style="padding:10px 20px;border-radius:8px;border:0;background:#0f172a;color:#fff">Unsubscribe</button></form>`);
+  try { await require('../models/OutreachProspect').updateOne({ _id: id }, { $set: { stopped: 'unsubscribed' } }); return page('You have been unsubscribed. No more mails.'); }
+  catch (e) { console.error('Outreach unsubscribe:', e.message); return page('Something went wrong. Please write to hello@velaivaaipu.in.'); }
+};
+// Intake for Afra OS: it posts public hiring contacts (each with its source link). Needs the key in OUTREACH_INTAKE_KEY; off when unset.
+router.post('/outreach/intake', rateLimit({ windowMs: 60000, max: 20 }), async (req, res) => {
+  const o = require('../utils/outreach');
+  const given = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!o.keyOk(given)) return res.status(401).json({ msg: 'Unauthorized' });
+  try { res.json(await o.importMany(req.body && req.body.prospects, 'afra-os')); } catch (e) { console.error('Outreach intake:', e.message); res.status(500).json({ msg: 'Server Error' }); }
+});
+router.get('/outreach/unsubscribe', outreachUnsub);
+router.post('/outreach/unsubscribe', express.urlencoded({ extended: false }), outreachUnsub);
+
 // @desc  GET /api/public/payment-feedback?token=...&met=yes|partly|no  (one tap from the mail: saves the answer, shows a short form)
 //       POST /api/public/payment-feedback  { token, rating, text }  (refines the score and adds a comment)
 const { verifyFeedbackToken, MET, MET_RATING } = require('../utils/paymentFeedback');
@@ -460,6 +479,10 @@ router.post('/contact', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 
 
     await newContactMessage.save();
 
+    // Lead goes to Afra OS (brand Velaivaaipu). Fire and forget: off unless AFRA_OS_URL/KEY are set; never blocks the form.
+    const segText = String(req.body.segment || "").toLowerCase();
+    require('../utils/afraOsLead').logLead({ name, email, source: segText.includes("college") ? 'college-enquiry' : 'website', status: 'new', note: String(subject || '').slice(0, 120), externalId: `contact:${newContactMessage._id}` }).catch(() => {});
+
     // Send admin email
     const emailSubject =
       `New Contact Form Submission: ${subject || 'No Subject'}`;
@@ -592,6 +615,33 @@ router.post('/resume-check', rateLimit({ windowMs: 60 * 60 * 1000, max: 6, messa
     console.error('Public resume check failed:', err.message); // never log the resume
     return res.status(502).json({ msg: 'The check did not work this time. Please try again in a minute.' });
   }
+});
+
+// Demo booking from the link in the reply mail. GET only shows a confirm button (mail scanners open links); POST books.
+const demoPage = (body) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Velaivaaipu demo</title><body style="font-family:sans-serif;max-width:420px;margin:15vh auto;padding:0 16px;text-align:center">${body}</body>`;
+const demoCheck = async (q) => {
+  const demoToken = require('../utils/demoToken'); const { demoSlots } = require('../utils/autopilot');
+  const i = Number(q.s);
+  if (!/^[a-f0-9]{24}$/.test(String(q.c || '')) || !Number.isInteger(i) || i < 0 || i > 4 || !demoToken.verify(q.c, i, q.t)) return null;
+  const m = await ContactMessage.findById(q.c);
+  const slot = m && m.replyDraft && m.replyDraft.slots && m.replyDraft.slots[i];
+  return m && slot ? { m, slot, i } : null;
+};
+router.get('/demo/book', rateLimit({ windowMs: 15 * 60 * 1000, max: 30 }), async (req, res) => {
+  try {
+    const r = await demoCheck(req.query);
+    if (!r) return res.status(400).send(demoPage('<h3>This link is not valid.</h3><p>Please reply to our mail and we will book it for you.</p>'));
+    if (r.m.demo && r.m.demo.status === 'booked') return res.send(demoPage(`<h3>Your demo is already booked.</h3><p>${esc(r.m.demo.slot)}</p>`));
+    res.send(demoPage(`<h3>Book your free demo</h3><p>${esc(r.slot)}</p><form method="post" action="/api/public/demo/book"><input type="hidden" name="c" value="${esc(req.query.c)}"><input type="hidden" name="s" value="${esc(req.query.s)}"><input type="hidden" name="t" value="${esc(req.query.t)}"><button style="padding:12px 24px;font-size:16px">Confirm this slot</button></form>`));
+  } catch (e) { res.status(500).send(demoPage('<h3>Something went wrong. Please try again.</h3>')); }
+});
+router.post('/demo/book', rateLimit({ windowMs: 15 * 60 * 1000, max: 20 }), express.urlencoded({ extended: false }), async (req, res) => {
+  try {
+    const r = await demoCheck(req.body || {});
+    if (!r) return res.status(400).send(demoPage('<h3>This link is not valid.</h3>'));
+    const out = await require('../utils/demoBooking').bookDemo(r.m, r.slot);
+    res.send(demoPage(`<h3>${out.already ? 'Already booked' : 'Demo booked'}</h3><p>${esc(out.slot)}</p><p>Our team will call you then.</p>`));
+  } catch (e) { console.error('[Demo booking]', e.message); res.status(500).send(demoPage('<h3>Something went wrong. Please try again.</h3>')); }
 });
 
 module.exports = router;

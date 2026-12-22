@@ -23,4 +23,5 @@ module.exports = [
   ['Puducherry District Court recruitments', 'https://puducherry.dcourts.gov.in/notice-category/recruitments/'],
   ['TN Pollution Control Board recruitment', 'https://www.tnpcb.gov.in/recruitment.php'],
   ['Puducherry Police latest news', 'https://police.py.gov.in/view_latest_news.php'],
+  ['Railway Recruitment Board Chennai', 'https://www.rrbchennai.gov.in/'], // railways, added 19 Dec 2026; check it scans (some official pages block bots)
 ].map(([name, url]) => ({ name, url }));

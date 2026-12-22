@@ -71,13 +71,13 @@ export default async function handler(req, res) {
       description: job.description || `${company} is hiring ${job.title} in ${city}.`,
       identifier: { '@type': 'PropertyValue', name: 'Velaivaaipu', value: job.display_id || job._id },
       datePosted: job.createdAt,
-      validThrough: job.validThrough,
+      validThrough: job.validThrough || (job.createdAt ? new Date(new Date(job.createdAt).getTime() + 45 * 86400000).toISOString() : undefined),
       employmentType: String(job.jobType || 'FULL_TIME').toUpperCase().replace(/[ -]/g, '_'),
       hiringOrganization: { '@type': 'Organization', name: company, ...(job.company?.website ? { sameAs: job.company.website } : {}), ...(job.company?.logo ? { logo: lib.absolute(job.company.logo) } : {}) },
       jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: city, addressRegion: 'Tamil Nadu', addressCountry: 'IN' } },
       directApply: true,
       ...(job.workMode === 'Remote' ? { jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'IN' } } : {}),
-      ...(!job.salary?.isRangeHidden && job.salary?.min ? { baseSalary: { '@type': 'MonetaryAmount', currency: job.salary.currency || 'INR', value: { '@type': 'QuantitativeValue', minValue: job.salary.min, maxValue: job.salary.max || job.salary.min, unitText: 'YEAR' } } } : {}),
+      ...(!job.salary?.isRangeHidden && job.salary?.min ? { baseSalary: { '@type': 'MonetaryAmount', currency: job.salary.currency || 'INR', value: { '@type': 'QuantitativeValue', minValue: job.salary.min, maxValue: job.salary.max || job.salary.min, unitText: ({ year: 'YEAR', month: 'MONTH', day: 'DAY', hour: 'HOUR' })[job.salary.unit] || 'YEAR' } } } : {}),
     };
 
     tag('job');
