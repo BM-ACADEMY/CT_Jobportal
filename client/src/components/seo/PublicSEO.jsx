@@ -26,6 +26,16 @@ const baseSchema = {
   ],
 };
 
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': 'https://velaivaaipu.in/#website',
+  name: 'Velaivaaipu',
+  alternateName: ['வேலைவாய்ப்பு', 'Velai Vaaippu'],
+  url: 'https://velaivaaipu.in/',
+};
+const homeSchema = [baseSchema, websiteSchema];
+
 const META = {
   '/': ["Jobs in Tamil Nadu & Pondicherry – Apply Free | Velaivaaipu", "Find the latest job vacancies in Tamil Nadu and Pondicherry. Take a free AI skill test, get resume feedback and apply to jobs for free. Sign up today."],
   '/companies': ["Companies Hiring in Tamil Nadu & Pondicherry | Velaivaaipu", "Browse companies hiring in Tamil Nadu and Pondicherry. View company profiles, see their open job vacancies and apply directly for free. Explore now."],
@@ -33,6 +43,7 @@ const META = {
   '/how-it-works': ["How It Works – Find Jobs or Hire in Tamil Nadu | Velaivaaipu", "Learn how job seekers apply free, employers find candidates and colleges run campus drives on Velaivaaipu. See the simple steps and get started today."],
   '/terms': ["Terms and Conditions for Users & Employers | Velaivaaipu", "Read the terms for using Velaivaaipu as a job seeker, employer or college, including accounts, payments, refunds and acceptable use. Review them here."],
   '/blog': ["Job Search Tips & Career Guides for Tamil Nadu | Velaivaaipu", "Read practical guides on fresher jobs, private jobs, walk-in interviews and work from home jobs in Tamil Nadu and Pondicherry. Start reading today."],
+  '/free-resume-check': ["Free Resume Check for Job Seekers | Velaivaaipu", "Upload or paste your resume and get a free score with clear fixes before you apply for jobs in Tamil Nadu and Pondicherry."],
   '/free-assessment': ["Free Online Skill Test for Job Seekers | Velaivaaipu", "Take a free online skill test, see your score and find out which jobs in Tamil Nadu and Pondicherry suit your skills best. Start your free test now."],
 };
 
@@ -49,7 +60,7 @@ const PublicSEO = () => {
   }, [location.pathname]);
 
   if (!value) return null;
-  return <SEOHead title={value[0]} description={value[1]} path={location.pathname} schema={baseSchema} />;
+  return <SEOHead title={value[0]} description={value[1]} path={location.pathname} schema={location.pathname === '/' ? homeSchema : baseSchema} />;
 };
 
 export default PublicSEO;

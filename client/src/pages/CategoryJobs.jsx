@@ -6,6 +6,7 @@ import SEOHead from '../components/seo/SEOHead';
 import { JOB_CATEGORIES } from '../data/jobCategories';
 import { CATEGORY_SKILL_TESTS } from '../data/jobCategorySkillTests';
 import { jobPath } from '../utils/jobUrl';
+import { breadcrumbSchema } from '../utils/jobSchema';
 import { walkInActive, walkInLabel } from '../utils/walkIn';
 import { employerName } from '../utils/jobEmployer';
 
@@ -16,14 +17,16 @@ const CategoryJobs = () => {
   const { slug } = useParams();
   const category = JOB_CATEGORIES.find((c) => c.key === slug);
   const [jobs, setJobs] = useState(null);
+  const [failed, setFailed] = useState(false);
   const [test, setTest] = useState(null);
 
   useEffect(() => {
     if (!category) return;
     setJobs(null);
+    setFailed(false);
     axios.get(`${API}/jobs`)
       .then((r) => setJobs((Array.isArray(r.data) ? r.data : r.data.jobs || []).filter((j) => j.category === slug)))
-      .catch(() => setJobs([]));
+      .catch(() => { setFailed(true); setJobs([]); });
     const wanted = CATEGORY_SKILL_TESTS[slug] || [];
     setTest(null);
     if (wanted.length) {
@@ -44,7 +47,7 @@ const CategoryJobs = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <SEOHead title={title} description={description} path={`/jobs/category/${category.key}`} robots={jobs !== null && count === 0 ? 'noindex, follow' : 'index, follow'} />
+      <SEOHead title={title} description={description} path={`/jobs/category/${category.key}`} schema={breadcrumbSchema([['Home', '/'], ['Jobs', '/jobs'], [category.label, `/jobs/category/${category.key}`]])} robots={jobs !== null && count === 0 && !failed ? 'noindex, follow' : 'index, follow'} />
       <header className="bg-[#f4faf7] border-b border-emerald-100 px-6 pt-10 pb-10">
         <div className="max-w-4xl mx-auto">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-zinc-500 mb-5">

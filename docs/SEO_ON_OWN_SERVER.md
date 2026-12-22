@@ -53,7 +53,7 @@ Without this, `/jobs/chennai`, `/for-colleges` and the other public pages send t
 Add this block next to the two above (the regex lists exactly the pages the server knows; anything else keeps the plain app):
 
 ```nginx
-location ~ ^/(jobs|internships|drives|companies|how-it-works|plans|contact|blog|for-colleges|for-companies|for-recruiters|free-assessment|job-post-templates|terms|privacy-policy|refund-policy|jobs/(pondicherry|chennai|villupuram|cuddalore))/?$ {
+location ~ ^/(jobs|internships|drives|companies|how-it-works|plans|contact|blog|for-colleges|for-companies|for-recruiters|free-assessment|free-resume-check|government-jobs|job-fairs|job-post-templates|terms|privacy-policy|refund-policy|jobs/(pondicherry|chennai|villupuram|cuddalore)|jobs/category/[^/]+|(blog|companies|job-fairs|drives)/[^/]+)/?$ {
     proxy_pass http://127.0.0.1:5000/seo/page/$1;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
@@ -64,6 +64,14 @@ location = / {
     proxy_set_header X-Forwarded-Proto $scheme;
 }
 ```
+The regex also covers field-of-work pages (`/jobs/category/<key>`) and single pages (`/blog/<slug>`, `/companies/<id>`, `/job-fairs/<slug>`,
+`/drives/<slug>`). If an older, shorter version of this block is already on the server, replace it with this one.
+Blog posts that live in the client code are read from `client/src/data/importedBlogs.js`; if the repo is not on the server, set `BLOG_DATA_PATH` to a copy.
+These pages answer `blog`, `companies`, `job-fairs` or `drives` in the `X-Velaivaaipu-SEO` header, or `unavailable` (noindex) when the record does not exist or is not public.
+A field-of-work page with no open jobs answers `page-thin` (noindex) and is left out of the sitemap.
+
+`client/index.html` has no canonical of its own on purpose: every address without a block here used to tell Google it was the homepage.
+
 Check: `curl -sI https://velaivaaipu.in/for-colleges | grep -i x-velaivaaipu-seo` says `page`; `curl -s https://velaivaaipu.in/for-colleges | grep -i canonical` shows `/for-colleges`, not the homepage.
 City pages with fewer than 10 public jobs answer `page-thin` (noindex) and are left out of the sitemap. Change the number with `CITY_PAGE_MIN_JOBS` (0 turns the rule off). Roll back by removing the two blocks.
 

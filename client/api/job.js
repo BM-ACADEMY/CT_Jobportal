@@ -2,6 +2,7 @@
 // Returns the normal single-page app, but with the job's title, description, Open Graph tags and
 // JobPosting JSON-LD already in the HTML — what Google, WhatsApp and Facebook read.
 import * as lib from './_lib.js';
+import { employmentType, jobRegion } from '../src/utils/jobSchema.js';
 
 export default async function handler(req, res) {
   try {
@@ -72,9 +73,9 @@ export default async function handler(req, res) {
       identifier: { '@type': 'PropertyValue', name: 'Velaivaaipu', value: job.display_id || job._id },
       datePosted: job.createdAt,
       validThrough: job.validThrough || (job.createdAt ? new Date(new Date(job.createdAt).getTime() + 45 * 86400000).toISOString() : undefined),
-      employmentType: String(job.jobType || 'FULL_TIME').toUpperCase().replace(/[ -]/g, '_'),
+      employmentType: employmentType(job.jobType),
       hiringOrganization: { '@type': 'Organization', name: company, ...(job.company?.website ? { sameAs: job.company.website } : {}), ...(job.company?.logo ? { logo: lib.absolute(job.company.logo) } : {}) },
-      jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: city, addressRegion: 'Tamil Nadu', addressCountry: 'IN' } },
+      jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: city, addressRegion: jobRegion(job.location), addressCountry: 'IN' } },
       directApply: true,
       ...(job.workMode === 'Remote' ? { jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'IN' } } : {}),
       ...(!job.salary?.isRangeHidden && job.salary?.min ? { baseSalary: { '@type': 'MonetaryAmount', currency: job.salary.currency || 'INR', value: { '@type': 'QuantitativeValue', minValue: job.salary.min, maxValue: job.salary.max || job.salary.min, unitText: ({ year: 'YEAR', month: 'MONTH', day: 'DAY', hour: 'HOUR' })[job.salary.unit] || 'YEAR' } } } : {}),
