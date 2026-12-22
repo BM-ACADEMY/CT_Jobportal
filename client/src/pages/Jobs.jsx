@@ -545,6 +545,7 @@ const Jobs = () => {
           '@type': 'ItemList',
           name: searchedLocation ? `Latest jobs in ${searchedLocation}` : 'Latest jobs in Tamil Nadu',
           numberOfItems: filteredJobs.length,
+          itemListElement: filteredJobs.slice(0, 20).map((job, i) => ({ '@type': 'ListItem', position: i + 1, url: `https://velaivaaipu.in${jobPath(job)}` })),
         }}
       />
 

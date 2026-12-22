@@ -16,6 +16,7 @@ import JobApplicationModal from '../components/jobs/JobApplicationModal';
 import ShareModal from '../components/jobs/ShareModal';
 import SEOHead from '../components/seo/SEOHead';
 import { jobIdFromParam, jobPath } from '../utils/jobUrl';
+import { breadcrumbSchema, employmentType, jobRegion } from '../utils/jobSchema';
 import { trackEvent } from '../utils/analytics';
 import WaveLines from '@/components/common/WaveLines';
 import Footer from '@/components/home/Footer';
@@ -352,9 +353,9 @@ const JobDetails = () => {
     title: job.title, description: job.description,
     identifier: { '@type': 'PropertyValue', name: 'Velaivaaipu', value: job.display_id || job._id },
     datePosted: job.createdAt, validThrough: job.validThrough || (job.createdAt ? new Date(new Date(job.createdAt).getTime() + 45 * 86400000).toISOString() : undefined),
-    employmentType: String(job.jobType || 'FULL_TIME').toUpperCase().replace(/[ -]/g, '_'),
+    employmentType: employmentType(job.jobType),
     hiringOrganization: { '@type': 'Organization', name: companyName, sameAs: job.externalApply?.url ? undefined : job.company?.website },
-    jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: city, addressRegion: 'Tamil Nadu', addressCountry: 'IN' } },
+    jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: city, addressRegion: jobRegion(job.location), addressCountry: 'IN' } },
     directApply: !job.externalApply?.url,
     ...(job.workMode === 'Remote' ? { jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'IN' } } : {}),
     ...(!job.salary?.isRangeHidden && job.salary?.min ? { baseSalary: { '@type': 'MonetaryAmount', currency: job.salary.currency || 'INR', value: { '@type': 'QuantitativeValue', minValue: job.salary.min, maxValue: job.salary.max || job.salary.min, unitText: ({ year: 'YEAR', month: 'MONTH', day: 'DAY', hour: 'HOUR' })[job.salary.unit] || 'YEAR' } } } : {}),
@@ -384,7 +385,7 @@ const JobDetails = () => {
 
   return (
     <div className="min-h-screen bg-white overflow-x-clip pb-24 lg:pb-0">
-      <SEOHead title={seoTitle} description={seoDescription} path={jobPath(job)} schema={jobSchema} />
+      <SEOHead title={seoTitle} description={seoDescription} path={jobPath(job)} schema={[jobSchema, breadcrumbSchema([['Home', '/'], ['Jobs', '/jobs'], [job.title, jobPath(job)]])]} />
 
       {/* Header */}
       <header className="relative overflow-hidden bg-[#f4faf7] border-b border-emerald-100 px-6 pt-24 md:pt-28 pb-10 md:pb-12">

@@ -103,6 +103,7 @@ Razorpay webhook: `POST /api/payments/razorpay/renewal-webhook` (signature verif
 
 `client/api/job.js` serves every `/job/<slug>-<id>` page with the job's title, description, Open Graph tags and
 `JobPosting` JSON-LD already in the HTML (so Google and WhatsApp previews work without running JavaScript).
+On our own server `server/utils/seoPages.js` does the same for job, category, blog, company, job fair and drive pages (nginx blocks in `docs/SEO_ON_OWN_SERVER.md`).
 `client/api/sitemap.js` builds `/sitemap.xml` from the live jobs list. Closed jobs stay reachable and are marked `noindex`.
 
 ## Campus QR registration

@@ -21,6 +21,23 @@ const jobSlug = (job) => {
   return `${parts ? `${parts}-` : ''}${job._id || job.id}`;
 };
 const jobUrl = (job) => `${SITE_URL()}/job/${jobSlug(job)}`;
+// Google accepts only its own list of employment types; anything else is left out.
+const EMPLOYMENT_TYPES = { 'full-time': 'FULL_TIME', 'part-time': 'PART_TIME', contract: 'CONTRACTOR', contractor: 'CONTRACTOR', freelance: 'CONTRACTOR', temporary: 'TEMPORARY', internship: 'INTERN', intern: 'INTERN', volunteer: 'VOLUNTEER' };
+const employmentType = (jobType) => EMPLOYMENT_TYPES[String(jobType || 'Full-time').trim().toLowerCase().replace(/[\s_]+/g, '-')];
+
+// The state is sent only when the location text makes it clear; a wrong state is worse than none.
+const PUDUCHERRY = /puducherry|pondicherry|pondy|karaikal|villianur|ariyankuppam|lawspet|kosapalayam/i;
+const TAMIL_NADU = /tamil\s*nadu|chennai|coimbatore|madurai|salem|erode|tiruppur|tiruchirappalli|trichy|vellore|hosur|krishnagiri|dharmapuri|thanjavur|tirunelveli|thoothukudi|tuticorin|nagercoil|kanchipuram|kancheepuram|chengalpattu|tiruvallur|thiruvallur|tiruvannamalai|villupuram|viluppuram|tindivanam|kottakuppam|cuddalore|neyveli|chidambaram|panruti|kallakurichi|kumbakonam|dindigul|karur|namakkal|sivakasi|virudhunagar|ranipet|nagapattinam|mayiladuthurai/i;
+const jobRegion = (location) => {
+  if (!location) return 'Tamil Nadu';
+  if (PUDUCHERRY.test(location)) return 'Puducherry';
+  return TAMIL_NADU.test(location) ? 'Tamil Nadu' : undefined;
+};
+
+const breadcrumb = (items) => ({
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE_URL()}${path}` })),
+});
 const absolute = (url) => (!url ? '' : /^https?:/i.test(url) ? url : `${API_DOMAIN()}${url}`);
 
 // The built single-page app (index.html). Read from CLIENT_INDEX_PATH when set, otherwise fetched from the site itself.
@@ -111,9 +128,9 @@ const buildJobResponse = ({ slug, job, shell, now = new Date() }) => {
     identifier: { '@type': 'PropertyValue', name: 'Velaivaaipu', value: job.display_id || String(job._id) },
     datePosted: job.createdAt,
     validThrough: job.validThrough,
-    employmentType: String(job.jobType || 'FULL_TIME').toUpperCase().replace(/[ -]/g, '_'),
+    employmentType: employmentType(job.jobType),
     hiringOrganization: { '@type': 'Organization', name: company, ...(!job.externalApply?.url && job.company?.website ? { sameAs: job.company.website } : {}), ...(!job.externalApply?.url && job.company?.logo ? { logo: absolute(job.company.logo) } : {}) },
-    jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: city, addressRegion: 'Tamil Nadu', addressCountry: 'IN' } },
+    jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: city, addressRegion: jobRegion(job.location), addressCountry: 'IN' } },
     directApply: !job.externalApply?.url,
     ...(job.workMode === 'Remote' ? { jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'IN' } } : {}),
     // Salary is entered per year (lakhs x 100000 in the post-job form)
@@ -128,7 +145,8 @@ const buildJobResponse = ({ slug, job, shell, now = new Date() }) => {
   }
   return { status: 200, tag: 'job', headers: { ...html, 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' }, body: injectHead(shell, {
     title: clip(full.length <= 60 ? full : `${job.title} Job in ${city} | Velaivaaipu`, 70),
-    description, canonical, image: image2, type: 'article', jsonLd,
+    description, canonical, image: image2, type: 'article',
+    jsonLd: [jsonLd, breadcrumb([['Home', '/'], ['Jobs', '/jobs'], [job.title, `/job/${jobSlug(job)}`]])],
   }) };
 };
 
@@ -145,6 +163,8 @@ const PAGE_TAGS = {
   '/jobs': ['Latest Jobs in Tamil Nadu & Pondicherry – Apply Free | Velaivaaipu', 'Browse current private job openings in Tamil Nadu and Pondicherry by city, role and experience. Apply free on Velaivaaipu.'],
   '/internships': ['Internships in Tamil Nadu, Free to Apply | Velaivaaipu', 'Paid and unpaid internships in Tamil Nadu and Pondicherry for students and freshers. Apply free on Velaivaaipu.'],
   '/drives': ['Walk-in Drives and Campus Drives in Tamil Nadu | Velaivaaipu', 'See upcoming walk-in interviews and campus placement drives in Tamil Nadu and Pondicherry, with date, venue and how to register.'],
+  '/job-fairs': ['Job Fairs in Tamil Nadu and Puducherry | Velaivaaipu', 'Upcoming government and private job fairs with date, venue, documents to bring and the official registration link. Free for job seekers.'],
+  '/free-resume-check': ['Free Resume Check for Job Seekers | Velaivaaipu', 'Upload or paste your resume and get a free score with clear fixes before you apply for jobs in Tamil Nadu and Pondicherry.'],
   '/companies': ['Companies Hiring in Tamil Nadu & Pondicherry | Velaivaaipu', 'Browse companies hiring in Tamil Nadu and Pondicherry. See company profiles and open vacancies, and apply directly for free.'],
   '/how-it-works': ['How It Works – Find Jobs or Hire in Tamil Nadu | Velaivaaipu', 'Learn how job seekers apply free, employers find candidates and colleges run campus drives on Velaivaaipu.'],
   '/plans': ['Plans and Pricing for Job Seekers, Companies and Colleges | Velaivaaipu', 'Start free. See what each Velaivaaipu plan includes for students, job seekers, recruiters, companies and colleges. Prices in rupees, GST shown before you pay.'],
@@ -164,6 +184,15 @@ Object.entries(CITY_PAGES).forEach(([path, { city }]) => {
   PAGE_TAGS[path] = [`Jobs in ${city} – Fresher & Walk-in Jobs | Velaivaaipu`, `Current job openings in ${city}, including fresher jobs and walk-in interviews. Apply free on Velaivaaipu.`];
 });
 
+// Field-of-work pages (client route /jobs/category/:slug).
+const CATEGORY_PAGES = Object.fromEntries(JOB_CATEGORIES.map((c) => [`/jobs/category/${c.key}`, c]));
+Object.entries(CATEGORY_PAGES).forEach(([path, { label }]) => {
+  PAGE_TAGS[path] = [`${label} Jobs in Tamil Nadu | Velaivaaipu`, `Find ${label} jobs in Tamil Nadu and Pondicherry for freshers and experienced candidates. Apply online free on Velaivaaipu.`];
+});
+
+const WEBSITE_JSON_LD = () => ({
+  '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE_URL()}/#website`, name: 'Velaivaaipu', alternateName: ['வேலைவாய்ப்பு', 'Velai Vaaippu'], url: `${SITE_URL()}/`,
+});
 const ORG_JSON_LD = () => ({
   '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE_URL()}/#organization`,
   name: 'Velaivaaipu', alternateName: ['வேலைவாய்ப்பு', 'Velai Vaaippu'], url: SITE_URL(), logo: `${SITE_URL()}/velaivaaipu-logo.png`,
@@ -175,18 +204,80 @@ const normalizePath = (p) => {
   const clean = String(p || '/').split(/[?#]/)[0].replace(/\/+$/, '').toLowerCase();
   return clean || '/';
 };
-// openJobs: how many public jobs the city page would list (null = unknown). City pages below the minimum are noindex.
+// openJobs: how many public jobs a city or category page would list (null = unknown).
+// City pages below the minimum and category pages with no jobs are noindex.
 const cityMinJobs = () => { const n = parseInt(process.env.CITY_PAGE_MIN_JOBS, 10); return Number.isFinite(n) && n >= 0 ? n : 10; };
 const buildPageResponse = ({ path, shell, openJobs = null }) => {
   const key = normalizePath(path);
   const tags = PAGE_TAGS[key];
   const html = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' };
   if (!tags) return { status: 200, tag: 'shell-unknown-page', headers: html, body: shell };
-  const thin = CITY_PAGES[key] && openJobs !== null && openJobs < cityMinJobs();
+  const category = CATEGORY_PAGES[key];
+  const thin = openJobs !== null && ((CITY_PAGES[key] && openJobs < cityMinJobs()) || (category && openJobs === 0));
+  const jsonLd = key === '/' ? [ORG_JSON_LD(), WEBSITE_JSON_LD()]
+    : category ? breadcrumb([['Home', '/'], ['Jobs', '/jobs'], [category.label, key]]) : null;
   return { status: 200, tag: thin ? 'page-thin' : 'page', headers: html, body: injectHead(shell, {
     title: tags[0], description: tags[1], canonical: `${SITE_URL()}${key === "/" ? "/" : key}`,
-    robots: thin ? 'noindex, follow' : 'index, follow', ...(key === '/' ? { jsonLd: ORG_JSON_LD() } : {}),
+    robots: thin ? 'noindex, follow' : 'index, follow', jsonLd,
   }) };
+};
+
+// Pages made from one record: a blog post, a company, a job fair or a walk-in drive. record = null when it does not exist
+// or is not public, which answers noindex with the list page as canonical.
+const PAGE_HEADERS = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' };
+const LIST_PATHS = { blog: '/blog', companies: '/companies', 'job-fairs': '/job-fairs', drives: '/drives' };
+const isoDate = (v) => { const d = v ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : undefined; };
+const istDate = (v) => (v && !Number.isNaN(new Date(v).getTime()) ? new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '');
+const fitTitle = (...options) => options.find((t) => t.length <= 60) || clip(options[options.length - 1], 70);
+
+const DETAIL_TAGS = {
+  blog: (p) => {
+    const path = `/blog/${p.slug}`;
+    const image = absolute(p.image || p.coverImage) || OG_IMAGE();
+    const description = p.metaDescription || p.seoDescription || p.excerpt || `${p.title}. Read the guide on Velaivaaipu.`;
+    // Posts in the data file carry a plain date ("Oct 14, 2026"); noon UTC keeps it on the same day.
+    const published = isoDate(p.publishedAt || (p.date && `${p.date} 12:00:00 UTC`));
+    return { path, image, type: 'article', description, title: p.metaTitle || p.seoTitle || `${p.title} | Velaivaaipu`, jsonLd: [{
+      '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description, image: [image],
+      datePublished: published, dateModified: isoDate(p.updatedAt) || published,
+      author: { '@type': 'Organization', name: 'Velaivaaipu', url: SITE_URL() },
+      publisher: { '@type': 'Organization', '@id': `${SITE_URL()}/#organization`, name: 'Velaivaaipu', logo: { '@type': 'ImageObject', url: `${SITE_URL()}/velaivaaipu-logo.png` } },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL()}${path}` },
+    }, breadcrumb([['Home', '/'], ['Blog', '/blog'], [p.title, path]])] };
+  },
+  companies: (c) => {
+    const name = c.display_name || c.name;
+    const place = c.location ? ` in ${c.location}` : '';
+    return { path: `/companies/${c._id}`, title: fitTitle(`${name} Jobs & Careers${place} | Velaivaaipu`, `${name} Jobs & Careers | Velaivaaipu`, `${name} Jobs | Velaivaaipu`),
+      description: `See current job openings at ${name}${place}. Read the company profile and apply free on Velaivaaipu.` };
+  },
+  'job-fairs': (f) => ({ path: `/job-fairs/${f.slug}`, title: fitTitle(`${f.title} | Job Fair | Velaivaaipu`, `${f.title} | Velaivaaipu`),
+    description: `${[f.title, istDate(f.date), f.venue?.city].filter(Boolean).join(', ')}. Venue, documents to bring and the official registration link.` }),
+  drives: (d) => ({ path: `/drives/${d.slug}`, title: fitTitle(`${d.title} | Walk-in Drive | Velaivaaipu`, `${d.title} | Velaivaaipu`),
+    description: `Walk-in drive by ${[d.organiserName || 'a company', istDate(d.date), d.venue?.city].filter(Boolean).join(', ')}. See the venue and roles, and register free on Velaivaaipu.` }),
+};
+const buildDetailResponse = ({ kind, record, shell }) => {
+  if (!record) {
+    return { status: 200, tag: 'unavailable', headers: { ...PAGE_HEADERS, 'Cache-Control': 'public, s-maxage=60' }, body: injectHead(shell, {
+      title: 'Page not available | Velaivaaipu', description: 'This page is no longer available. Browse the latest on Velaivaaipu.',
+      canonical: `${SITE_URL()}${LIST_PATHS[kind]}`, robots: 'noindex, follow',
+    }) };
+  }
+  const { path, description, ...tags } = DETAIL_TAGS[kind](record);
+  return { status: 200, tag: kind, headers: PAGE_HEADERS, body: injectHead(shell, { ...tags, description: clip(stripHtml(description), 160), canonical: `${SITE_URL()}${path}` }) };
+};
+
+// The posts that live in the client code. null when that file is not on this machine (then a post is "unknown", not "missing").
+let filePosts = null;
+const loadFilePosts = async () => {
+  if (filePosts) return filePosts;
+  const file = process.env.BLOG_DATA_PATH || require('path').join(__dirname, '../../client/src/data/importedBlogs.js');
+  try {
+    // Read as text and imported from a data URL, so it also works for a copy outside the client folder.
+    const src = fs.readFileSync(file, 'utf8');
+    filePosts = (await import(`data:text/javascript;base64,${Buffer.from(src).toString('base64')}`)).IMPORTED_BLOGS || [];
+  } catch (e) { console.error('[SEO] blog data not readable:', e.message); return null; }
+  return filePosts;
 };
 
 // Blog posts come from the same data file the site renders, so new posts are listed automatically.
@@ -200,21 +291,22 @@ const blogSlugs = () => {
   } catch { return FALLBACK_BLOGS; }
 };
 const STATIC_PAGES = [
-  '/', '/jobs', '/internships', '/drives', '/job-fairs', '/companies', '/how-it-works', '/plans', '/contact', '/blog', '/for-colleges', '/for-companies', '/for-recruiters', '/free-assessment', '/government-jobs', '/privacy-policy', '/refund-policy', '/terms', '/job-post-templates',
+  '/', '/jobs', '/internships', '/drives', '/job-fairs', '/companies', '/how-it-works', '/plans', '/contact', '/blog', '/for-colleges', '/for-companies', '/for-recruiters', '/free-assessment', '/free-resume-check', '/government-jobs', '/privacy-policy', '/refund-policy', '/terms', '/job-post-templates',
   '/jobs/pondicherry', '/jobs/chennai', '/jobs/villupuram', '/jobs/cuddalore',
-  ...JOB_CATEGORIES.map((c) => `/jobs/category/${c.key}`), // field-of-work pages (client route /jobs/category/:slug)
+  ...Object.keys(CATEGORY_PAGES),
 ];
 const urlEntry = (loc, lastmod, priority) =>
   `  <url><loc>${escapeHtml(loc)}</loc>${lastmod ? `<lastmod>${new Date(lastmod).toISOString().slice(0, 10)}</lastmod>` : ''}${priority ? `<priority>${priority}</priority>` : ''}</url>`;
-const buildSitemap = ({ jobs = [], companies = [], posts = [], fairs = [], builtAt = null, skipPaths = [] }) => {
+const buildSitemap = ({ jobs = [], companies = [], posts = [], fairs = [], drives = [], builtAt = null, skipPaths = [] }) => {
   // Static pages carry the newest job/post date so crawlers see a real lastmod; no date when there is nothing to base it on.
   const newest = [...jobs, ...posts].map((x) => new Date(x.updatedAt || 0).getTime()).filter(Boolean).sort((a, b) => b - a)[0] || builtAt;
   const entries = [...STATIC_PAGES.filter((p) => !skipPaths.includes(p)), ...blogSlugs().map((s) => `/blog/${s}`)].map((p) => urlEntry(`${SITE_URL()}${p === '/' ? '' : p}`, ['/jobs', '/', '/internships'].includes(p) || p.startsWith('/jobs/') ? newest : null, p === '/' ? '1.0' : '0.8'));
   posts.forEach((p) => entries.push(urlEntry(`${SITE_URL()}/blog/${p.slug}`, p.updatedAt, '0.8')));
   fairs.forEach((f) => f?.slug && entries.push(urlEntry(`${SITE_URL()}/job-fairs/${f.slug}`, f.updatedAt, '0.6')));
+  drives.forEach((d) => d?.slug && entries.push(urlEntry(`${SITE_URL()}/drives/${d.slug}`, d.updatedAt, '0.6')));
   jobs.forEach((j) => entries.push(urlEntry(jobUrl(j), j.updatedAt, '0.7')));
   companies.forEach((c) => entries.push(urlEntry(`${SITE_URL()}/companies/${c._id}`, c.updatedAt, '0.5')));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`;
 };
 
-module.exports = { CITY_PAGES, PAGE_TAGS, buildPageResponse, normalizePath, cityMinJobs, blogSlugs, buildJobResponse, buildSitemap, getShell, resetShellCache, injectHead, jobIdFromSlug, jobSlug, jobUrl, slugify, STATIC_PAGES };
+module.exports = { CATEGORY_PAGES, LIST_PATHS, buildDetailResponse, loadFilePosts, employmentType, jobRegion, CITY_PAGES, PAGE_TAGS, buildPageResponse, normalizePath, cityMinJobs, blogSlugs, buildJobResponse, buildSitemap, getShell, resetShellCache, injectHead, jobIdFromSlug, jobSlug, jobUrl, slugify, STATIC_PAGES };
