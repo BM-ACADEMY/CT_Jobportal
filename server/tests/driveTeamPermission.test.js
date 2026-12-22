@@ -36,3 +36,44 @@ test('every company drive and fair route carries the gate (read from the route f
   assert.equal(ownRoutes.length, 4);
   assert.ok(ownRoutes.every((l) => l.includes('fairTeam')));
 });
+
+// The gate itself (spec V2-23 T1 "done when"): a team recruiter without the tick gets 403 on POST /api/drives,
+// with it the request goes on; owners and solo recruiters are never stopped. req.teamMember stands in for the database row.
+const { requireTeamPermission } = require('../middlewares/teamPermission');
+const runGate = async (user, teamMember) => {
+  const gate = requireTeamPermission('walk_in_drives');
+  const res = { code: 200, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+  let passed = false;
+  await gate({ user, teamMember }, res, () => { passed = true; });
+  return { passed, code: res.code, body: res.body };
+};
+
+test('a team recruiter without the tick is refused with 403', async () => {
+  const r = await runGate({ id: A, role: 'recruiter' }, { isTeamManaged: true, teamPermissions: ['messages'] });
+  assert.equal(r.passed, false);
+  assert.equal(r.code, 403);
+  assert.equal(r.body.permission, 'walk_in_drives');
+});
+
+test('a team recruiter with the tick goes through', async () => {
+  assert.equal((await runGate({ id: A, role: 'recruiter' }, { isTeamManaged: true, teamPermissions: ['walk_in_drives'] })).passed, true);
+});
+
+test('company owners and solo recruiters are not affected', async () => {
+  assert.equal((await runGate({ id: A, role: 'company' }, undefined)).passed, true);
+  assert.equal((await runGate({ id: A, role: 'recruiter' }, { isTeamManaged: false, teamPermissions: [] })).passed, true);
+});
+
+test('the grant script connects with the same variable as the server (MONGODB_URI)', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../scripts/grantWalkInDrives.js'), 'utf8');
+  assert.match(src, /process\.env\.MONGODB_URI/);
+  assert.doesNotMatch(src, /process\.env\.MONGO_URI\b/);
+});
+
+test('the drive and job fair pages also turn away a team recruiter without the tick', () => {
+  const routes = fs.readFileSync(path.join(__dirname, '../../client/src/routes/AppRoutes.jsx'), 'utf8');
+  for (const p of ['/company/drives', '/company/drives/:id', '/company/job-fairs']) {
+    const line = routes.split('\n').find((l) => l.includes(`path="${p}"`));
+    assert.ok(line && line.includes('permissionKey="walk_in_drives"'), p);
+  }
+});

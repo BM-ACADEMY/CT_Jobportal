@@ -19,7 +19,8 @@ if (require.main === module) {
   const apply = process.argv.includes('--apply');
   (async () => {
     try {
-      await mongoose.connect(process.env.MONGO_URI);
+      if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is not set');
+      await mongoose.connect(process.env.MONGODB_URI);
       const n = await User.countDocuments(filter());
       console.log(`${n} team recruiter(s) ${apply ? 'will get' : 'would get'} ${KEY}.`);
       if (apply && n) {
