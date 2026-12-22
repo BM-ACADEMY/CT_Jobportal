@@ -111,8 +111,9 @@ const createDrive = async (req, res) => {
     const { error, data } = R.cleanDriveInput(req.body);
     if (error) return res.status(400).json({ msg: error });
     if (data.plan === 'free') {
-      const used = await WalkInDrive.countDocuments({ organiser: req.user.id, plan: 'free', status: { $ne: 'rejected' }, createdAt: { $gte: cfg.istMonthStart() } });
-      if (used >= cfg.FREE_DRIVES_PER_MONTH) return res.status(403).json({ msg: 'Your free drive for this month is used. Choose Drive Plus or Drive Pro for another one.' });
+      const ids = await require('../utils/driveOwners').organiserIdsFor(req.user.id, User);
+      const used = await WalkInDrive.countDocuments({ organiser: { $in: ids }, plan: 'free', status: { $ne: 'rejected' }, createdAt: { $gte: cfg.istMonthStart() } });
+      if (used >= cfg.FREE_DRIVES_PER_MONTH) return res.status(403).json({ msg: 'The free drive for your company this month is used. Choose Drive Plus or Drive Pro for another one.' });
     }
     const plan = cfg.PLANS[data.plan];
     data.screeningQuestions = data.screeningQuestions.slice(0, Math.max(plan.screeningMax, data.plan === 'free' ? 0 : plan.screeningMax));

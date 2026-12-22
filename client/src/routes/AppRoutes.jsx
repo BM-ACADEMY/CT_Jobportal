@@ -417,8 +417,8 @@ const AppRoutes = () => {
         />
         <Route path="/company/jobs" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']} permissionKey="my_jobs"><MyJobs /></PrivateRoute>} />
         <Route path="/company/candidates" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']} permissionKey="candidate_search"><CandidateSearch /></PrivateRoute>} />
-        <Route path="/company/drives" element={<PrivateRoute roles={['recruiter', 'company']}><WalkInDrives /></PrivateRoute>} />
-        <Route path="/company/drives/:id" element={<PrivateRoute roles={['recruiter', 'company']}><WalkInManage /></PrivateRoute>} />
+        <Route path="/company/drives" element={<PrivateRoute roles={['recruiter', 'company']} permissionKey="walk_in_drives"><WalkInDrives /></PrivateRoute>} />
+        <Route path="/company/drives/:id" element={<PrivateRoute roles={['recruiter', 'company']} permissionKey="walk_in_drives"><WalkInManage /></PrivateRoute>} />
         <Route path="/company/requests" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']}><AssignedRequests /></PrivateRoute>} />
         <Route path="/company/ats-pipeline" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']} permissionKey="ats_pipeline"><FeatureGate featureKey="hasATSPipeline" subscriptionPath="/company/subscription"><AtsPipeline /></FeatureGate></PrivateRoute>} />
         <Route path="/company/analytics" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']} permissionKey="analytics"><FeatureGate featureKey="hasAnalyticsDashboard" subscriptionPath="/company/subscription"><Analytics /></FeatureGate></PrivateRoute>} />
@@ -431,7 +431,7 @@ const AppRoutes = () => {
         <Route path="/company/interview-scheduling" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']} permissionKey="interview_scheduling"><FeatureGate featureKey="hasInterviewScheduling" subscriptionPath="/company/subscription"><InterviewScheduling /></FeatureGate></PrivateRoute>} />
         <Route path="/company/ai-matching" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']} permissionKey="ai_candidate_matching"><FeatureGate featureKey="hasAICandidateMatching" subscriptionPath="/company/subscription"><AICandidateMatching /></FeatureGate></PrivateRoute>} />
         <Route path="/company/messages" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']} permissionKey="messages"><Messages /></PrivateRoute>} />
-        <Route path="/company/job-fairs" element={<PrivateRoute roles={['company', 'recruiter']}><SendJobFair /></PrivateRoute>} />
+        <Route path="/company/job-fairs" element={<PrivateRoute roles={['company', 'recruiter']} permissionKey="walk_in_drives"><SendJobFair /></PrivateRoute>} />
         <Route path="/company/drive-requests" element={<PrivateRoute roles={['company']}><DriveRequests /></PrivateRoute>} />
         <Route path="/company/payment-history" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']}><PaymentHistory /></PrivateRoute>} />
         <Route path="/company/unlocks" element={<PrivateRoute roles={['recruiter', 'company', 'college', 'org_employee']}><NoBuyingInApp><PayPerFeatures /></NoBuyingInApp></PrivateRoute>} />

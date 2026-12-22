@@ -11,7 +11,7 @@ const driveStub = {
   create: async (d) => { const o = wrapDrive({ _id: String(++seq).padStart(24, 'a'), status: 'pending_approval', paid: false, addons: [], invitedUsers: [], nextToken: 1, createdAt: new Date(), ...d }); drives.push(o); return o; },
   findOne: (f) => { const v = drives.find((d) => matches(d, f)) || null; const p = Promise.resolve(v); p.select = async () => v; return p; },
   findById: async (id) => drives.find((d) => d._id === id) || null,
-  countDocuments: async (f) => drives.filter((d) => d.organiser === f.organiser && d.plan === f.plan && d.status !== 'rejected' && d.createdAt >= f.createdAt.$gte).length,
+  countDocuments: async (f) => drives.filter((d) => (f.organiser && f.organiser.$in ? f.organiser.$in.includes(d.organiser) : d.organiser === f.organiser) && d.plan === f.plan && d.status !== 'rejected' && d.createdAt >= f.createdAt.$gte).length,
   findByIdAndUpdate: async (id) => { const d = drives.find((x) => x._id === id); const before = { ...d }; d.nextToken += 1; return before; },
   find: () => ({ sort: () => ({ limit: async () => drives }) }),
 };
@@ -24,7 +24,16 @@ const regStub = {
   find: (f) => sel(regs.filter((r) => matches(r, f))),
 };
 let seekerQuery = null; const seekers = [{ _id: 'u1', name: 'S1', email: 's1@x.in' }, { _id: 'u2', name: 'S2', email: 's2@x.in' }, { _id: 'u3', name: 'S3', email: 's3@x.in' }];
-const userStub = { find: (q) => { seekerQuery = q; return { select: () => ({ limit: async (n) => seekers.filter((x) => !q._id.$nin.includes(x._id)).slice(0, n) }) }; }, findById: () => ({ select: async () => ({ name: 'Acme', email: 'org@x.in' }) }) };
+// companyOf: organiser id -> company id; team mates are everyone with the same company (for the free-drive count per company).
+const companyOf = {};
+const withLean = (v) => { const p = Promise.resolve(v); p.lean = async () => v; return p; };
+const userStub = {
+  find: (q) => {
+    if (q && q.company) return { select: () => ({ lean: async () => Object.keys(companyOf).filter((id) => companyOf[id] === q.company).map((_id) => ({ _id })) }) };
+    seekerQuery = q; return { select: () => ({ limit: async (n) => seekers.filter((x) => !q._id.$nin.includes(x._id)).slice(0, n) }) };
+  },
+  findById: (id) => ({ select: () => withLean({ name: 'Acme', email: 'org@x.in', ...(companyOf[id] ? { company: companyOf[id] } : {}) }) }),
+};
 const realLoad = Module._load;
 Module._load = function (request, ...rest) {
   if (request === '../models/WalkInDrive') return driveStub;
@@ -199,4 +208,16 @@ test('desk walk-up: someone with no pass is registered and checked in at once, o
   assert.equal((await run(c.walkUp, { params: { id: d._id }, body: { name: 'X', phone: '9812345672' } })).code, 400);
   assert.equal((await run(c.walkUp, { params: { id: d._id }, body: { name: 'Bad Phone', phone: '123' } })).code, 400);
   assert.equal((await run(c.walkUp, { params: { id: d._id }, user: { id: 'someone-else' }, body: { name: 'Eve', phone: '9812345673' } })).code, 404);
+});
+
+// V2-23 T2: the free drive is counted per company, not per person. A solo recruiter keeps their own allowance.
+test('free drive per company: once one team member uses it, the next team member gets the paid choice', async () => {
+  const P = 'd'.repeat(24), Q = 'e'.repeat(24), SOLO = 'f'.repeat(24);
+  companyOf[P] = 'co-acme'; companyOf[Q] = 'co-acme';
+  assert.equal((await run(c.createDrive, { user: { id: P }, body: input() })).code, 201);
+  const second = await run(c.createDrive, { user: { id: Q }, body: input() });
+  assert.equal(second.code, 403);
+  assert.match(second.body.msg, /free drive for your company/);
+  assert.equal((await run(c.createDrive, { user: { id: Q }, body: input({ plan: 'plus' }) })).code, 201);
+  assert.equal((await run(c.createDrive, { user: { id: SOLO }, body: input() })).code, 201);   // no company: counts alone
 });

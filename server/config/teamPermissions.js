@@ -12,6 +12,7 @@ const TEAM_PERMISSIONS = [
   { key: 'bulk_applicant_management', label: 'Bulk Applicant Management' },
   { key: 'interview_scheduling', label: 'Video Interview / Scheduling' },
   { key: 'ai_candidate_matching', label: 'AI Candidate Matching' },
+  { key: 'walk_in_drives', label: 'Walk-in Drives and Job Fairs' },
 ];
 
 const TEAM_PERMISSION_KEYS = TEAM_PERMISSIONS.map(p => p.key);
