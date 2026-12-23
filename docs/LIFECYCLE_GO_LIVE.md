@@ -2,6 +2,32 @@
 
 Reviewed: `server/cron/lifecycleMails.js`, `server/models/EmailLog.js`, `server/utils/lifecycleEmails.js`, `server/routes/publicRoutes.js`.
 
+## Update 23 Dec 2026 (task 22, go-live)
+
+The notes below were written when mail went through Brevo. Live mail now goes through **Hostinger** (codes from verify@,
+everything else from updates@, see `docs/MAIL_SWITCH_AND_ROLLBACK.md` and `docs/MAIL_SPLIT_MAILBOXES.md`). That changes four things:
+
+1. **Only after task 6 passes** (SPF, DKIM and DMARC PASS in Gmail, Outlook and Yahoo, code mails in the inbox).
+2. **Sender:** Hostinger lets a mailbox send only as itself. Lifecycle mail goes from `updates@velaivaaipu.in`; if any of
+   `LIFECYCLE_FROM`, `LIFECYCLE_FROM_SEEKER`, `LIFECYCLE_FROM_COMPANY`, `LIFECYCLE_FROM_COLLEGE` is set, it must use updates@.
+   updates@ can send about 100 mails a day in total (shared with receipts and notifications), so 20 lifecycle mails a day fits.
+3. **Test mails (step 3 below):** `cd server && node scripts/sendLifecycleSamples.js --to <test inbox>` prints the three test
+   mails (job seeker, company, college: the real day-2 welcome mails, marked [TEST]); add `--send` to send them to that one
+   address. It does not touch the database or any user. Check inbox (not spam), From updates@, button link, unsubscribe link.
+4. **Bounces and spam are not counted by the app or by Hostinger.** The bounce webhook only works with Brevo.
+   For the day 1 and day 3 reports:
+   - **Sent:** Admin > Email report (`GET /api/admin/email-report/by-type`).
+   - **Hard bounces:** in Hostinger webmail for updates@, count "Mail delivery failed" / "Undelivered" returns since go-live
+     whose error says the address does not exist (`5.1.x`, "user unknown"). Mailbox full and `4.x` errors are not hard bounces.
+     For each bounced user set `emailPrefs.marketingOptOut: true` and `emailPrefs.bounced: true` (as the Brevo webhook did);
+     lifecycle mail skips `marketingOptOut`, so `bounced` alone would not stop it.
+   - **Spam complaints:** Hostinger gives no complaint reports. Count replies saying spam or stop, and unsubscribes since go-live.
+     Google Postmaster Tools shows Gmail's spam rate only at higher volume, so at 20 a day expect no data there.
+   - Report: `Day 1: sent N, hard bounces B (B/N %), spam complaints S, unsubscribes U`, and the same, cumulative, on day 3.
+   - **What the pause rule means at 20 a day:** any spam complaint is over 0.1% (1 of up to 60 is 1.7%), so one complaint pauses.
+     Hard bounces over 2%: one bounce before 50 mails pauses (1 of 49 is over 2%).
+   - **Pause:** `LIFECYCLE_EMAILS_ENABLED=false` in the server `.env`, restart the API, tell the group with the numbers.
+
 ## Safeguards already in the code
 - **Off by default.** Nothing runs unless `LIFECYCLE_EMAILS_ENABLED=true` AND `FRONTEND_URL` AND `API_PUBLIC_URL` are set.
 - **Daily cap.** The job runs once a day at 10:00 India time. It stops after `LIFECYCLE_MAX_PER_RUN` mails, so 20 means at most 20 a day.
