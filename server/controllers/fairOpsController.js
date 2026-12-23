@@ -56,6 +56,7 @@ const requestStall = async (req, res) => {
     if (error) return res.status(400).json({ msg: error });
     const u = await m.User.findById(req.user.id).select('company employerCompany').lean();
     const stall = await m.FairStall.create({ ...data, fair: fair._id, user: req.user.id, company: u?.company || u?.employerCompany || null });
+    require('../utils/afraOsHooks').forUser(req.user.id, { source: 'stall-booking', note: 'Asked for a stall at a job fair' });
     res.status(201).json({ status: stall.status });
   } catch (err) { if (err.code === 11000) return res.status(409).json({ msg: 'You have already asked for a stall at this fair.' }); fail(res, err); }
 };

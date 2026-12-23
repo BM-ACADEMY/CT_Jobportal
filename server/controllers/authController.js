@@ -195,6 +195,7 @@ const registerUser = async (req, res) => {
     if (inviter && role === 'jobseeker' && await User.exists({ _id: inviter })) user.referredBy = inviter;
 
     await user.save();
+    require('../utils/afraOsHooks').forUser({ _id: user._id, email: user.email, name: user.name, role: { name: role }, profile: user.profile }, { source: ['company', 'recruiter', 'college'].includes(role) ? `signup-${role}` : 'website', note: `Signed up as ${role}` });
 
     notifyRoles({
       io: req.io,

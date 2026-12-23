@@ -20,6 +20,7 @@ const createHelpRequest = async (req, res, deps = {}) => {
       user: user._id, type: 'help_request', bookingName: user.name || '', bookingEmail: user.email || '', bookingPhone: user.phone || '',
       notes: clean.message, pageUrl: clean.pageUrl
     });
+    require('../utils/afraOsHooks').forUser(user, { source: 'help-request', note: 'Asked for help' });
     await (deps.alert || alertRequestOwner)(request, {
       io: req.io, title: 'Help request', message: `${user.name || 'A user'} asked for help${clean.pageUrl ? ` on ${clean.pageUrl}` : ''}: ${clean.message.slice(0, 120)}`, deps: deps.alertDeps
     });

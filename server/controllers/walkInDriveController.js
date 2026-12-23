@@ -87,6 +87,7 @@ const registerForDrive = async (req, res) => {
       }
     }
     if (!reg) return res.status(500).json({ msg: 'Server error' });
+    if (d.organiser) require('../utils/afraOsHooks').forUser(d.organiser, { source: 'drive-registration', note: `Walk-in drive "${String(d.title || '').slice(0, 60)}" has registrations` });
     mail(email, `You are registered: ${d.title}`, 'You are registered', `<p>Hi ${esc(name)}, you are registered for <b>${esc(d.title)}</b>.</p><p>Slot: ${esc(slot)}<br>Venue: ${esc(d.venue.address)}</p><p>Your check-in code: <b style="font-size:20px">${reg.code}</b><br>Show it at the desk: <a href="${siteUrl()}/drives/registration/${reg.code}">open your pass</a></p>`);
     res.status(201).json({ code: reg.code, msg: 'Registered' });
   } catch (err) { return fail(res, err, 'register'); }

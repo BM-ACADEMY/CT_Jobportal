@@ -21,6 +21,8 @@ const sendWhatsAppTemplate = async ({ to, template, params = [], languageCode = 
   const token = process.env.META_PAGE_ACCESS_TOKEN;
   const toNumber = normalizePhone(to);
   if (!toNumber) return { skipped: true, reason: 'no_phone' };
+  const gate = await require('./whatsappGate').canMessage(toNumber, { template });
+  if (!gate.allowed) return { skipped: true, reason: gate.why }; // VV-3: only people who messaged us first or opted in
   if (!phoneNumberId || !token) {
     console.log(`[WhatsApp] Not configured, skipping template "${template}" to ${toNumber}`);
     return { skipped: true, reason: 'not_configured' };

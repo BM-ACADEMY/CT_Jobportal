@@ -173,6 +173,7 @@ const fulfillPlanPayment = async ({ user, plan, quantity = 1, couponCode = '', p
   if (isFree) {
     await Payment.create(paymentFields).catch(err => console.error('Error saving payment record:', err.message));
   } else {
+    require('./afraOsHooks').converted(user._id, 'Paid for a plan');
     sendReceiptEmail({
       user,
       itemName: plan.name,

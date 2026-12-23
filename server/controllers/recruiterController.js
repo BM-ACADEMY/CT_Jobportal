@@ -564,6 +564,7 @@ const requestJoinCompany = async (req, res) => {
 
     user.joinRequestsUsed = used + 1;
     await user.save();
+    require('../utils/afraOsHooks').forUser(user._id, { source: 'company-join', note: `Asked to join ${company.name}` });
 
     const { notifyUsers } = require('../utils/inAppNotifications');
     const companyUsers = await User.find({ company: company._id }).select('_id');

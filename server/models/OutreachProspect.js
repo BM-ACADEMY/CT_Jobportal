@@ -9,6 +9,9 @@ const schema = new mongoose.Schema({
   step: { type: Number, default: -1 }, // -1 = not mailed yet, 0 = day 0 sent, 1 = day 3 sent
   firstAt: { type: Date },
   lastAt: { type: Date },
+  // VV-5: only contacts that came through AllianceOS (approvedBy 'allianceos', with its batch id) can ever be mailed.
+  approvedBy: { type: String, default: '' },
+  batchId: { type: String, default: '', maxlength: 60 },
   stopped: { type: String, default: '' }, // '' | signed_up | unsubscribed | replied | done
 }, { timestamps: true, versionKey: false });
 schema.index({ stopped: 1, step: 1 });

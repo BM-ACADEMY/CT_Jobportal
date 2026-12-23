@@ -35,6 +35,7 @@ const recordPack = async (req, res) => {
       await CollegePackPayment.deleteOne({ _id: payment._id }).catch(() => {});
       throw saveErr;
     }
+    require('../utils/afraOsHooks').forCollege(college._id, { source: 'website', status: 'converted', note: 'Student pack recorded' });
     res.json({ msg: `Added ${plan.students} students.`, paid: plan.total, studentLimit: effectiveStudentLimit(college), extraStudents: college.extraStudents, extraUntil: college.extraUntil });
   } catch (e) { console.error('College pack:', e.message); res.status(500).json({ msg: 'Could not save' }); }
 };

@@ -46,3 +46,14 @@ test('Afra OS intake: needs the key, off when unset, same source-link rule', asy
   const r = await o.importMany([{ email: 'hr@a.in', sourceUrl: 'https://a.in/jobs' }, { email: 'x@b.in' }], 'afra-os', M);
   assert.equal(r.added, 1); assert.equal(r.skipped[0].why, 'no_source_link'); assert.equal(made[0].addedBy, 'afra-os');
 });
+test('VV-5: only AllianceOS-approved contacts can be mailed; the cron asks for them and nothing else', async () => {
+  assert.equal(o.approvalOf({ via: 'allianceos', batchId: 'batch-2026-12-24' }), 'batch-2026-12-24');
+  assert.equal(o.approvalOf({ batchId: 'b-1234' }), null); assert.equal(o.approvalOf({ via: 'admin', batchId: 'b-1234' }), null);
+  assert.equal(o.approvalOf({ via: 'allianceos', batchId: 'x' }), null); assert.equal(o.approvalOf(null), null);
+  const made = []; const M = { create: async (r) => { made.push(r); } };
+  await o.importMany([{ email: 'a@a.in', sourceUrl: 'https://a.in/j' }], 'admin', M);
+  await o.importMany([{ email: 'b@b.in', sourceUrl: 'https://b.in/j' }], 'afra-os', M, 'batch-1234');
+  assert.equal(made[0].approvedBy, undefined, 'a hand-added contact is not approved'); assert.equal(made[1].approvedBy, 'allianceos'); assert.equal(made[1].batchId, 'batch-1234');
+  const src = require('fs').readFileSync(require.resolve('../cron/outreach.js'), 'utf8');
+  assert.match(src, /find\(\{ stopped: '', approvedBy: 'allianceos' \}\)/);
+});

@@ -42,7 +42,7 @@ const toggleGoing = async (req, res) => {
     const f = await JobFair.findOne({ slug: String(req.params.slug), status: 'published' }).select('_id');
     if (!f) return res.status(404).json({ msg: 'Fair not found' });
     const had = await FairInterest.findOneAndDelete({ fair: f._id, user: req.user.id });
-    if (!had) await FairInterest.create({ fair: f._id, user: req.user.id });
+    if (!had) { await FairInterest.create({ fair: f._id, user: req.user.id }); require('../utils/afraOsHooks').forUser(req.user.id, { source: 'website', note: 'Interested in a job fair' }); }
     res.json({ going: !had, count: await FairInterest.countDocuments({ fair: f._id }) });
   } catch (err) { if (err.code === 11000) return res.json({ going: true }); fail(res, err); }
 };

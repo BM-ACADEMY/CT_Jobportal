@@ -51,7 +51,7 @@ router.post('/outreach/intake', rateLimit({ windowMs: 60000, max: 20 }), async (
   const o = require('../utils/outreach');
   const given = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!o.keyOk(given)) return res.status(401).json({ msg: 'Unauthorized' });
-  try { res.json(await o.importMany(req.body && req.body.prospects, 'afra-os')); } catch (e) { console.error('Outreach intake:', e.message); res.status(500).json({ msg: 'Server Error' }); }
+  try { res.json(await o.importMany(req.body && req.body.prospects, 'afra-os', undefined, o.approvalOf(req.body))); } catch (e) { console.error('Outreach intake:', e.message); res.status(500).json({ msg: 'Server Error' }); }
 });
 router.get('/outreach/unsubscribe', outreachUnsub);
 router.post('/outreach/unsubscribe', express.urlencoded({ extended: false }), outreachUnsub);

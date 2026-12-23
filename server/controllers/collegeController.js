@@ -1929,6 +1929,7 @@ const publicRegister = async (req, res) => {
     if (currentStudentCount >= studentLimit) {
       const cw = require('../utils/collegeWaiting');
       await cw.recordWaiting(require('../models/CollegeWaiting'), { college: drive.college._id, user: user._id, drive: drive._id });
+      require('../utils/afraOsHooks').forCollege(drive.college._id, { source: 'college-waiting', note: 'Students are waiting: the college is full' });
       return res.status(403).json({ code: 'COLLEGE_FULL', msg: cw.FULL_MESSAGE(drive.college.name) });
     }
 

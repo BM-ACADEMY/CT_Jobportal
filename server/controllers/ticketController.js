@@ -33,6 +33,7 @@ const createTicket = async (req, res) => {
       diagnosticsConsent: diagnosticsConsent === true || diagnosticsConsent === 'true'
     });
 
+    require('../utils/afraOsHooks').forUser(req.user.id, { source: 'support-ticket', note: `${category || 'support'} ticket` });
     notifyRoles({
       io: req.io,
       roles: ['admin', 'subadmin'],

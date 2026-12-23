@@ -48,14 +48,16 @@ const buildMail = (step, p = {}, env = process.env) => {
   return { subject, html, unsub };
 };
 // Shared by the admin import and the Afra OS intake: clean, save, report. `by` says who added them.
-const importMany = async (list, by, Model = require('../models/OutreachProspect')) => {
+const importMany = async (list, by, Model = require('../models/OutreachProspect'), approval = null) => {
   let added = 0; const skipped = [];
   for (const r of (Array.isArray(list) ? list : []).slice(0, 200)) {
     const c = cleanProspect(r); if (!c.ok) { skipped.push({ email: String((r && r.email) || ''), why: c.why }); continue; }
-    try { await Model.create({ ...c.row, addedBy: String(by || '').slice(0, 80) }); added += 1; }
+    try { await Model.create({ ...c.row, addedBy: String(by || '').slice(0, 80), ...(approval ? { approvedBy: 'allianceos', batchId: approval } : {}) }); added += 1; }
     catch (e) { if (e.code === 11000) skipped.push({ email: c.row.email, why: 'already_added' }); else throw e; }
   }
   return { added, skipped };
 };
+// VV-5: the intake marks contacts as AllianceOS-approved only when the body says via=allianceos and carries a batch id. Anything else is stored but never sent.
+const approvalOf = (body) => (body && body.via === 'allianceos' && /^[\w.-]{3,60}$/.test(String(body.batchId || '')) ? String(body.batchId) : null);
 const keyOk = (given, env = process.env) => { const k = env.OUTREACH_INTAKE_KEY || ''; if (k.length < 24 || !given) return false; const a = Buffer.from(k); const b = Buffer.from(String(given)); return a.length === b.length && crypto.timingSafeEqual(a, b); };
-module.exports = { importMany, keyOk, STEP_DAYS, sign, verify, unsubUrl, cleanProspect, stepDue, buildMail };
+module.exports = { approvalOf, importMany, keyOk, STEP_DAYS, sign, verify, unsubUrl, cleanProspect, stepDue, buildMail };

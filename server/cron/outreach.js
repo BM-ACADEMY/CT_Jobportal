@@ -1,4 +1,6 @@
 // Outreach agent (OFF unless OUTREACH_AGENT_ENABLED=true; runs through agentGuard). 12:30 India time.
+// VV-5: it cannot send by itself. It mails only contacts that came through AllianceOS first (approvedBy 'allianceos' with a batch id).
+// Contacts added by hand in admin, or sent to the intake without via=allianceos, are stored but never mailed.
 // Mails business hiring contacts that the admin imported from public listings: day 0 and day 3 only, never users, never copied posts.
 // Stops at once for anyone who unsubscribed, replied (admin marks it) or already has a Velaivaaipu account. One-day cap: OUTREACH_MAX_PER_DAY (default 20).
 const outreach = require('../utils/outreach');
@@ -12,7 +14,7 @@ const runOutreach = async ({ env = process.env, now = new Date() } = {}) => {
   const sendEmail = require('../utils/sendEmail'); const { logLead } = require('../utils/afraOsLead');
   const max = Number(env.OUTREACH_MAX_PER_DAY || 20);
   let sent = 0; let stopped = 0;
-  const rows = await OutreachProspect.find({ stopped: '' }).sort({ createdAt: 1 }).limit(500);
+  const rows = await OutreachProspect.find({ stopped: '', approvedBy: 'allianceos' }) // VV-5: nothing that did not come through AllianceOS.sort({ createdAt: 1 }).limit(500);
   for (const p of rows) {
     if (sent >= max) break;
     if (await User.exists({ email: p.email })) { p.stopped = 'signed_up'; await p.save(); stopped += 1; events.record('outreach', 'signed_up', p.email.split('@')[1]); logLead({ source: 'outreach', status: 'converted', name: p.company, email: p.email, note: 'Signed up after outreach' }); continue; }

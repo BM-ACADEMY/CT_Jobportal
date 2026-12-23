@@ -3,7 +3,7 @@
 const LABELS = {
   job_approved: 'Job posts checked and cleared', job_flagged: 'Job posts flagged for a person', job_held: 'Job posts held automatically',
   reply_drafted: 'College replies drafted', reply_sent: 'College replies sent', demo_booked: 'Demos booked', lead_logged: 'Leads logged in Afra OS',
-  post_drafted: 'Daily posts drafted', mail_sent: 'Mails sent', converted: 'Free users who became paid', trial_started: 'College trials started', signed_up: 'Outreach contacts who signed up',
+  post_drafted: 'Daily posts drafted', mail_sent: 'Mails sent', converted: 'Free users who became paid', candidate_counted: 'Candidate events counted (no lead record)', trial_started: 'College trials started', signed_up: 'Outreach contacts who signed up',
 };
 const sinceOf = (days, now = new Date()) => new Date(now.getTime() - Math.min(Math.max(Number(days) || 30, 1), 365) * 86400000);
 
@@ -12,7 +12,7 @@ const results = async ({ days = 30, now = new Date() } = {}) => {
   const SalesNudge = require('../models/SalesNudge'); const Payment = require('../models/Payment');
   const since = sinceOf(days, now);
   const [runs, events, nudged, paid] = await Promise.all([
-    AgentRun.aggregate([{ $match: { startedAt: { $gte: since }, agent: { $ne: 'budget_alert' } } }, { $group: { _id: '$agent', runs: { $sum: 1 }, failed: { $sum: { $cond: [{ $eq: ['$status', 'error'] }, 1, 0] } }, cost: { $sum: '$costInr' } } }]),
+    AgentRun.aggregate([{ $match: { startedAt: { $gte: since }, agent: { $nin: ['budget_alert', 'failure_alert'] } } }, { $group: { _id: '$agent', runs: { $sum: 1 }, failed: { $sum: { $cond: [{ $eq: ['$status', 'error'] }, 1, 0] } }, cost: { $sum: '$costInr' } } }]),
     AgentEvent.aggregate([{ $match: { at: { $gte: since } } }, { $group: { _id: { agent: '$agent', type: '$type' }, n: { $sum: 1 } } }]),
     SalesNudge.countDocuments({ firstAt: { $gte: since } }),
     Payment.aggregate([

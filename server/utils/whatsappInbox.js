@@ -49,6 +49,7 @@ const recordInbound = async (messages, deps = {}) => {
       const recentAck = await Msg.findOne({ phone: m.phone, direction: 'in', autoAcked: true, receivedAt: { $gte: new Date(now.getTime() - WINDOW_MS) } }).select('_id').lean();
       const doc = await Msg.create({ direction: 'in', ...m, matched: matched || undefined, status: 'new', autoAcked: false });
       saved.push(doc);
+      require('./afraOsHooks').forContact({ source: 'whatsapp-inbox', status: 'new', name: matched?.name || m.name, phone: m.fullPhone || m.phone, note: 'Messaged our WhatsApp number' });
 
       if (!recentAck) {
         const r = await sendText({ to: m.fullPhone || m.phone, text: ACK_TEXT });

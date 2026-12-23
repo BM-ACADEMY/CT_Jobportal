@@ -78,3 +78,27 @@ test('no warning below 80%', async () => {
   await g.guard('govt', async () => { g.beforeAiCall(); g.recordAiUse(1000); }, { env: on, store: st });
   assert.equal(mails.length, 0);
 });
+
+test('VV-4: a failed run alerts admins in the app and by mail, once per agent per day', async () => {
+  const sent = []; const st = makeStore();
+  let alertedToday = false;
+  st.failureAlertToday = async () => alertedToday; st.notifyInApp = async (t) => { sent.push(['app', t]); }; st.notify = async (s) => { sent.push(['mail', s]); };
+  const orig = st.saveRun; st.saveRun = async (d) => { if (d.agent === 'failure_alert') alertedToday = true; return orig(d); };
+  const r1 = await g.guard('govt', async () => { throw new Error('boom'); }, { env: on, store: st });
+  assert.equal(r1.error, 'boom'); assert.deepEqual(sent.map((x) => x[0]), ['app', 'mail']);
+  await g.guard('govt', async () => { throw new Error('boom again'); }, { env: on, store: st });
+  assert.equal(sent.length, 2, 'second failure the same day sends nothing new');
+  assert.equal(st.runs.filter((x) => x.agent === 'failure_alert').length, 1);
+});
+test('VV-4: hitting the AI limit alerts; an alert problem never breaks the run result', async () => {
+  const sent = []; const st = makeStore({ spent: 1000 });
+  st.failureAlertToday = async () => false; st.notifyInApp = async () => { throw new Error('app down'); }; st.notify = async (s) => { sent.push(s); };
+  const r = await g.guard('govt', async () => {}, { env: on, store: st });
+  assert.deepEqual(r, { skipped: 'budget' }); assert.equal(sent.length, 1);
+});
+test('VV-4: alert mail only from a velaivaaipu.in address', () => {
+  assert.match(g.alertFrom({}), /hello@velaivaaipu\.in/);
+  assert.match(g.alertFrom({ ALERT_FROM: '"X" <ops@velaivaaipu.in>' }), /ops@velaivaaipu\.in/);
+  assert.match(g.alertFrom({ ALERT_FROM: '"X" <ops@gmail.com>' }), /hello@velaivaaipu\.in/);
+  assert.match(g.alertFrom({ ALERT_FROM: 'x@velaivaaipu.in.evil.com' }), /hello@velaivaaipu\.in/);
+});

@@ -31,6 +31,8 @@ const triggerN8nWebhook = async (webhookPath, payload) => {
 
 const sendWhatsAppMessage = async ({ to, template, variables = {}, message }) => {
   if (!to) return { skipped: true };
+  const gate = await require('./whatsappGate').canMessage(to, { template }); // VV-3: same rule as the direct sender
+  if (!gate.allowed) return { skipped: true, reason: gate.why };
   return triggerN8nWebhook('whatsapp-send', { to, template, variables, message });
 };
 

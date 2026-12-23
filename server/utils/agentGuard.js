@@ -12,7 +12,7 @@ const AGENTS = [
   { key: 'autopilot', label: 'Autopilot', flagEnv: 'AUTOPILOT_AGENT_ENABLED', schedule: 'Daily 07:00 and 21:00', description: 'Checks new job posts, drafts college replies, sends Kamar a daily report.' },
   { key: 'daily_post', label: 'Daily job post', flagEnv: 'DAILY_POST_AGENT_ENABLED', schedule: 'Daily 07:30', description: 'Drafts one Instagram caption and one WhatsApp Channel update from new jobs, and the government jobs digest.' },
   { key: 'sales', label: 'Sales agent', flagEnv: 'SALES_AGENT_ENABLED', schedule: 'Daily 11:30', description: 'Mails free users who hit a limit and shows them the plan that fixes it. Counts what they pay afterwards.' },
-  { key: 'outreach', label: 'Outreach agent', flagEnv: 'OUTREACH_AGENT_ENABLED', schedule: 'Daily 12:30', description: 'Mails business hiring contacts that admin added from public listings: two mails, free job post and free demo, then stops.' },
+  { key: 'outreach', label: 'Outreach agent', flagEnv: 'OUTREACH_AGENT_ENABLED', schedule: 'Daily 12:30', description: 'Stays OFF until Boss approves. Mails only contacts that came through AllianceOS first: two mails, free job post and free demo, then stops.' },
   { key: 'subscriber', label: 'Subscriber success', flagEnv: 'SUBSCRIBER_AGENT_ENABLED', schedule: 'Daily 11:00', description: 'Nudges paying customers who are not using what they bought.' },
 ];
 const keys = () => AGENTS.map((a) => a.key);
@@ -26,6 +26,11 @@ const costPer1k = (env = process.env) => {
 };
 const tokensToInr = (tokens, env = process.env) => Math.round((tokens / 1000) * costPer1k(env) * 10000) / 10000;
 const monthStart = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) - 5.5 * 3600 * 1000); // IST month
+
+const dayStart = (now = new Date()) => new Date(Math.floor((now.getTime() + 5.5 * 3600 * 1000) / 86400000) * 86400000 - 5.5 * 3600 * 1000); // start of the IST day
+// Alert mail comes only from a velaivaaipu.in address: ALERT_FROM is used only if it is one, otherwise the default.
+const DEFAULT_ALERT_FROM = '"Velaivaaipu" <hello@velaivaaipu.in>';
+const alertFrom = (env = process.env) => (/@velaivaaipu\.in>?\s*$/i.test(String(env.ALERT_FROM || '').trim()) ? String(env.ALERT_FROM).trim() : DEFAULT_ALERT_FROM);
 
 const realStore = () => {
   const Settings = require('../models/Settings');
@@ -44,8 +49,10 @@ const realStore = () => {
     notify: async (subject, text) => {
       const to = process.env.ADMIN_EMAIL;
       if (!to) return;
-      await require('./sendEmail')({ email: to, subject, html: `<p>${text}</p>` });
+      await require('./sendEmail')({ email: to, subject, html: `<p>${text}</p>`, from: alertFrom() });
     },
+    failureAlertToday: async (key, now) => !!(await AgentRun.exists({ agent: 'failure_alert', summary: new RegExp(`^${key}:`), startedAt: { $gte: dayStart(now) } })),
+    notifyInApp: (title, message) => require('./inAppNotifications').notifyRoles({ roles: ['admin'], title, message, type: 'admin_digest', link: '/admin/agents' }),
   };
 };
 
@@ -83,6 +90,22 @@ const maybeAlert = async (st, { spent, cost, budget, now }) => {
   } catch (e) { console.error('[Agents] budget alert failed:', e.message); return false; }
 };
 
+// A run failed or the agent could not run because its AI limit is used up: tell admins in the app and mail the owner. One alert per agent per day.
+// Never throws: an alert problem must not stop or hide the run it reports.
+const failureAlert = async (st, { key, kind, detail = '', now = new Date() }) => {
+  try {
+    if (st.failureAlertToday && await st.failureAlertToday(key, now)) return false;
+    const def = AGENTS.find((a) => a.key === key);
+    const label = def ? def.label : key;
+    const why = kind === 'budget' ? 'could not run because the monthly AI limit is used up' : 'failed on its last run';
+    const text = `${label} ${why}.${detail ? ` ${String(detail).slice(0, 200)}` : ''} Open Admin > AI agents to see the run log.`;
+    await st.saveRun({ agent: 'failure_alert', status: 'alert', startedAt: now, summary: `${key}: ${kind}` });
+    if (st.notifyInApp) await st.notifyInApp(`${label}: needs a look`, text).catch(() => {});
+    if (st.notify) await st.notify(`Velaivaaipu agent needs a look: ${label}`, text).catch(() => {});
+    return true;
+  } catch (e) { console.error('[Agents] failure alert failed:', e.message); return false; }
+};
+
 const summarize = (r) => {
   if (r == null) return '';
   try { return (typeof r === 'string' ? r : JSON.stringify(r)).slice(0, 300); } catch { return ''; }
@@ -100,7 +123,7 @@ const guard = async (key, fn, { env = process.env, store, now = new Date() } = {
   const record = (extra) => st.saveRun({ agent: key, startedAt: new Date(started), durationMs: Date.now() - started, ...extra }).catch((e) => console.error(`[Agent ${key}] could not save run:`, e.message));
   if (control.paused.includes(key)) { await record({ status: 'paused', summary: 'Paused by admin' }); return { skipped: 'paused' }; }
   const budget = budgetOf(control, env);
-  if (spent >= budget) { await record({ status: 'budget', summary: `Monthly AI limit ₹${budget} reached` }); return { skipped: 'budget' }; }
+  if (spent >= budget) { await record({ status: 'budget', summary: `Monthly AI limit ₹${budget} reached` }); await failureAlert(st, { key, kind: 'budget', now }); return { skipped: 'budget' }; }
 
   const ctx = { calls: 0, tokens: 0, remainingInr: budget - spent, env };
   try {
@@ -112,8 +135,9 @@ const guard = async (key, fn, { env = process.env, store, now = new Date() } = {
   } catch (e) {
     console.error(`[Agent ${key}] failed:`, e.message);
     await record({ status: 'error', aiCalls: ctx.calls, tokens: ctx.tokens, costInr: tokensToInr(ctx.tokens, env), error: String(e.message).slice(0, 300) });
+    await failureAlert(st, { key, kind: e.code === 'AGENT_BUDGET' ? 'budget' : 'error', detail: e.message, now });
     return { error: e.message };
   }
 };
 
-module.exports = { maybeAlert, ALERT_AT, AGENTS, keys, guard, beforeAiCall, recordAiUse, tokensToInr, budgetOf, monthStart, DEFAULT_BUDGET_INR, realStore };
+module.exports = { failureAlert, alertFrom, dayStart, maybeAlert, ALERT_AT, AGENTS, keys, guard, beforeAiCall, recordAiUse, tokensToInr, budgetOf, monthStart, DEFAULT_BUDGET_INR, realStore };
