@@ -29,7 +29,7 @@ const ManageJobs = () => {
     const body = { days: Number(days) };
     if (kind === 'sponsor') {
       body.note = window.prompt('How was it paid? (for example the UPI reference)') || '';
-      body.amount = window.prompt('Amount received in rupees, GST included (required: 7 days Rs 199, 15 days Rs 399, 30 days Rs 699 at least)') || '';
+      body.amount = window.prompt('Amount received in rupees, GST included (at least: 7 days Rs 199 + GST, 15 days Rs 399 + GST, 30 days Rs 699 + GST)') || '';
     }
     try {
       await axios.post(`${import.meta.env.VITE_API_BASE_URL}/admin/jobs/${jobId}/${kind}`, body);

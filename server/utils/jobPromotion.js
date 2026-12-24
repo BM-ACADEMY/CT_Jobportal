@@ -21,8 +21,9 @@ const withPromotion = (jobs, now = new Date()) => {
 const wholeDays = (v, max) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= max ? n : 0; };
 
 // job.company must be the company document (with is_verified). activeOthers = sponsored jobs running now, not counting this one.
-// requirePayment (admin hand sponsoring): only 7, 15 or 30 days, and the amount received must be at least that pack's price.
-const checkSponsor = ({ job, days, note, amount, activeOthers, requirePayment = false, now = new Date() }) => {
+// requirePayment (admin hand sponsoring): only 7, 15 or 30 days, and the amount received must be at least that pack's price
+// plus GST (gstPercentage from Settings), the same total a company pays for the add-on online.
+const checkSponsor = ({ job, days, note, amount, activeOthers, requirePayment = false, gstPercentage = 0, now = new Date() }) => {
   if (!job || job.status !== 'active') return { error: 'Only a live job can be sponsored' };
   if (!job.company?.is_verified) return { error: 'Only verified companies can sponsor a job' };
   const d = wholeDays(days, MAX_SPONSOR_DAYS); if (!d) return { error: `Choose 1 to ${MAX_SPONSOR_DAYS} days` };
@@ -36,9 +37,13 @@ const checkSponsor = ({ job, days, note, amount, activeOthers, requirePayment = 
     paid = Math.round(a * 100) / 100;
   }
   if (requirePayment) {
-    const price = require('./sponsorAddon').SPONSOR_PRICES[d];
+    const { SPONSOR_PRICES, priceWithGst } = require('./sponsorAddon');
+    const price = SPONSOR_PRICES[d];
     if (!price) return { error: 'Sponsoring is sold as 7, 15 or 30 days only' };
-    if (paid === null || paid < price) return { error: `Enter the amount received. ${d} days costs at least Rs ${price}` };
+    const least = priceWithGst(price, gstPercentage);
+    if (paid === null || paid < least) {
+      return { error: `Enter the amount received. ${d} days costs Rs ${price} + GST = at least Rs ${least.toFixed(2).replace(/\.00$/, '')}` };
+    }
   }
   return { until: new Date(now.getTime() + d * DAY), note: n, days: d, amount: paid };
 };

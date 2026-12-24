@@ -12,7 +12,9 @@ const sponsorJob = async (req, res) => {
   try {
     const job = await load(req.params.id); if (!job) return res.status(404).json({ msg: 'Job not found' });
     const activeOthers = await Job.countDocuments({ _id: { $ne: job._id }, status: 'active', sponsoredUntil: { $gt: new Date() } });
-    const r = checkSponsor({ job, days: req.body?.days, note: req.body?.note, amount: req.body?.amount, activeOthers, requirePayment: true });
+    // GST is added on top of the pack price (as at online checkout), so the amount received must include it.
+    const gstPercentage = await require('../utils/pricing').fetchGstPercentage();
+    const r = checkSponsor({ job, days: req.body?.days, note: req.body?.note, amount: req.body?.amount, activeOthers, requirePayment: true, gstPercentage });
     if (r.error) return res.status(400).json({ msg: r.error });
     job.sponsoredUntil = r.until; job.sponsoredNote = r.note; await job.save();
     // Keep the money so Total Revenue, Spend and income and the advisor can count it.

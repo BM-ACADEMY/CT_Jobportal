@@ -44,7 +44,7 @@ test('the route is for company roles only, uses a pack atomically, refunds on a 
   assert.match(c, /\$elemMatch: \{ _id: pack\._id, usageLeft: \{ \$gt: 0 \} \}/);
   assert.match(c, /'purchasedFeatures\.\$\.usageLeft': 1/);
   assert.ok(c.indexOf('checkSponsor(') < c.indexOf("'purchasedFeatures.$.usageLeft': -1"), 'slots are checked before anything is used up');
-  assert.ok(!/razorpay|\bgst\b|₹|\d{3,}/i.test(read('../utils/sponsorAddon.js').replace(/\/\/.*$/gm, '').replace(/const SPONSOR_PRICES = [^\n]*/, '')), 'no money or Razorpay in the add-on rules (only the one SPONSOR_PRICES line, V2-11)');
+  assert.ok(!/razorpay|\bgst\b|₹|\d{3,}/i.test(read('../utils/sponsorAddon.js').replace(/\/\/.*$/gm, '').replace(/const SPONSOR_PRICES = [^\n]*/, '').replace(/const priceWithGst = [\s\S]*?\n};\n/, '')), 'no money or Razorpay in the add-on rules (only the one SPONSOR_PRICES line, V2-11)');
 });
 
 // ---- V2-11 owner rules, locked in tests ----
@@ -52,7 +52,7 @@ const { SPONSOR_PRICES } = require('../utils/sponsorAddon');
 const { slotInfo } = require('../utils/jobPromotion');
 const okJob = { status: 'active', company: { is_verified: true } };
 
-test('owner rule: packs are 7, 15 and 30 days at Rs 199, 399 and 699', () => {
+test('owner rule: packs are 7, 15 and 30 days at Rs 199, 399 and 699 before GST', () => {
   assert.deepStrictEqual(SPONSOR_PRICES, { 7: 199, 15: 399, 30: 699 });
   assert.deepStrictEqual(Object.values(SPONSOR_PACKS).sort((a, b) => a - b), [7, 15, 30]);
 });
@@ -87,4 +87,20 @@ test('owner rule: Priority plan pins at most 3', () => {
   assert.strictEqual(require('../utils/sponsorAddon').MAX_PRIORITY_TOP, 3);
   assert.deepStrictEqual(pinPriority(jobs, (j) => j.p).map((j) => j.id), [1, 2, 3, 4, 5]);
   assert.strictEqual(pinPriority(jobs, (j) => j.id <= 4).slice(0, 3).every((j) => j.id <= 3), true);
+});
+
+// Kamarudeen, 24 Dec 2026: GST is added on top of the pack price, as at online checkout.
+test('owner rule: GST on top; hand sponsoring needs the same total a company pays online', () => {
+  const { priceWithGst } = require('../utils/sponsorAddon');
+  assert.strictEqual(priceWithGst(199, 18), 234.82);
+  assert.strictEqual(priceWithGst(399, 18), 470.82);
+  assert.strictEqual(priceWithGst(699, 18), 824.82);
+  assert.strictEqual(priceWithGst(199, 0), 199);
+  const t = (days, amount) => checkSponsor({ job: okJob, days, note: 'UPI 1', amount, activeOthers: 0, requirePayment: true, gstPercentage: 18 });
+  assert.match(t(7, 199).error, /Rs 199 \+ GST = at least Rs 234\.82/);   // the price alone is not enough
+  assert.ok(t(7, 234.82).until && t(15, 470.82).until && t(30, 825).until);
+  assert.match(t(30, 824.81).error, /824\.82/);
+  const c = read('../controllers/jobPromotionController.js');
+  assert.match(c, /fetchGstPercentage\(\)/);
+  assert.match(c, /requirePayment: true, gstPercentage/);
 });
