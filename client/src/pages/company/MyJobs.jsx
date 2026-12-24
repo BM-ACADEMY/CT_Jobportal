@@ -427,7 +427,7 @@ const MyJobs = () => {
 
                   {/* Actions */}
                   <div style={{ flexShrink: 0 }}>
-                    <Dropdown menu={{ items: getDropdownMenu(job).props.children.map(c => c.props.children ? { key: c.key, label: c.props.children, onClick: c.props.onClick, icon: c.props.icon, danger: c.props.danger } : { type: 'divider' }) }} trigger={['click']} placement="bottomRight">
+                    <Dropdown menu={{ items: getDropdownMenu(job).props.children.filter(Boolean).map(c => c.props.children ? { key: c.key, label: c.props.children, onClick: c.props.onClick, icon: c.props.icon, danger: c.props.danger } : { type: 'divider' }) }} trigger={['click']} placement="bottomRight">
                       <Button type="text" icon={<MoreOutlined />} />
                     </Dropdown>
                   </div>
