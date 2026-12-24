@@ -21,7 +21,8 @@ test('STATS_EXCLUDE_EMAIL_REGEX adds patterns, and a broken pattern is ignored',
 });
 
 // Minimal stand-ins for the Mongoose models: they record the filters they were given.
-const makeModels = ({ testIds = ['t1', 't2'], openJobs = 12, companies = ['c1', 'c2', null, 'c3'], students = 40, role = { _id: 'r1' } } = {}) => {
+// Job counts differ by query so the numbers cannot be mixed up: open jobs (no createdAt), posted today, new this week.
+const makeModels = ({ testIds = ['t1', 't2'], openJobs = 12, today = 2, week = 5, companies = ['c1', 'c2', null, 'c3'], students = 40, role = { _id: 'r1' } } = {}) => {
   const calls = {};
   return {
     calls,
@@ -30,7 +31,11 @@ const makeModels = ({ testIds = ['t1', 't2'], openJobs = 12, companies = ['c1', 
       countDocuments: async (f) => { calls.studentFilter = f; return students; },
     },
     Job: {
-      countDocuments: async (f) => { calls.jobFilter = f; return openJobs; },
+      countDocuments: async (f) => {
+        (calls.jobFilters = calls.jobFilters || []).push(f);
+        if (!f.createdAt) { calls.jobFilter = f; return openJobs; }
+        return calls.jobFilters.filter((x) => x.createdAt).length === 1 ? today : week;   // today is counted before this week
+      },
       distinct: async (field, f) => { calls.distinctField = field; calls.distinctFilter = f; return companies; },
     },
     Role: { findOne: () => ({ lean: async () => role }) },
@@ -40,7 +45,10 @@ const makeModels = ({ testIds = ['t1', 't2'], openJobs = 12, companies = ['c1', 
 test('hero stats: test accounts excluded from jobs, companies and students', async () => {
   const m = makeModels();
   const out = await computeHeroStats(m);
-  assert.deepEqual(out, { openJobs: 12, companiesHiring: 3, students: 40 });
+  assert.deepEqual(out, { openJobs: 12, jobsPostedToday: 2, newJobsThisWeek: 5, companiesHiring: 3, students: 40 });
+  // Jobs today and this week skip test accounts too, like open jobs.
+  assert.equal(m.calls.jobFilters.length, 3);
+  for (const f of m.calls.jobFilters) assert.deepEqual(f.recruiter, { $nin: ['t1', 't2'] });
   assert.ok(m.calls.testFilter.email instanceof RegExp);
   assert.deepEqual(m.calls.jobFilter.recruiter, { $nin: ['t1', 't2'] });
   assert.equal(m.calls.jobFilter.status, 'active');
