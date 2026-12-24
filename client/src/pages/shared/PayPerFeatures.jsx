@@ -176,6 +176,17 @@ const PayPerFeatures = () => {
   const [gstPercentage, setGstPercentage] = useState(0);
   const [paymentsEnabled, setPaymentsEnabled] = useState(false);
   const [checkoutFeature, setCheckoutFeature] = useState(null);
+  // Sponsored places left (max 5), so nobody pays when all are taken. Not needed for other roles; a failure just hides it.
+  const [slots, setSlots] = useState(null);
+  useEffect(() => {
+    axios.get(`${API_BASE_URL}/jobs/sponsor-slots`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+      .then((r) => setSlots(r.data)).catch(() => setSlots(null));
+  }, []);
+  const isSponsorAddon = (f) => String(f?.featureKey || '').startsWith('sponsoredJob');
+  const sponsorFull = (f) => isSponsorAddon(f) && slots && slots.free === 0;
+  const slotNote = (f) => (!isSponsorAddon(f) || !slots ? '' : slots.free === 0
+    ? `All ${slots.max} slots are taken. The next one frees on ${new Date(slots.nextFree).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}.`
+    : `${slots.free} of ${slots.max} sponsored slots free`);
   const [descriptionModal, setDescriptionModal] = useState(null);
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -486,12 +497,13 @@ const PayPerFeatures = () => {
                   <button
                     type="button"
                     onClick={() => handleCheckout(f)}
-                    disabled={isProcessing || hasCreditsRemaining || !paymentsEnabled}
+                    disabled={isProcessing || hasCreditsRemaining || !paymentsEnabled || sponsorFull(f)}
                     className={hasCreditsRemaining ? BTN_OWNED : BTN_PRIMARY}
                   >
                     {isProcessing ? <Loader2 size={16} className="animate-spin" /> : hasCreditsRemaining ? <CheckCircle2 size={16} /> : purchased ? <ArrowUpCircle size={16} /> : <ShoppingBag size={16} />}
-                    {isProcessing ? 'Processing…' : hasCreditsRemaining ? 'You have this' : !paymentsEnabled ? 'Opening soon' : purchased ? 'Buy again' : 'Buy now'}
+                    {isProcessing ? 'Processing…' : hasCreditsRemaining ? 'You have this' : !paymentsEnabled ? 'Opening soon' : sponsorFull(f) ? 'All slots taken' : purchased ? 'Buy again' : 'Buy now'}
                   </button>
+                  {slotNote(f) && <p className="m-0 mt-2 text-center text-xs font-semibold text-slate-500">{slotNote(f)}</p>}
                 </div>
               </Card>
             );
