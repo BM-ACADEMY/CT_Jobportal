@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const lead = require('../utils/afraOsLead');
 const ENV = { AFRA_OS_URL: 'https://os.example.test/leads', AFRA_OS_KEY: 'k'.repeat(30) };
 const okFetch = (calls) => async (url, o) => { calls.push(JSON.parse(o.body)); return { ok: true, status: 200 }; };
-const memStore = () => { const rows = []; return { rows, seen: async (keys, st) => rows.some((r) => r.st === st && r.keys.some((k) => keys.includes(k))), mark: async (keys, st) => { rows.push({ keys, st }); } }; };
+const memStore = () => { const rows = []; return { rows, seen: async (keys, st) => rows.some((r) => (st == null || r.st === st) && r.keys.some((k) => keys.includes(k))), mark: async (keys, st) => { rows.push({ keys, st }); } }; };
 
 test('VV-2: new sources and statuses are accepted, with brand Velaivaaipu', () => {
   for (const src of ['whatsapp-inbox', 'support-ticket', 'help-request', 'company-join', 'stall-booking', 'drive-registration', 'college-waiting', 'signup-company', 'signup-recruiter', 'signup-college']) {

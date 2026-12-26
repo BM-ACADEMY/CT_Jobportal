@@ -9,7 +9,7 @@ const AGENTS = [
   { key: 'verify', label: 'Company verification', flagEnv: 'PROOF_AGENT_ENABLED', schedule: 'When a company sends proof', description: 'Checks a company’s proof and suggests approve or reject. People decide.' },
   { key: 'govt', label: 'Government jobs', flagEnv: 'GOVT_AGENT_ENABLED', schedule: 'Daily 08:20', description: 'Sorts new recruitment notices and prepares draft jobs for admin.' },
   { key: 'activation', label: 'Company activation', flagEnv: 'ACTIVATION_AGENT_ENABLED', schedule: 'Daily 10:35', description: 'Prepares a private draft first job for companies that never posted.' },
-  { key: 'autopilot', label: 'Autopilot', flagEnv: 'AUTOPILOT_AGENT_ENABLED', schedule: 'Daily 07:00 and 21:00', description: 'Checks new job posts, drafts college replies, sends Kamar a daily report.' },
+  { key: 'autopilot', label: 'Autopilot', flagEnv: 'AUTOPILOT_AGENT_ENABLED', schedule: 'Daily 07:00 and 21:00', description: 'Checks new job posts, drafts college replies, sends Kamar a daily report. Rules only, so it keeps running at the AI limit.', rulesAtCap: true },
   { key: 'daily_post', label: 'Daily job post', flagEnv: 'DAILY_POST_AGENT_ENABLED', schedule: 'Daily 07:30', description: 'Drafts one Instagram caption and one WhatsApp Channel update from new jobs, and the government jobs digest.' },
   { key: 'sales', label: 'Sales agent', flagEnv: 'SALES_AGENT_ENABLED', schedule: 'Daily 11:30', description: 'Mails free users who hit a limit and shows them the plan that fixes it. Counts what they pay afterwards.' },
   { key: 'outreach', label: 'Outreach agent', flagEnv: 'OUTREACH_AGENT_ENABLED', schedule: 'Daily 12:30', description: 'Stays OFF until Boss approves. Mails only contacts that came through AllianceOS first: two mails, free job post and free demo, then stops.' },
@@ -31,6 +31,9 @@ const dayStart = (now = new Date()) => new Date(Math.floor((now.getTime() + 5.5 
 // Alert mail comes only from a velaivaaipu.in address: ALERT_FROM is used only if it is one, otherwise the default.
 const DEFAULT_ALERT_FROM = '"Velaivaaipu" <hello@velaivaaipu.in>';
 const alertFrom = (env = process.env) => (/@velaivaaipu\.in>?\s*$/i.test(String(env.ALERT_FROM || '').trim()) ? String(env.ALERT_FROM).trim() : DEFAULT_ALERT_FROM);
+
+// Agent alerts (80% of the AI limit, failures) go to Kamar: AGENT_ALERT_EMAIL, else ADMIN_EMAIL.
+const alertTo = (env = process.env) => String(env.AGENT_ALERT_EMAIL || env.ADMIN_EMAIL || '').trim();
 
 const realStore = () => {
   const Settings = require('../models/Settings');
@@ -60,7 +63,7 @@ const realStore = () => {
       return sent;
     },
     notify: async (subject, text) => {
-      const to = process.env.ADMIN_EMAIL;
+      const to = alertTo();
       if (!to) return;
       await require('./sendEmail')({ email: to, subject, html: `<p>${text}</p>`, from: alertFrom() });
     },
@@ -123,9 +126,11 @@ const maybeAlert = async (st, { spent, cost, budget, now }) => {
     if (!(budget > 0) || spent + cost < budget * ALERT_AT) return false;
     if (st.alertSentThisMonth && await st.alertSentThisMonth(now)) return false;
     const used = Math.round((spent + cost) * 100) / 100;
-    const text = `AI agents have used about ₹${used} of the ₹${budget} monthly limit (80% reached). At 100% the agents stop using AI.`;
+    const text = `AI agents have used about ₹${used} of the ₹${budget} monthly limit (80% reached). At 100% the agents stop using AI; autopilot carries on with its rules only.`;
     await st.saveRun({ agent: 'budget_alert', status: 'alert', startedAt: now, summary: text });
     if (st.notify) await st.notify('Velaivaaipu agents: 80% of the monthly AI limit used', text);
+    // The same notice in the admin panel (bell), so it is seen even if the mail is missed.
+    if (st.notifyInApp) await Promise.resolve(st.notifyInApp('AI agents: 80% of the monthly limit used', text)).catch((e) => console.error('[Agents] 80% notice failed:', e.message));
     return true;
   } catch (e) { console.error('[Agents] budget alert failed:', e.message); return false; }
 };
@@ -163,6 +168,21 @@ const guard = async (key, fn, { env = process.env, store, now = new Date() } = {
   const record = (extra) => st.saveRun({ agent: key, startedAt: new Date(started), durationMs: Date.now() - started, ...extra }).catch((e) => console.error(`[Agent ${key}] could not save run:`, e.message));
   if (control.paused.includes(key)) { await record({ status: 'paused', summary: 'Paused by admin' }); return { skipped: 'paused' }; }
   const budget = budgetOf(control, env);
+  // A rules-only agent (autopilot) keeps working at the limit: it runs with no AI allowed, and any AI call it tries is refused.
+  if (spent >= budget && def.rulesAtCap) {
+    const ctx0 = { calls: 0, tokens: 0, remainingInr: 0, env };
+    try {
+      const result = await als.run(ctx0, () => fn());
+      await record({ status: 'ok', summary: `Rules only (monthly AI limit ₹${budget} reached): ${summarize(result)}`.slice(0, 300) });
+      return result;
+    } catch (e) {
+      console.error(`[Agent ${key}] failed (rules only):`, e.message);
+      await record({ status: 'error', summary: 'Rules only (AI limit reached)', error: String(e.message).slice(0, 300) });
+      await failureAlert(st, { key, kind: 'error', detail: e.message, now });
+      await maybeFailureAlert(st, { key, error: e.message, now });
+      return { error: e.message };
+    }
+  }
   if (spent >= budget) { await record({ status: 'budget', summary: `Monthly AI limit ₹${budget} reached` }); await failureAlert(st, { key, kind: 'budget', now }); return { skipped: 'budget' }; }
 
   const ctx = { calls: 0, tokens: 0, remainingInr: budget - spent, env };
@@ -182,4 +202,4 @@ const guard = async (key, fn, { env = process.env, store, now = new Date() } = {
   }
 };
 
-module.exports = { failureAlert, alertFrom, dayStart, maybeFailureAlert, istDayStart, maybeAlert, ALERT_AT, AGENTS, keys, guard, beforeAiCall, recordAiUse, tokensToInr, budgetOf, monthStart, DEFAULT_BUDGET_INR, realStore };
+module.exports = { alertTo, failureAlert, alertFrom, dayStart, maybeFailureAlert, istDayStart, maybeAlert, ALERT_AT, AGENTS, keys, guard, beforeAiCall, recordAiUse, tokensToInr, budgetOf, monthStart, DEFAULT_BUDGET_INR, realStore };

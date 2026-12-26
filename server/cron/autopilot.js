@@ -50,7 +50,11 @@ const runEnquiryDrafts = async ({ env = process.env, limit = 20 } = {}) => {
     if (env.AUTOPILOT_AUTO_REPLY === 'true' && !d.needsKamar) {
       try {
         const ok = await require('../utils/sendEmail')({ email: m.email, subject: d.subject, html: `<p>${d.body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</p>` });
-        if (ok !== false) { m.replyDraft.sentAt = new Date(); m.status = 'read'; events.record('autopilot', 'reply_sent'); }
+        if (ok !== false) {
+          m.replyDraft.sentAt = new Date(); m.status = 'read'; events.record('autopilot', 'reply_sent');
+          // Afra OS: the same person (by email) moves to 'replied'. Never throws, never waits.
+          require('../utils/afraOsLead').logLead({ source: 'autopilot', status: 'replied', name: m.name, email: m.email, note: `Autopilot replied: ${m.subject || ''}` }).catch(() => {});
+        }
       } catch (e) { console.error('[Autopilot] reply not sent:', e.message); }
     }
     await m.save(); drafted += 1; events.record('autopilot', 'reply_drafted');
