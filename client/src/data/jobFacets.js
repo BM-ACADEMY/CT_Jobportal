@@ -74,19 +74,22 @@ export const postedWithinDays = (job, days, now = Date.now()) => {
 };
 
 const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
-// "₹18,000–25,000 / month", "₹600 / day", "₹3.5–6.0 LPA". Internship stipends are handled by the caller.
+// "₹18,000–25,000 / month", "₹600 / day", "₹3.5–6 LPA". Internship stipends are handled by the caller.
+const lpa = (n) => String(Number((n / 100000).toFixed(2))); // 3.5 -> "3.5", 6 -> "6" (no ".0")
 export const formatPay = (salary) => {
   if (typeof salary === 'string') return salary;
   if (!salary || salary.isRangeHidden) return 'Not Disclosed';
   const { min, max, unit } = salary;
   if (!min && !max) return 'Competitive';
-  if (unit === 'month' || unit === 'day' || unit === 'hour') {
-    const suffix = ` / ${unit}`;
+  const perUnit = unit === 'month' || unit === 'day' || unit === 'hour';
+  // A yearly figure above 5 crore is a typing slip (monthly rupees typed in the LPA box): show it as plain rupees.
+  if (perUnit || Math.max(min || 0, max || 0) > 500000000) {
+    const suffix = perUnit ? ` / ${unit}` : ' / year';
     if (min && max && min !== max) return `${rupees(min)}–${Math.round(max).toLocaleString('en-IN')}${suffix}`;
-    return `${rupees(min || max)}${max && !min ? '' : ''}${suffix}`;
+    return `${rupees(min || max)}${suffix}`;
   }
-  if (min && max) return `₹${(min / 100000).toFixed(1)}–${(max / 100000).toFixed(1)} LPA`;
-  return `₹${((min || max) / 100000).toFixed(1)}${min && !max ? '+' : ''} LPA`;
+  if (min && max && min !== max) return `₹${lpa(min)}–${lpa(max)} LPA`;
+  return `₹${lpa(min || max)}${min && !max ? '+' : ''} LPA`;
 };
 
 // Short facts for a card: "12th pass", "Contract · 6 months", "Part-time · 4 h/day · Evenings".
