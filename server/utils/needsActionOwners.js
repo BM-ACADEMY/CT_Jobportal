@@ -3,7 +3,7 @@
 // A rule key is an item type ('college') or, for requests, one request kind ('request:counselling').
 const { STAFF_REQUEST_TYPES } = require('../config/staffPermissions');
 
-const KINDS = ['college', 'ticket', 'message', 'review', 'request', 'feedback', 'drive', 'idea', 'job', 'whatsapp'];
+const KINDS = ['college', 'ticket', 'message', 'review', 'request', 'feedback', 'drive', 'idea', 'job', 'whatsapp', 'fair', 'govt'];
 // Same list as the `type` enum in models/AdminRequest.js (a test checks they match).
 const REQUEST_TYPES = ['counselling', 'mock_interview', 'website_request', 'ai_resume_review', 'student_pack', 'college_call', 'college_upgrade', 'help_request', 'company_proof'];
 const KIND_PERMISSION = { college: 'colleges_view', ticket: 'tickets_view', whatsapp: 'whatsapp_inbox', request: 'requests_view' };

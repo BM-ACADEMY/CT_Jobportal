@@ -10,7 +10,7 @@ const RANK = { overdue: 2, late: 1, ok: 0 };
 const text = (v, max = 120) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 const SOURCES = [
-  { key: 'colleges', kind: 'college', label: 'College verification', link: '/admin/colleges',
+  { key: 'colleges', kind: 'college', label: 'College verification', link: '/admin/colleges', linkFor: (x) => (x._id ? `/admin/colleges/${x._id}` : ''),
     title: (x) => text(`${x.name}${x.code ? ` (${x.code})` : ''}`), detail: (x) => text(x.collegeEmail || x.collegePhone) },
   { key: 'tickets', kind: 'ticket', label: 'Support ticket', link: '/admin/tickets',
     title: (x) => text(String(x.category || 'ticket').replace(/_/g, ' ')), detail: (x) => text(x.accountIdentity) },
@@ -30,6 +30,11 @@ const SOURCES = [
     title: (x) => text(x.body || 'Message'), detail: (x) => text(x.name || x.phone) },
   { key: 'jobs', kind: 'job', label: 'Possible scam job', link: '/admin/jobs',
     title: (x) => text(x.title || 'Untitled job'), detail: (x) => text((x.scamFlags || []).join(', ').replace(/_/g, ' ')) },
+  // V2-01: job fairs sent in by companies, and new government notices waiting to be posted. Admins only.
+  { key: 'fairs', kind: 'fair', label: 'Job fair to approve', link: '/admin/job-fairs',
+    title: (x) => text(x.title || 'Untitled fair'), detail: (x) => text(x.organiserName) },
+  { key: 'govt', kind: 'govt', label: 'Government notice', link: '/admin/govt-jobs',
+    title: (x) => text(x.title || 'Notice'), detail: () => 'Post as a job or ignore' },
   // V2-22: a second admin asks for access to a page; the Owner answers in Admin > Admins.
   { key: 'access', kind: 'access', label: 'Admin access request', link: '/admin/admins',
     title: (x) => text(`${x.adminName || 'Second admin'}: ${x.pageLabel || x.pageKey}`), detail: () => 'Approve View only, Edit or Full, or decline' }

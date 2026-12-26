@@ -17,7 +17,7 @@ test('request kinds match the AdminRequest model', () => {
 test('rule keys: every type plus one per request kind', () => {
   assert.ok(isRuleKey('college') && isRuleKey('request') && isRuleKey('request:counselling'));
   assert.ok(!isRuleKey('request:nope') && !isRuleKey('payment'));
-  assert.equal(RULE_KEYS.length, 10 + REQUEST_TYPES.length);
+  assert.equal(RULE_KEYS.length, 12 + REQUEST_TYPES.length);
   assert.equal(keyFor('request', 'company_proof'), 'request:company_proof');
   assert.equal(keyFor('college', 'x'), 'college');
 });

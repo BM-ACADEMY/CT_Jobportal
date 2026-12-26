@@ -9,6 +9,8 @@ const WalkInDrive = require('../models/WalkInDrive');
 const WhatsAppMessage = require('../models/WhatsAppMessage');
 const AdvisorIdea = require('../models/AdvisorIdea');
 const AdminAssignment = require('../models/AdminAssignment');
+const JobFair = require('../models/JobFair');
+const GovtNotice = require('../models/GovtNotice');
 const { buildNeedsAction } = require('./needsAction');
 
 const PER_SOURCE = 100;
@@ -33,6 +35,8 @@ const loadNeedsAction = async (now = new Date()) => {
       { $limit: PER_SOURCE }
     ]).catch(() => []),
     jobs: await load(Job.find({ 'scamFlags.0': { $exists: true }, scamReviewed: { $ne: true }, status: { $ne: 'closed' } }).select('title scamFlags createdAt')),
+    fairs: await load(JobFair.find({ status: 'pending' }).select('title organiserName createdAt')),
+    govt: await load(GovtNotice.find({ status: 'new' }).select('title createdAt')),
     access: (await load(require('../models/AdminAccessRequest').find({ status: 'pending' }).select('adminName pageKey createdAt')))
       .map((r) => ({ ...r, pageLabel: require('../config/adminPages').labelOf(r.pageKey) }))
   };
