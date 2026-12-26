@@ -57,6 +57,20 @@ const assignItem = async (req, res) => {
       { $set: { ownerId: String(ownerId), ownerName: name, assignedBy: String(req.user.id) } },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
+    // V2-03 T1: tell the new owner once (bell and push, no email), unless they assigned it to themselves.
+    if (String(ownerId) !== String(req.user.id)) {
+      try {
+        const AdminAlertLog = require('../models/AdminAlertLog');
+        const { assignedKey, assignedText } = require('../utils/adminFollowUp');
+        const key = assignedKey(kind, id, ownerId);
+        const item = (await loadNeedsAction(new Date())).items.find((i) => i.kind === kind && i.id === String(id));
+        if (item && !(await AdminAlertLog.exists({ key }))) {
+          const t = assignedText(item);
+          await require('../utils/inAppNotifications').notifyUser({ recipientId: ownerId, title: t.title, message: t.message, type: 'admin_assigned', link: item.link || '/admin/needs-action', email: false });
+          await AdminAlertLog.updateOne({ key }, { $setOnInsert: { key } }, { upsert: true });
+        }
+      } catch (e) { console.error('Assigned notice failed:', e.message); }
+    }
     res.json({ msg: 'Owner saved', assignment: { kind: doc.kind, id: String(doc.refId), owner: { id: doc.ownerId, name: doc.ownerName } } });
   } catch (err) {
     console.error('Assign error:', err.message);

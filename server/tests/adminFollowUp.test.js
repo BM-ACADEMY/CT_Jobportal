@@ -57,3 +57,24 @@ test('email bodies escape text and read clearly', () => {
   assert.ok(withBudget.includes('85%') && withBudget.includes('Over 80%'));
   assert.ok(paymentAlertBody([{ amount: 588.82, email: 'a@x.com', createdAt: '2026-11-07T07:00:00Z' }]).includes('588.82'));
 });
+
+// ---- V2-03: owner notices ----
+test('V2-03: the owner is told once at 48 hours, and the notices name the item and open its own page', () => {
+  const F = require('../utils/adminFollowUp');
+  const item = { kind: 'ticket', id: 't1', level: 'overdue', ageHours: 50, label: 'Support ticket', title: 'payment checkout', link: '/admin/tickets', owner: { id: 'u1', name: 'Priya' } };
+  const plan = F.planReminders([item], new Set());
+  assert.equal(plan.ownerOverdue.length, 1);
+  assert.equal(plan.ownerOverdue[0].key, 'overdueowner:ticket:t1');
+  assert.equal(plan.escalations.length, 1, 'the admins are still told');
+  assert.equal(F.planReminders([item], new Set(['overdueowner:ticket:t1'])).ownerOverdue.length, 0, 'only once');
+  assert.equal(F.planReminders([{ ...item, owner: null }], new Set()).ownerOverdue.length, 0, 'no owner, no owner notice');
+  assert.equal(F.assignedText(item).message, 'New for you: Support ticket: payment checkout');
+  assert.equal(F.overdueOwnerText(item).message, 'Overdue: payment checkout. The admin has been told.');
+  assert.equal(F.assignedKey('ticket', 't1', 'u1'), 'assigned:ticket:t1:u1');
+});
+
+test('V2-03: reminders and assigned notices link to the item page, not the admin-only inbox', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../cron/adminFollowUp.js'), 'utf8');
+  assert.match(src, /type: 'admin_reminder', link: item\.link \|\| LINK/);
+  assert.match(src, /type: 'admin_assigned', link: item\.link \|\| LINK, email: false/);
+});
