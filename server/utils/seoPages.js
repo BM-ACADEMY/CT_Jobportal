@@ -20,6 +20,18 @@ const jobSlug = (job) => {
   const parts = [slugify(job.title), slugify(job.location)].filter(Boolean).join('-');
   return `${parts ? `${parts}-` : ''}${job._id || job.id}`;
 };
+// JobPosting baseSalary. min/max are rupees per salary.unit (year for the old LPA jobs). Left out when the range is hidden,
+// or impossible (a mistyped amount must never reach Google): zero, max below min, or above about Rs 5 crore a year.
+const SALARY_UNIT = { year: 'YEAR', month: 'MONTH', day: 'DAY', hour: 'HOUR' };
+const SALARY_MAX = { year: 50000000, month: 5000000, day: 200000, hour: 30000 };
+const jobSalary = (job) => {
+  const sal = job && job.salary;
+  if (!sal || sal.isRangeHidden || !sal.min) return null;
+  const unit = SALARY_UNIT[sal.unit] ? sal.unit : 'year';
+  const min = Number(sal.min), max = Number(sal.max || sal.min);
+  if (!(min > 0) || !(max >= min) || max > SALARY_MAX[unit]) return null;
+  return { '@type': 'MonetaryAmount', currency: sal.currency || 'INR', value: { '@type': 'QuantitativeValue', minValue: min, maxValue: max, unitText: SALARY_UNIT[unit] } };
+};
 const jobUrl = (job) => `${SITE_URL()}/job/${jobSlug(job)}`;
 const absolute = (url) => (!url ? '' : /^https?:/i.test(url) ? url : `${API_DOMAIN()}${url}`);
 
@@ -110,14 +122,14 @@ const buildJobResponse = ({ slug, job, shell, now = new Date() }) => {
     description: job.description || `${company} is hiring ${job.title} in ${city}.`,
     identifier: { '@type': 'PropertyValue', name: 'Velaivaaipu', value: job.display_id || String(job._id) },
     datePosted: job.createdAt,
-    validThrough: job.validThrough,
+    validThrough: job.validThrough || (job.createdAt ? new Date(new Date(job.createdAt).getTime() + 45 * 86400000).toISOString() : undefined),
     employmentType: String(job.jobType || 'FULL_TIME').toUpperCase().replace(/[ -]/g, '_'),
     hiringOrganization: { '@type': 'Organization', name: company, ...(!job.externalApply?.url && job.company?.website ? { sameAs: job.company.website } : {}), ...(!job.externalApply?.url && job.company?.logo ? { logo: absolute(job.company.logo) } : {}) },
     jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: city, addressRegion: 'Tamil Nadu', addressCountry: 'IN' } },
     directApply: !job.externalApply?.url,
     ...(job.workMode === 'Remote' ? { jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'IN' } } : {}),
-    // Salary is entered per year (lakhs x 100000 in the post-job form)
-    ...(!job.salary?.isRangeHidden && job.salary?.min ? { baseSalary: { '@type': 'MonetaryAmount', currency: job.salary.currency || 'INR', value: { '@type': 'QuantitativeValue', minValue: job.salary.min, maxValue: job.salary.max || job.salary.min, unitText: 'YEAR' } } } : {}),
+    // Salary with its own unit (year, month, day, hour); left out when hidden or impossible (see jobSalary).
+    ...(jobSalary(job) ? { baseSalary: jobSalary(job) } : {}),
   };
   const full = company === 'Velaivaaipu' ? `${job.title} Job in ${city} | Velaivaaipu` : `${job.title} Job in ${city} – ${company} | Velaivaaipu`;
   // A job the public list hides (unverified company, older than 45 days, admin-hidden): the link still works, search engines skip it.
@@ -217,4 +229,4 @@ const buildSitemap = ({ jobs = [], companies = [], posts = [], fairs = [], built
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`;
 };
 
-module.exports = { CITY_PAGES, PAGE_TAGS, buildPageResponse, normalizePath, cityMinJobs, blogSlugs, buildJobResponse, buildSitemap, getShell, resetShellCache, injectHead, jobIdFromSlug, jobSlug, jobUrl, slugify, STATIC_PAGES };
+module.exports = { jobSalary, CITY_PAGES, PAGE_TAGS, buildPageResponse, normalizePath, cityMinJobs, blogSlugs, buildJobResponse, buildSitemap, getShell, resetShellCache, injectHead, jobIdFromSlug, jobSlug, jobUrl, slugify, STATIC_PAGES };

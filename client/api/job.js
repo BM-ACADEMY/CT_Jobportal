@@ -3,6 +3,19 @@
 // JobPosting JSON-LD already in the HTML — what Google, WhatsApp and Facebook read.
 import * as lib from './_lib.js';
 
+// JobPosting baseSalary (same rule as server/utils/seoPages.js jobSalary): left out when hidden or impossible.
+const SALARY_UNIT = { year: 'YEAR', month: 'MONTH', day: 'DAY', hour: 'HOUR' };
+const SALARY_MAX = { year: 50000000, month: 5000000, day: 200000, hour: 30000 };
+const jobSalary = (job) => {
+  const sal = job && job.salary;
+  if (!sal || sal.isRangeHidden || !sal.min) return null;
+  const unit = SALARY_UNIT[sal.unit] ? sal.unit : 'year';
+  const min = Number(sal.min), max = Number(sal.max || sal.min);
+  if (!(min > 0) || !(max >= min) || max > SALARY_MAX[unit]) return null;
+  return { '@type': 'MonetaryAmount', currency: sal.currency || 'INR', value: { '@type': 'QuantitativeValue', minValue: min, maxValue: max, unitText: SALARY_UNIT[unit] } };
+};
+
+
 export default async function handler(req, res) {
   try {
     const id = lib.jobIdFromSlug(req.query.slug);
@@ -77,7 +90,7 @@ export default async function handler(req, res) {
       jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: city, addressRegion: 'Tamil Nadu', addressCountry: 'IN' } },
       directApply: true,
       ...(job.workMode === 'Remote' ? { jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'IN' } } : {}),
-      ...(!job.salary?.isRangeHidden && job.salary?.min ? { baseSalary: { '@type': 'MonetaryAmount', currency: job.salary.currency || 'INR', value: { '@type': 'QuantitativeValue', minValue: job.salary.min, maxValue: job.salary.max || job.salary.min, unitText: ({ year: 'YEAR', month: 'MONTH', day: 'DAY', hour: 'HOUR' })[job.salary.unit] || 'YEAR' } } } : {}),
+      ...(jobSalary(job) ? { baseSalary: jobSalary(job) } : {}),
     };
 
     tag('job');

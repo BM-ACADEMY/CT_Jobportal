@@ -46,6 +46,19 @@ const realStore = () => {
     },
     saveRun: (doc) => AgentRun.create(doc),
     alertSentThisMonth: async (now) => !!(await AgentRun.exists({ agent: 'budget_alert', startedAt: { $gte: monthStart(now) } })),
+    // Did this agent fail on the India-time day before `now`?
+    erroredDayBefore: async (key, now) => { const today = istDayStart(now); return !!(await AgentRun.exists({ agent: key, status: 'error', startedAt: { $gte: new Date(today.getTime() - DAY_MS), $lt: today } })); },
+    failureAlertSentToday: async (key, now) => !!(await AgentRun.exists({ agent: 'failure_alert', about: key, startedAt: { $gte: istDayStart(now) } })),
+    // Every admin with an email; ADMIN_EMAIL when there is none.
+    mailAdmins: async (subject, html) => {
+      const Admin = require('../models/Admin');
+      const sendEmail = require('./sendEmail');
+      const list = [...new Set((await Admin.find({ role: 'admin' }).select('email').lean()).map((a) => a.email).filter(Boolean))];
+      if (!list.length && process.env.ADMIN_EMAIL) list.push(process.env.ADMIN_EMAIL);
+      let sent = 0;
+      for (const email of list) { try { await sendEmail({ email, subject, html, from: alertFrom() }); sent += 1; } catch (e) { console.error(`[Agents] failure alert to ${email} failed:`, e.message); } }
+      return sent;
+    },
     notify: async (subject, text) => {
       const to = process.env.ADMIN_EMAIL;
       if (!to) return;
@@ -73,6 +86,33 @@ const recordAiUse = (tokens) => {
   if (!ctx) return;
   const t = Number(tokens) || 0;
   ctx.calls += 1; ctx.tokens += t; ctx.remainingInr -= tokensToInr(t, ctx.env);
+};
+
+const DAY_MS = 24 * 3600 * 1000;
+const IST_MS = 5.5 * 3600 * 1000;
+// Midnight India time at the start of the day that contains `now`.
+const istDayStart = (now = new Date()) => new Date(Math.floor((now.getTime() + IST_MS) / DAY_MS) * DAY_MS - IST_MS);
+const escapeHtml = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// After a failed run: if the same agent also failed on the previous India-time day, mail every admin once for today
+// and log a 'failure_alert' row (so a second failure today does not mail again). Never throws.
+const maybeFailureAlert = async (st, { key, error, now }) => {
+  try {
+    if (!st.erroredDayBefore || !st.mailAdmins) return false;
+    if (!(await st.erroredDayBefore(key, now))) return false;
+    if (st.failureAlertSentToday && await st.failureAlertSentToday(key, now)) return false;
+    const def = AGENTS.find((a) => a.key === key);
+    const label = def ? def.label : key;
+    const err = String(error || '').slice(0, 300);
+    // Claim today's alert first, so a second failure later today stays quiet even if the mail is slow.
+    await st.saveRun({ agent: 'failure_alert', about: key, status: 'alert', startedAt: now, summary: `${label} failed today and yesterday: ${err.slice(0, 200)}` });
+    const html = `<p>The <strong>${escapeHtml(label)}</strong> agent failed today and also failed yesterday.</p>`
+      + `<p>Latest error: <code>${escapeHtml(err)}</code></p>`
+      + `<p>Schedule: ${escapeHtml(def ? def.schedule : '-')}. Open Admin &gt; Agents to see its runs, and pause it there if it should stop until it is fixed.</p>`
+      + '<p>Only one of these mails goes out per agent per day.</p>';
+    await st.mailAdmins(`Velaivaaipu agents: ${label} failed two days running`, html);
+    return true;
+  } catch (e) { console.error(`[Agents] failure alert for ${key} failed:`, e.message); return false; }
 };
 
 const ALERT_AT = 0.8; // warn once a month when AI spend passes 80% of the limit
@@ -136,8 +176,10 @@ const guard = async (key, fn, { env = process.env, store, now = new Date() } = {
     console.error(`[Agent ${key}] failed:`, e.message);
     await record({ status: 'error', aiCalls: ctx.calls, tokens: ctx.tokens, costInr: tokensToInr(ctx.tokens, env), error: String(e.message).slice(0, 300) });
     await failureAlert(st, { key, kind: e.code === 'AGENT_BUDGET' ? 'budget' : 'error', detail: e.message, now });
+    // Second day running: escalate to every admin (Agents 5). Separate from the alert above, with its own once-a-day check.
+    await maybeFailureAlert(st, { key, error: e.message, now });
     return { error: e.message };
   }
 };
 
-module.exports = { failureAlert, alertFrom, dayStart, maybeAlert, ALERT_AT, AGENTS, keys, guard, beforeAiCall, recordAiUse, tokensToInr, budgetOf, monthStart, DEFAULT_BUDGET_INR, realStore };
+module.exports = { failureAlert, alertFrom, dayStart, maybeFailureAlert, istDayStart, maybeAlert, ALERT_AT, AGENTS, keys, guard, beforeAiCall, recordAiUse, tokensToInr, budgetOf, monthStart, DEFAULT_BUDGET_INR, realStore };

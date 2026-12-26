@@ -11,6 +11,7 @@ const agentRunSchema = new mongoose.Schema({
   costInr: { type: Number, default: 0 },   // estimate from tokens, see AGENT_COST_PER_1K_TOKENS_INR
   summary: { type: String, default: '' },
   error: { type: String, default: '' },
+  about: { type: String },                 // on a 'failure_alert' row: the agent it is about
 });
 agentRunSchema.index({ startedAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 120 }); // keep 120 days
 
