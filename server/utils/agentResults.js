@@ -12,7 +12,7 @@ const results = async ({ days = 30, now = new Date() } = {}) => {
   const SalesNudge = require('../models/SalesNudge'); const Payment = require('../models/Payment');
   const since = sinceOf(days, now);
   const [runs, events, nudged, paid] = await Promise.all([
-    AgentRun.aggregate([{ $match: { startedAt: { $gte: since }, agent: { $ne: 'budget_alert' } } }, { $group: { _id: '$agent', runs: { $sum: 1 }, failed: { $sum: { $cond: [{ $eq: ['$status', 'error'] }, 1, 0] } }, cost: { $sum: '$costInr' } } }]),
+    AgentRun.aggregate([{ $match: { startedAt: { $gte: since }, agent: { $nin: ['budget_alert', 'failure_alert'] } } }, { $group: { _id: '$agent', runs: { $sum: 1 }, failed: { $sum: { $cond: [{ $eq: ['$status', 'error'] }, 1, 0] } }, cost: { $sum: '$costInr' } } }]),
     AgentEvent.aggregate([{ $match: { at: { $gte: since } } }, { $group: { _id: { agent: '$agent', type: '$type' }, n: { $sum: 1 } } }]),
     SalesNudge.countDocuments({ firstAt: { $gte: since } }),
     Payment.aggregate([
